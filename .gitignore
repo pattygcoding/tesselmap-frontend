@@ -2,6 +2,7 @@
 node_modules/
 dist/
 _site/
+*.tsbuildinfo
 
 # Local environment & secrets (managed via Infisical)
 .env

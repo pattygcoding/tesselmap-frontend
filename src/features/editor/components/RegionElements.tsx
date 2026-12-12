@@ -1,0 +1,126 @@
+import { memo } from 'react';
+import { useMapEditorStore } from '../store/useMapEditorStore';
+
+interface CountryPathProps {
+  iso3: string;
+  name: string;
+  d: string;
+  onPointerDown: (iso3: string) => void;
+  onPointerEnter: (iso3: string, event: React.PointerEvent<SVGPathElement>) => void;
+  onPointerMove: (event: React.PointerEvent<SVGPathElement>) => void;
+  onPointerLeave: () => void;
+}
+
+/**
+ * Memoized single-country SVG path subscribed strictly to its own assignment
+ * and resolved fill color, so painting one country re-renders only that path.
+ */
+export const CountryPath = memo(function CountryPath({
+  iso3,
+  name,
+  d,
+  onPointerDown,
+  onPointerEnter,
+  onPointerMove,
+  onPointerLeave,
+}: CountryPathProps) {
+  const fill = useMapEditorStore((s) => {
+    const assigned = s.doc.regions[iso3];
+    if (!assigned) return s.doc.display.unassignedColor;
+    const cat = s.doc.legend.find((c) => c.id === assigned.categoryId);
+    return cat ? cat.color : s.doc.display.unassignedColor;
+  });
+  const borderColor = useMapEditorStore((s) => s.doc.display.borderColor);
+  const borderWidth = useMapEditorStore((s) => s.doc.display.borderWidth);
+  const isSelected = useMapEditorStore((s) => s.selectedRegionId === iso3);
+
+  return (
+    <path
+      d={d}
+      fill={fill}
+      stroke={isSelected ? '#38BDF8' : borderColor}
+      strokeWidth={isSelected ? Math.max(borderWidth * 2.2, 1.5) : borderWidth}
+      strokeLinejoin="round"
+      vectorEffect="non-scaling-stroke"
+      data-iso3={iso3}
+      aria-label={`${name} (${iso3})`}
+      className="cursor-pointer transition-[filter] duration-75 hover:brightness-110"
+      onPointerDown={(e) => {
+        if (e.button !== 0) return;
+        e.stopPropagation();
+        onPointerDown(iso3);
+      }}
+      onPointerEnter={(e) => onPointerEnter(iso3, e)}
+      onPointerMove={onPointerMove}
+      onPointerLeave={onPointerLeave}
+    />
+  );
+});
+
+interface MicrostatePinProps {
+  iso3: string;
+  name: string;
+  x: number;
+  y: number;
+  zoomScale: number;
+  onPointerDown: (iso3: string) => void;
+  onPointerEnter: (iso3: string, event: React.PointerEvent<SVGCircleElement>) => void;
+  onPointerMove: (event: React.PointerEvent<SVGCircleElement>) => void;
+  onPointerLeave: () => void;
+}
+
+/**
+ * Clickable circular callout marker for sovereign microstates & tiny territories.
+ * Counter-scales gently against zoom so pins remain easy to click when zoomed
+ * out yet don't overwhelm neighbors when zoomed in on Europe or the Caribbean.
+ */
+export const MicrostatePin = memo(function MicrostatePin({
+  iso3,
+  name,
+  x,
+  y,
+  zoomScale,
+  onPointerDown,
+  onPointerEnter,
+  onPointerMove,
+  onPointerLeave,
+}: MicrostatePinProps) {
+  const fill = useMapEditorStore((s) => {
+    const assigned = s.doc.regions[iso3];
+    if (!assigned) return s.doc.display.unassignedColor;
+    const cat = s.doc.legend.find((c) => c.id === assigned.categoryId);
+    return cat ? cat.color : s.doc.display.unassignedColor;
+  });
+  const isPainted = useMapEditorStore((s) => {
+    const assigned = s.doc.regions[iso3];
+    if (!assigned) return false;
+    return s.doc.legend.some((c) => c.id === assigned.categoryId);
+  });
+  const isSelected = useMapEditorStore((s) => s.selectedRegionId === iso3);
+
+  const radius = (isPainted ? 4.4 : 3.3) / Math.pow(zoomScale, 0.72);
+  const strokeW = (isSelected ? 2 : 1.15) / Math.pow(zoomScale, 0.72);
+
+  return (
+    <circle
+      cx={x}
+      cy={y}
+      r={radius}
+      fill={fill}
+      stroke={isSelected ? '#38BDF8' : isPainted ? '#FFFFFF' : '#1E293B'}
+      strokeWidth={strokeW}
+      data-iso3={iso3}
+      data-microstate="true"
+      aria-label={`${name} (${iso3}) microstate`}
+      className="cursor-pointer transition-[filter] duration-75 hover:brightness-125"
+      onPointerDown={(e) => {
+        if (e.button !== 0) return;
+        e.stopPropagation();
+        onPointerDown(iso3);
+      }}
+      onPointerEnter={(e) => onPointerEnter(iso3, e)}
+      onPointerMove={onPointerMove}
+      onPointerLeave={onPointerLeave}
+    />
+  );
+});

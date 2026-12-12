@@ -1,0 +1,54 @@
+export type BaseMapId = 'world';
+
+export type ProjectionId = 'naturalEarth1' | 'equalEarth' | 'mercator';
+
+export type LegendPosition =
+  | 'bottom-left'
+  | 'bottom-right'
+  | 'top-left'
+  | 'top-right';
+
+export interface LegendCategory {
+  id: string;
+  label: string;
+  color: string; // #RRGGBB uppercase
+  description: string | null;
+}
+
+export interface RegionAssignment {
+  categoryId: string;
+  note: string | null;
+}
+
+export interface MapDisplaySettings {
+  backgroundColor: string;
+  unassignedColor: string;
+  borderColor: string;
+  borderWidth: number;
+  showTitle: boolean;
+  showSubtitle: boolean;
+  showLegend: boolean;
+  showCaveat: boolean;
+  showMicrostates: boolean;
+  legendPosition: LegendPosition;
+}
+
+export interface CanonicalMapDocument {
+  schemaVersion: 1;
+  baseMap: BaseMapId;
+  projection: ProjectionId;
+  title: string;
+  subtitle: string | null;
+  caveat: string | null;
+  display: MapDisplaySettings;
+  legend: LegendCategory[];
+  regions: Record<string, RegionAssignment>;
+}
+
+export interface MicrostateSpec {
+  iso3: string;
+  name: string;
+  lon: number;
+  lat: number;
+  regionGroup: 'Europe' | 'Caribbean' | 'Asia & Middle East' | 'Africa & Indian Ocean' | 'Pacific';
+}

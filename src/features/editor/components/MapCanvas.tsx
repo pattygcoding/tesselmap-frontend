@@ -1,0 +1,153 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Crosshair, Minus, Plus } from 'lucide-react';
+import {
+  MAP_VIEWBOX_HEIGHT,
+  MAP_VIEWBOX_WIDTH,
+  type WorldGeometryBundle,
+} from '../../../geo/useWorldGeometry';
+import { useMapEditorStore } from '../store/useMapEditorStore';
+import { CountryPath, MicrostatePin } from './RegionElements';
+import { MapOverlays } from './MapOverlays';
+import { useMapZoom, type FocusRequest } from './useMapZoom';
+
+interface MapCanvasProps {
+  geometry: WorldGeometryBundle;
+  focusRequest: FocusRequest | null;
+}
+
+export function MapCanvas({ geometry, focusRequest }: MapCanvasProps) {
+  const svgRef = useRef<SVGSVGElement | null>(null);
+  const paintingRef = useRef(false);
+  const [tooltipPos, setTooltipPos] = useState<{ x: number; y: number } | null>(null);
+
+  const { transform, zoomBy, resetView } = useMapZoom(svgRef, focusRequest);
+
+  const title = useMapEditorStore((s) => s.doc.title);
+  const backgroundColor = useMapEditorStore((s) => s.doc.display.backgroundColor);
+  const showMicrostates = useMapEditorStore((s) => s.doc.display.showMicrostates);
+  const activeTool = useMapEditorStore((s) => s.activeTool);
+  const beginPaintStroke = useMapEditorStore((s) => s.beginPaintStroke);
+  const applyToolToRegion = useMapEditorStore((s) => s.applyToolToRegion);
+  const endPaintStroke = useMapEditorStore((s) => s.endPaintStroke);
+  const setHoveredRegionId = useMapEditorStore((s) => s.setHoveredRegionId);
+
+  useEffect(() => {
+    const finish = () => {
+      if (paintingRef.current) {
+        paintingRef.current = false;
+        endPaintStroke();
+      }
+    };
+    window.addEventListener('pointerup', finish);
+    window.addEventListener('pointercancel', finish);
+    return () => {
+      window.removeEventListener('pointerup', finish);
+      window.removeEventListener('pointercancel', finish);
+    };
+  }, [endPaintStroke]);
+
+  const onDown = useCallback(
+    (iso3: string) => {
+      if (activeTool !== 'inspect') {
+        paintingRef.current = true;
+        beginPaintStroke();
+      }
+      applyToolToRegion(iso3);
+    },
+    [activeTool, beginPaintStroke, applyToolToRegion],
+  );
+
+  const onEnter = useCallback(
+    (iso3: string, event: React.PointerEvent<SVGElement>) => {
+      setHoveredRegionId(iso3);
+      setTooltipPos({ x: event.clientX, y: event.clientY });
+      if (paintingRef.current && event.buttons === 1) applyToolToRegion(iso3);
+    },
+    [setHoveredRegionId, applyToolToRegion],
+  );
+
+  const onMove = useCallback((event: React.PointerEvent<SVGElement>) => {
+    setTooltipPos({ x: event.clientX, y: event.clientY });
+  }, []);
+
+  const onLeave = useCallback(() => {
+    setHoveredRegionId(null);
+    setTooltipPos(null);
+  }, [setHoveredRegionId]);
+
+  return (
+    <div className="relative flex-1 overflow-hidden select-none" style={{ backgroundColor }}>
+      <MapOverlays geometry={geometry} tooltipPos={tooltipPos} />
+
+      <svg
+        ref={svgRef}
+        viewBox={`0 0 ${MAP_VIEWBOX_WIDTH} ${MAP_VIEWBOX_HEIGHT}`}
+        className="h-full w-full cursor-grab active:cursor-grabbing"
+        role="img"
+        aria-label={title || 'Interactive world choropleth map'}
+      >
+        <g transform={transform.toString()}>
+          <g id="world-countries">
+            {geometry.countries.map((c) => (
+              <CountryPath
+                key={c.iso3}
+                iso3={c.iso3}
+                name={c.name}
+                d={c.d}
+                onPointerDown={onDown}
+                onPointerEnter={onEnter}
+                onPointerMove={onMove}
+                onPointerLeave={onLeave}
+              />
+            ))}
+          </g>
+          {showMicrostates && (
+            <g id="world-microstates">
+              {geometry.microstatePins.map((pin) => (
+                <MicrostatePin
+                  key={pin.iso3}
+                  iso3={pin.iso3}
+                  name={pin.name}
+                  x={pin.x}
+                  y={pin.y}
+                  zoomScale={transform.k}
+                  onPointerDown={onDown}
+                  onPointerEnter={onEnter}
+                  onPointerMove={onMove}
+                  onPointerLeave={onLeave}
+                />
+              ))}
+            </g>
+          )}
+        </g>
+      </svg>
+
+      <div className="absolute right-4 bottom-4 z-10 flex flex-col gap-1 rounded-xl border border-slate-700/80 bg-slate-950/85 p-1.5 shadow-lg backdrop-blur-md">
+        <button
+          type="button"
+          onClick={() => zoomBy(1.45)}
+          title="Zoom in"
+          className="rounded-lg p-1.5 text-slate-200 hover:bg-slate-800"
+        >
+          <Plus className="h-4 w-4" />
+        </button>
+        <button
+          type="button"
+          onClick={() => zoomBy(1 / 1.45)}
+          title="Zoom out"
+          className="rounded-lg p-1.5 text-slate-200 hover:bg-slate-800"
+        >
+          <Minus className="h-4 w-4" />
+        </button>
+        <button
+          type="button"
+          onClick={resetView}
+          title="Reset zoom & pan"
+          className="rounded-lg p-1.5 text-slate-200 hover:bg-slate-800"
+        >
+          <Crosshair className="h-4 w-4" />
+        </button>
+      </div>
+    </div>
+  );
+}

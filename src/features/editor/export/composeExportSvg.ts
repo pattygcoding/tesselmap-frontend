@@ -1,0 +1,142 @@
+import type { CanonicalMapDocument } from '../../../lib/contract/mapContract';
+import {
+  MAP_VIEWBOX_HEIGHT,
+  MAP_VIEWBOX_WIDTH,
+  type WorldGeometryBundle,
+} from '../../../geo/useWorldGeometry';
+
+export const EXPORT_WIDTH = 1600;
+export const EXPORT_HEIGHT = 960;
+
+function escapeXml(text: string): string {
+  return text
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&apos;');
+}
+
+function isDarkHex(hex: string): boolean {
+  const clean = hex.replace('#', '');
+  if (clean.length !== 6) return true;
+  const r = parseInt(clean.slice(0, 2), 16);
+  const g = parseInt(clean.slice(2, 4), 16);
+  const b = parseInt(clean.slice(4, 6), 16);
+  return 0.299 * r + 0.587 * g + 0.114 * b < 140;
+}
+
+export interface ComposeExportOptions {
+  doc: CanonicalMapDocument;
+  geometry: WorldGeometryBundle;
+  includeWatermark?: boolean;
+}
+
+export function composeExportSvg({
+  doc,
+  geometry,
+  includeWatermark = true,
+}: ComposeExportOptions): string {
+  const { display, legend, regions } = doc;
+  const darkBg = isDarkHex(display.backgroundColor);
+  const textPrimary = darkBg ? '#F8FAFC' : '#0F172A';
+  const textMuted = darkBg ? '#94A3B8' : '#475569';
+  const cardBg = darkBg ? 'rgba(15, 23, 42, 0.90)' : 'rgba(255, 255, 255, 0.94)';
+  const cardBorder = darkBg ? '#334155' : '#CBD5E1';
+  const colorByCat = new Map(legend.map((c) => [c.id, c.color]));
+
+  const hasTitle = display.showTitle && Boolean(doc.title.trim());
+  const hasSubtitle = display.showSubtitle && Boolean(doc.subtitle?.trim());
+  const headerH = hasTitle ? (hasSubtitle ? 104 : 74) : 28;
+  const footerH = display.showCaveat && doc.caveat?.trim() ? 48 : 24;
+
+  const scale = Math.min(
+    (EXPORT_WIDTH - 64) / MAP_VIEWBOX_WIDTH,
+    (EXPORT_HEIGHT - headerH - footerH) / MAP_VIEWBOX_HEIGHT,
+  );
+  const ox = (EXPORT_WIDTH - MAP_VIEWBOX_WIDTH * scale) / 2;
+  const oy = headerH + (EXPORT_HEIGHT - headerH - footerH - MAP_VIEWBOX_HEIGHT * scale) / 2;
+
+  const countryPaths = geometry.countries
+    .map((c) => {
+      const assigned = regions[c.iso3];
+      const fill = assigned
+        ? (colorByCat.get(assigned.categoryId) ?? display.unassignedColor)
+        : display.unassignedColor;
+      return `<path d="${c.d}" fill="${fill}" stroke="${display.borderColor}" stroke-width="${display.borderWidth}" stroke-linejoin="round" />`;
+    })
+    .join('\n');
+
+  const microPins = display.showMicrostates
+    ? geometry.microstatePins
+        .map((m) => {
+          const assigned = regions[m.iso3];
+          const fill = assigned
+            ? (colorByCat.get(assigned.categoryId) ?? display.unassignedColor)
+            : display.unassignedColor;
+          const stroke = assigned ? '#FFFFFF' : '#475569';
+          const r = assigned ? 4.4 : 3.2;
+          return `<circle cx="${m.x.toFixed(2)}" cy="${m.y.toFixed(2)}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="1.15" />`;
+        })
+        .join('\n')
+    : '';
+
+  let legendSvg = '';
+  if (display.showLegend && legend.length > 0) {
+    const rowH = 28;
+    const pad = 16;
+    const cardW = 290;
+    const cardH = pad * 2 + 22 + legend.length * rowH;
+    let lx = 36;
+    let ly = EXPORT_HEIGHT - footerH - cardH - 16;
+    if (display.legendPosition === 'bottom-right') lx = EXPORT_WIDTH - cardW - 36;
+    if (display.legendPosition === 'top-left') ly = headerH + 16;
+    if (display.legendPosition === 'top-right') {
+      lx = EXPORT_WIDTH - cardW - 36;
+      ly = headerH + 16;
+    }
+
+    const rows = legend
+      .map((cat, i) => {
+        const ry = ly + pad + 28 + i * rowH;
+        return `<rect x="${lx + pad}" y="${ry - 12}" width="16" height="16" rx="4" fill="${cat.color}" />
+<text x="${lx + pad + 26}" y="${ry + 1}" font-size="14" font-weight="500" fill="${textPrimary}">${escapeXml(cat.label || 'Untitled')}</text>`;
+      })
+      .join('\n');
+
+    legendSvg = `<g id="legend">
+<rect x="${lx}" y="${ly}" width="${cardW}" height="${cardH}" rx="12" fill="${cardBg}" stroke="${cardBorder}" stroke-width="1.2" />
+<text x="${lx + pad}" y="${ly + pad + 11}" font-size="12" font-weight="700" letter-spacing="0.08em" fill="${textMuted}">LEGEND</text>
+${rows}
+</g>`;
+  }
+
+  const titleSvg = hasTitle
+    ? `<text x="${EXPORT_WIDTH / 2}" y="48" text-anchor="middle" font-size="30" font-weight="700" fill="${textPrimary}">${escapeXml(doc.title)}</text>`
+    : '';
+  const subtitleSvg =
+    hasTitle && hasSubtitle && doc.subtitle
+      ? `<text x="${EXPORT_WIDTH / 2}" y="78" text-anchor="middle" font-size="16" fill="${textMuted}">${escapeXml(doc.subtitle)}</text>`
+      : '';
+  const caveatSvg =
+    display.showCaveat && doc.caveat?.trim()
+      ? `<text x="36" y="${EXPORT_HEIGHT - 18}" font-size="12" fill="${textMuted}">${escapeXml(doc.caveat.trim())}</text>`
+      : '';
+  const watermarkSvg = includeWatermark
+    ? `<g opacity="0.68"><rect x="${EXPORT_WIDTH - 216}" y="${EXPORT_HEIGHT - 36}" width="184" height="24" rx="12" fill="${cardBg}" stroke="${cardBorder}" stroke-width="1" /><text x="${EXPORT_WIDTH - 124}" y="${EXPORT_HEIGHT - 20}" text-anchor="middle" font-size="11.5" font-weight="600" fill="${textMuted}">made with tesselmap.com</text></g>`
+    : '';
+
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="${EXPORT_WIDTH}" height="${EXPORT_HEIGHT}" viewBox="0 0 ${EXPORT_WIDTH} ${EXPORT_HEIGHT}" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Inter, Helvetica, Arial, sans-serif">
+<rect width="${EXPORT_WIDTH}" height="${EXPORT_HEIGHT}" fill="${display.backgroundColor}" />
+${titleSvg}
+${subtitleSvg}
+<g transform="translate(${ox.toFixed(2)}, ${oy.toFixed(2)}) scale(${scale.toFixed(5)})">
+<g id="countries">${countryPaths}</g>
+<g id="microstates">${microPins}</g>
+</g>
+${legendSvg}
+${caveatSvg}
+${watermarkSvg}
+</svg>`;
+}

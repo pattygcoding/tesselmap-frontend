@@ -1,0 +1,96 @@
+import type { CanonicalMapDocument } from '../../../lib/contract/mapContract';
+
+export const PRESET_PALETTE = [
+  '#2563EB',
+  '#DC2626',
+  '#16A34A',
+  '#D97706',
+  '#7C3AED',
+  '#0891B2',
+  '#DB2777',
+  '#4F46E5',
+  '#0D9488',
+  '#EA580C',
+  '#65A30D',
+  '#64748B',
+];
+
+export const HISTORY_LIMIT = 50;
+const STORAGE_KEY = 'tesselmap:world-draft:v1';
+
+export function normalizeHex(hex: string, fallback = '#2563EB'): string {
+  const clean = hex.trim().toUpperCase();
+  if (/^#[0-9A-F]{6}$/.test(clean)) return clean;
+  if (/^#[0-9A-F]{3}$/.test(clean)) {
+    return `#${clean[1]}${clean[1]}${clean[2]}${clean[2]}${clean[3]}${clean[3]}`;
+  }
+  return fallback;
+}
+
+export function createDefaultMapDocument(): CanonicalMapDocument {
+  return {
+    schemaVersion: 1,
+    baseMap: 'world',
+    projection: 'naturalEarth1',
+    title: 'Untitled World Map',
+    subtitle: 'Click any country or microstate pin to color it',
+    caveat: null,
+    display: {
+      backgroundColor: '#0B1220',
+      unassignedColor: '#CBD5E1',
+      borderColor: '#FFFFFF',
+      borderWidth: 0.55,
+      showTitle: true,
+      showSubtitle: true,
+      showLegend: true,
+      showCaveat: true,
+      showMicrostates: true,
+      legendPosition: 'bottom-left',
+    },
+    legend: [
+      { id: 'cat_1', label: 'Category A', color: '#2563EB', description: null },
+      { id: 'cat_2', label: 'Category B', color: '#DC2626', description: null },
+      { id: 'cat_3', label: 'Category C', color: '#16A34A', description: null },
+    ],
+    regions: {},
+  };
+}
+
+export function loadSavedDocument(): CanonicalMapDocument {
+  try {
+    if (typeof window === 'undefined') return createDefaultMapDocument();
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    if (!raw) return createDefaultMapDocument();
+    const parsed = JSON.parse(raw) as Partial<CanonicalMapDocument>;
+    if (parsed.schemaVersion !== 1 || !Array.isArray(parsed.legend) || !parsed.regions) {
+      return createDefaultMapDocument();
+    }
+    const base = createDefaultMapDocument();
+    return {
+      ...base,
+      ...parsed,
+      display: { ...base.display, ...(parsed.display ?? {}) },
+      legend: parsed.legend.length > 0 ? parsed.legend : base.legend,
+    };
+  } catch {
+    return createDefaultMapDocument();
+  }
+}
+
+export function persistDocument(doc: CanonicalMapDocument): void {
+  try {
+    if (typeof window !== 'undefined') {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(doc));
+    }
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
+export function pushHistory(
+  past: CanonicalMapDocument[],
+  current: CanonicalMapDocument,
+): CanonicalMapDocument[] {
+  const next = [...past, current];
+  return next.length > HISTORY_LIMIT ? next.slice(next.length - HISTORY_LIMIT) : next;
+}

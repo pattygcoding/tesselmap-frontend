@@ -16,9 +16,20 @@ This is the **public frontend repository** (`tesselmap-frontend`). The API, LLM 
 
 ## Current Status
 
-- **Phase:** Architecture & Planning (no application code scaffolded yet).
-- **Live Hello World Deployment:** [`https://beta.pattygcoding.com`](https://beta.pattygcoding.com) (automatically deployed via GitHub Actions → GitHub Pages from `index.html` + `CNAME`).
+- **Phase:** Interactive World Map MVP (countries, microstate callout pins, custom legend builder, PNG/SVG export).
+- **Live Beta Deployment:** [`https://beta.pattygcoding.com`](https://beta.pattygcoding.com) (automatically built and deployed via GitHub Actions → GitHub Pages).
 - **Companion Backend Repo:** `pattygcoding/tesselmap-backend` *(private)*.
+
+### Local Development
+
+```bash
+npm install
+npm run dev       # Start Vite dev server
+npm run typecheck # TypeScript check
+npm test          # Vitest unit suite
+npm run build     # Typecheck + production bundle + SPA 404.html copy
+npm run build:topo # Regenerate public/topo/world-50m-iso3.json from world-atlas
+```
 
 ---
 
