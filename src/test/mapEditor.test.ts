@@ -89,6 +89,7 @@ describe('TesselMap world editor store & microstates', () => {
 
     const mockGeometry: WorldGeometryBundle = {
       countries: [{ iso3: 'FRA', name: 'France', d: 'M0,0L10,0L10,10Z', isMicrostate: false }],
+      states: [],
       microstatePins: [{ iso3: 'MCO', name: 'Monaco', x: 5, y: 5, regionGroup: 'Europe' }],
       catalog: [],
       nameByIso3: new Map([
@@ -102,5 +103,29 @@ describe('TesselMap world editor store & microstates', () => {
     expect(svg).toContain('#2563EB');
     expect(svg).toContain('Category A');
     expect(svg).toContain('made with tesselmap.com');
+  });
+
+  it('exports US states instead of the United States polygon when states are enabled', () => {
+    useMapEditorStore.getState().updateDisplay({ showUsStates: true });
+    useMapEditorStore.getState().applyToolToRegion('CA');
+    const doc = useMapEditorStore.getState().doc;
+
+    const geometry: WorldGeometryBundle = {
+      countries: [
+        { iso3: 'USA', name: 'United States', d: 'M0,0L1,1Z', isMicrostate: false },
+      ],
+      states: [{ iso3: 'CA', name: 'California', d: 'M2,2L3,3Z', isMicrostate: false }],
+      microstatePins: [],
+      catalog: [],
+      nameByIso3: new Map([
+        ['USA', 'United States'],
+        ['CA', 'California'],
+      ]),
+    };
+
+    const svg = composeExportSvg({ doc, geometry, includeWatermark: false });
+    expect(svg).toContain('<g id="us-states">');
+    expect(svg).toContain('d="M2,2L3,3Z"');
+    expect(svg).not.toContain('d="M0,0L1,1Z"');
   });
 });

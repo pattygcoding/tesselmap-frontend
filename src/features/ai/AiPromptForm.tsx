@@ -1,4 +1,4 @@
-import { AlertTriangle, Brain, Globe2, Loader2, Square, Wand2 } from 'lucide-react';
+import { AlertTriangle, Brain, Flag, Globe2, Loader2, Square, Wand2 } from 'lucide-react';
 import { useAiGenerationStore } from './useAiGenerationStore';
 import { t, type MessageKey } from '../../i18n';
 
@@ -102,6 +102,18 @@ export function AiPromptForm() {
             <option value="loading_screen">{t('ai.form.displayLoadingScreen')}</option>
           </select>
         </div>
+
+        <label className="flex cursor-pointer items-center gap-1.5 rounded-xl border border-slate-800 bg-slate-950/80 px-2.5 py-1.5 text-[11px] text-slate-300">
+          <input
+            type="checkbox"
+            checked={s.includeUsStates}
+            disabled={s.isGenerating}
+            onChange={(e) => s.setIncludeUsStates(e.target.checked)}
+            className="h-3.5 w-3.5 accent-emerald-500"
+          />
+          <Flag className="h-3 w-3 text-emerald-400" />
+          <span title={t('ai.form.usStatesHint')}>{t('ai.form.usStates')}</span>
+        </label>
 
         <div className="flex gap-2">
           <button

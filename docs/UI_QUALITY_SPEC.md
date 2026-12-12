@@ -516,6 +516,7 @@ Each row is something that ships in vibe-coded UIs. The "do instead" column is t
 | Microstate pins with no labels | Guessing games | Hover + focus label, searchable list |
 | Historical data on modern borders with no caveat | Misleading | Caveat banner, historical notes |
 | More than 7 categories | Colors become indistinguishable | Group into "Other" or split the map |
+| Both the USA and its states carrying data | Two fills for the same area | States replace the country polygon; never populate both |
 
 ### 7.7 AI-product UX
 

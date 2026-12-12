@@ -73,6 +73,23 @@ describe('AI run blank-canvas reset', () => {
     expect(Object.keys(useMapEditorStore.getState().doc.regions)).toHaveLength(2);
   });
 
+  it('carries the US-states flag through the blank canvas and the generated document', () => {
+    useMapEditorStore.getState().beginAiRun(true);
+    expect(useMapEditorStore.getState().doc.display.showUsStates).toBe(true);
+
+    // A restarted run without an explicit option keeps the current mode.
+    useMapEditorStore.getState().beginAiRun();
+    expect(useMapEditorStore.getState().doc.display.showUsStates).toBe(true);
+
+    const generated = {
+      ...createDefaultMapDocument(),
+      title: 'States map',
+      regions: { CA: { categoryId: 'cat_1', note: null } },
+    };
+    useMapEditorStore.getState().finalizeAiDocument(generated, null);
+    expect(useMapEditorStore.getState().doc.display.showUsStates).toBe(true);
+  });
+
   it('reuses the original undo baseline when a second run starts', () => {
     const baseline = useMapEditorStore.getState().doc;
     useMapEditorStore.getState().beginAiRun();

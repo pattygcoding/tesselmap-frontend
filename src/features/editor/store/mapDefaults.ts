@@ -46,6 +46,7 @@ export function createDefaultMapDocument(): CanonicalMapDocument {
       showLegend: true,
       showCaveat: true,
       showMicrostates: true,
+      showUsStates: false,
       legendPosition: 'bottom-left',
     },
     legend: [
@@ -62,7 +63,10 @@ export function createDefaultMapDocument(): CanonicalMapDocument {
  * preferences, but clears labels, legend, and regions so the previous map cannot bleed into
  * the new one.
  */
-export function createBlankMapDocument(base?: CanonicalMapDocument): CanonicalMapDocument {
+export function createBlankMapDocument(
+  base?: CanonicalMapDocument,
+  showUsStates?: boolean,
+): CanonicalMapDocument {
   const fallback = createDefaultMapDocument();
   return {
     schemaVersion: 1,
@@ -77,6 +81,7 @@ export function createBlankMapDocument(base?: CanonicalMapDocument): CanonicalMa
       showSubtitle: false,
       showLegend: true,
       showCaveat: false,
+      showUsStates: showUsStates ?? base?.display.showUsStates ?? fallback.display.showUsStates,
     },
     legend: [],
     regions: {},

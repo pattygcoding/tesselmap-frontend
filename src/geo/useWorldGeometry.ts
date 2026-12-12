@@ -47,6 +47,8 @@ export interface WorldRegionCatalogItem {
 
 export interface WorldGeometryBundle {
   countries: ProjectedCountry[];
+  /** US state polygons, present only when `includeUsStates` is enabled and loaded. */
+  states: ProjectedCountry[];
   microstatePins: ProjectedMicrostatePin[];
   catalog: WorldRegionCatalogItem[];
   nameByIso3: Map<string, string>;
@@ -56,8 +58,15 @@ type WorldTopology = Topology<{
   countries: GeometryCollection<CountryFeatureProperties>;
 }>;
 
+type UsStatesTopology = Topology<{
+  states: GeometryCollection<CountryFeatureProperties>;
+}>;
+
 let cachedFeatureCollection: FeatureCollection<Geometry, CountryFeatureProperties> | null = null;
 let inflightPromise: Promise<FeatureCollection<Geometry, CountryFeatureProperties>> | null = null;
+let cachedStatesFeatureCollection: FeatureCollection<Geometry, CountryFeatureProperties> | null = null;
+let statesInflightPromise: Promise<FeatureCollection<Geometry, CountryFeatureProperties>> | null =
+  null;
 
 async function loadWorldFeatureCollection() {
   if (cachedFeatureCollection) return cachedFeatureCollection;
@@ -82,6 +91,31 @@ async function loadWorldFeatureCollection() {
       });
   }
   return inflightPromise;
+}
+
+async function loadUsStatesFeatureCollection() {
+  if (cachedStatesFeatureCollection) return cachedStatesFeatureCollection;
+  if (!statesInflightPromise) {
+    const topoUrl = `${import.meta.env.BASE_URL}topo/us-states-10m-usps.json`;
+    statesInflightPromise = fetch(topoUrl)
+      .then((res) => {
+        if (!res.ok) throw new Error(t('editor.geometry.statesFailed', { status: res.status }));
+        return res.json() as Promise<UsStatesTopology>;
+      })
+      .then((topo) => {
+        const fc = feature(topo, topo.objects.states) as unknown as FeatureCollection<
+          Geometry,
+          CountryFeatureProperties
+        >;
+        cachedStatesFeatureCollection = fc;
+        return fc;
+      })
+      .catch((err) => {
+        statesInflightPromise = null;
+        throw err;
+      });
+  }
+  return statesInflightPromise;
 }
 
 export function createWorldProjection(
@@ -126,6 +160,7 @@ export function createWorldProjection(
 export function projectWorldGeometry(
   fc: FeatureCollection<Geometry, CountryFeatureProperties>,
   projectionId: ProjectionId,
+  statesFc?: FeatureCollection<Geometry, CountryFeatureProperties> | null,
   width = MAP_VIEWBOX_WIDTH,
   height = MAP_VIEWBOX_HEIGHT,
   padding = MAP_PADDING,
@@ -154,6 +189,22 @@ export function projectWorldGeometry(
     });
   }
 
+  const states: ProjectedCountry[] = [];
+  if (statesFc) {
+    for (const feat of statesFc.features as Feature<Geometry, CountryFeatureProperties>[]) {
+      const iso3 = String(feat.id ?? feat.properties?.iso3 ?? '');
+      const name = feat.properties?.name ?? iso3;
+      if (!iso3) continue;
+      const d = pathGen(feat as unknown as GeoPermissibleObjects) ?? '';
+      if (!d) continue;
+      states.push({ iso3, name, d, isMicrostate: false });
+      nameByIso3.set(iso3, name);
+      catalogMap.set(iso3, { iso3, name, isMicrostate: false });
+    }
+    // States replace the country shape, so the USA entry must not compete with them in the list.
+    if (states.length > 0) catalogMap.delete('USA');
+  }
+
   const microstatePins: ProjectedMicrostatePin[] = [];
   for (const ms of MICROSTATES) {
     const pt = projection([ms.lon, ms.lat]);
@@ -177,14 +228,18 @@ export function projectWorldGeometry(
   }
 
   const catalog = Array.from(catalogMap.values()).sort((a, b) => a.name.localeCompare(b.name));
-  return { countries, microstatePins, catalog, nameByIso3 };
+  return { countries, states, microstatePins, catalog, nameByIso3 };
 }
 
-export function useWorldGeometry(projectionId: ProjectionId) {
+export function useWorldGeometry(projectionId: ProjectionId, includeUsStates = false) {
   const [fc, setFc] = useState<FeatureCollection<Geometry, CountryFeatureProperties> | null>(
     cachedFeatureCollection,
   );
+  const [statesFc, setStatesFc] = useState<
+    FeatureCollection<Geometry, CountryFeatureProperties> | null
+  >(cachedStatesFeatureCollection);
   const [error, setError] = useState<string | null>(null);
+  const [statesUnavailable, setStatesUnavailable] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -201,10 +256,27 @@ export function useWorldGeometry(projectionId: ProjectionId) {
     };
   }, [fc]);
 
+  useEffect(() => {
+    let active = true;
+    if (!includeUsStates || statesFc || statesUnavailable) return;
+    loadUsStatesFeatureCollection()
+      .then((loaded) => {
+        if (active) setStatesFc(loaded);
+      })
+      .catch(() => {
+        // A missing state topology must not break the world map; the USA polygon is used instead.
+        if (active) setStatesUnavailable(true);
+      });
+    return () => {
+      active = false;
+    };
+  }, [includeUsStates, statesFc, statesUnavailable]);
+
   const geometry = useMemo(
-    () => (fc ? projectWorldGeometry(fc, projectionId) : null),
-    [fc, projectionId],
+    () => (fc ? projectWorldGeometry(fc, projectionId, includeUsStates ? statesFc : null) : null),
+    [fc, statesFc, projectionId, includeUsStates],
   );
 
-  return { geometry, featureCollection: fc, loading: !geometry && !error, error };
+  const loading = !geometry || (includeUsStates && !statesFc && !statesUnavailable);
+  return { geometry, featureCollection: fc, loading, error };
 }

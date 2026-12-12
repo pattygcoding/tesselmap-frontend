@@ -58,15 +58,28 @@ export function composeExportSvg({
   const ox = (EXPORT_WIDTH - MAP_VIEWBOX_WIDTH * scale) / 2;
   const oy = headerH + (EXPORT_HEIGHT - headerH - footerH - MAP_VIEWBOX_HEIGHT * scale) / 2;
 
+  const drawUsStates = doc.display.showUsStates && geometry.states.length > 0;
+  const fillFor = (regionId: string) => {
+    const assigned = regions[regionId];
+    return assigned ? (colorByCat.get(assigned.categoryId) ?? display.unassignedColor) : display.unassignedColor;
+  };
+
   const countryPaths = geometry.countries
-    .map((c) => {
-      const assigned = regions[c.iso3];
-      const fill = assigned
-        ? (colorByCat.get(assigned.categoryId) ?? display.unassignedColor)
-        : display.unassignedColor;
-      return `<path d="${c.d}" fill="${fill}" stroke="${display.borderColor}" stroke-width="${display.borderWidth}" stroke-linejoin="round" />`;
-    })
+    .filter((c) => !(drawUsStates && c.iso3 === 'USA'))
+    .map(
+      (c) =>
+        `<path d="${c.d}" fill="${fillFor(c.iso3)}" stroke="${display.borderColor}" stroke-width="${display.borderWidth}" stroke-linejoin="round" />`,
+    )
     .join('\n');
+
+  const statePaths = drawUsStates
+    ? geometry.states
+        .map(
+          (s) =>
+            `<path d="${s.d}" fill="${fillFor(s.iso3)}" stroke="${display.borderColor}" stroke-width="${display.borderWidth}" stroke-linejoin="round" />`,
+        )
+        .join('\n')
+    : '';
 
   const microPins = display.showMicrostates
     ? geometry.microstatePins
@@ -134,6 +147,7 @@ ${titleSvg}
 ${subtitleSvg}
 <g transform="translate(${ox.toFixed(2)}, ${oy.toFixed(2)}) scale(${scale.toFixed(5)})">
 <g id="countries">${countryPaths}</g>
+${drawUsStates ? `<g id="us-states">${statePaths}</g>` : ''}
 <g id="microstates">${microPins}</g>
 </g>
 ${legendSvg}

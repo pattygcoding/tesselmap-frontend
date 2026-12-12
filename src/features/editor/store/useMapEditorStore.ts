@@ -63,7 +63,7 @@ export interface MapEditorState {
   resetMap: () => void;
   loadDocument: (doc: CanonicalMapDocument) => void;
   /** Blanks the canvas before an AI run paints into it. Undo returns to the pre-run map. */
-  beginAiRun: () => void;
+  beginAiRun: (showUsStates?: boolean) => void;
   /** Clears the run baseline after a failure or cancellation so normal edits resume history. */
   endAiRun: () => void;
   applyAiPlanLive: (plan: {
@@ -276,9 +276,9 @@ export const useMapEditorStore = create<MapEditorState>((set, get) => {
     loadDocument: (doc) =>
       commitDoc(doc, { activeCategoryId: doc.legend[0]?.id ?? null, selectedRegionId: null }),
 
-    beginAiRun: () => {
+    beginAiRun: (showUsStates) => {
       const state = get();
-      const blank = createBlankMapDocument(state.doc);
+      const blank = createBlankMapDocument(state.doc, showUsStates);
       persistDocument(blank);
       set({
         doc: blank,

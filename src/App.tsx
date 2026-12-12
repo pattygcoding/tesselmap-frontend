@@ -27,10 +27,11 @@ export function App() {
   const [focusRequest, setFocusRequest] = useState<FocusRequest | null>(null);
 
   const projection = useMapEditorStore((s) => s.doc.projection);
+  const showUsStates = useMapEditorStore((s) => s.doc.display.showUsStates);
   const undo = useMapEditorStore((s) => s.undo);
   const redo = useMapEditorStore((s) => s.redo);
 
-  const { geometry, loading, error } = useWorldGeometry(projection);
+  const { geometry, loading, error } = useWorldGeometry(projection, showUsStates);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {

@@ -30,6 +30,8 @@ export interface MapDisplaySettings {
   showLegend: boolean;
   showCaveat: boolean;
   showMicrostates: boolean;
+  /** Draw the 50 US state polygons instead of the single United States country shape. */
+  showUsStates: boolean;
   legendPosition: LegendPosition;
 }
 

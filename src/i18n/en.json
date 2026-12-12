@@ -48,6 +48,8 @@
       "webResearchHint": "One web-research pass while the legend is designed. Country batches reuse that research, which keeps each map cheap.",
       "reasoning": "Reasoning",
       "reasoningHint": "Reasoning while the legend is designed. Per-country classification runs without reasoning to avoid billed thinking tokens.",
+      "usStates": "Break up US states",
+      "usStatesHint": "Populate the 50 US states instead of the single United States shape. The state lines replace the country polygon, and the prompt asks the model for each state separately.",
       "scopeAria": "Country coverage scope",
       "scopeCountries": "197 Countries",
       "scopeAllRegions": "231 Countries & Territories",
@@ -82,8 +84,8 @@
       "backend": {
         "planning": "Designing map legend & researching the topic…",
         "searching": "Researching: \"{query}\"",
-        "researchingAll": "Populating all {total} countries alphabetically (Afghanistan → Zimbabwe)…",
-        "completing": "Completing remaining {count} countries for 100% coverage…",
+        "researchingAll": "Populating all {total} regions…",
+        "completing": "Completing remaining {count} regions for 100% coverage…",
         "cached": "Reusing the cached result for this exact prompt (no new LLM calls)…",
         "fallbackPlan": "Using a simplified legend because the research response was incomplete."
       }
@@ -92,7 +94,7 @@
       "missingApiKey": "AI provider API key is not configured. Add your provider API key to tesselmap-backend/.env and restart the backend."
     },
     "checklist": {
-      "heading": "Country Checklist",
+      "heading": "Coverage Checklist",
       "listAria": "Alphabetical country population list",
       "filterPlaceholder": "Filter Afghanistan, Albania...",
       "filterAll": "All",
@@ -151,6 +153,7 @@
       "legendPositionTopRight": "Top Right",
       "visibilityHeading": "Visibility & Microstates",
       "toggleShowMicrostates": "Show microstate pins (43)",
+      "toggleShowUsStates": "Show US states",
       "toggleShowLegend": "Show legend on map",
       "toggleShowTitle": "Show title",
       "toggleShowSubtitle": "Show subtitle",
@@ -221,6 +224,7 @@
     },
     "geometry": {
       "topoFailed": "Failed to load world TopoJSON ({status})",
+      "statesFailed": "Failed to load US state boundaries ({status})",
       "loadFailed": "Failed to load map data"
     }
   }

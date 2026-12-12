@@ -26,6 +26,7 @@ export interface AiGenerationState {
   scope: CoverageScope;
   enableWebSearch: boolean;
   enableThinking: boolean;
+  includeUsStates: boolean;
   displayMode: LoadingDisplayMode;
   backendStatus: AiBackendStatus | null;
   backendReachable: boolean;
@@ -54,6 +55,7 @@ export interface AiGenerationState {
   setScope: (scope: CoverageScope) => void;
   setEnableWebSearch: (enabled: boolean) => void;
   setEnableThinking: (enabled: boolean) => void;
+  setIncludeUsStates: (enabled: boolean) => void;
   setDisplayMode: (mode: LoadingDisplayMode) => void;
   dismissOverlay: () => void;
   refreshBackendStatus: () => Promise<void>;
@@ -68,6 +70,7 @@ export const useAiGenerationStore = create<AiGenerationState>((set, get) => ({
   scope: 'countries',
   enableWebSearch: true,
   enableThinking: true,
+  includeUsStates: false,
   displayMode: 'realtime',
   backendStatus: null,
   backendReachable: true,
@@ -89,6 +92,7 @@ export const useAiGenerationStore = create<AiGenerationState>((set, get) => ({
   setScope: (scope) => set({ scope, total: scope === 'all_regions' ? 231 : 197 }),
   setEnableWebSearch: (enableWebSearch) => set({ enableWebSearch }),
   setEnableThinking: (enableThinking) => set({ enableThinking }),
+  setIncludeUsStates: (includeUsStates) => set({ includeUsStates }),
   setDisplayMode: (displayMode) => set({ displayMode }),
   dismissOverlay: () => set({ overlayDismissed: true }),
 
@@ -128,7 +132,7 @@ export const useAiGenerationStore = create<AiGenerationState>((set, get) => ({
     // The new run owns the canvas: blank it before the request so the previous map cannot linger
     // while the backend connects or researches. Undo still returns to this snapshot.
     const preRunSnapshot = useMapEditorStore.getState().doc;
-    useMapEditorStore.getState().beginAiRun();
+    useMapEditorStore.getState().beginAiRun(state.includeUsStates);
 
     let receivedComplete = false;
 
@@ -152,6 +156,7 @@ export const useAiGenerationStore = create<AiGenerationState>((set, get) => ({
       await streamAiMapGeneration({
         prompt: promptText,
         scope: state.scope,
+        includeUsStates: state.includeUsStates,
         enableWebSearch: state.enableWebSearch,
         enableThinking: state.enableThinking,
         signal: controller.signal,

@@ -26,6 +26,8 @@ export function MapCanvas({ geometry, focusRequest }: MapCanvasProps) {
   const title = useMapEditorStore((s) => s.doc.title);
   const backgroundColor = useMapEditorStore((s) => s.doc.display.backgroundColor);
   const showMicrostates = useMapEditorStore((s) => s.doc.display.showMicrostates);
+  const showUsStates = useMapEditorStore((s) => s.doc.display.showUsStates);
+  const drawUsStates = showUsStates && geometry.states.length > 0;
   const activeTool = useMapEditorStore((s) => s.activeTool);
   const beginPaintStroke = useMapEditorStore((s) => s.beginPaintStroke);
   const applyToolToRegion = useMapEditorStore((s) => s.applyToolToRegion);
@@ -89,19 +91,37 @@ export function MapCanvas({ geometry, focusRequest }: MapCanvasProps) {
       >
         <g transform={transform.toString()}>
           <g id="world-countries">
-            {geometry.countries.map((c) => (
-              <CountryPath
-                key={c.iso3}
-                iso3={c.iso3}
-                name={c.name}
-                d={c.d}
-                onPointerDown={onDown}
-                onPointerEnter={onEnter}
-                onPointerMove={onMove}
-                onPointerLeave={onLeave}
-              />
-            ))}
+            {geometry.countries
+              .filter((c) => !(drawUsStates && c.iso3 === 'USA'))
+              .map((c) => (
+                <CountryPath
+                  key={c.iso3}
+                  iso3={c.iso3}
+                  name={c.name}
+                  d={c.d}
+                  onPointerDown={onDown}
+                  onPointerEnter={onEnter}
+                  onPointerMove={onMove}
+                  onPointerLeave={onLeave}
+                />
+              ))}
           </g>
+          {drawUsStates && (
+            <g id="us-states">
+              {geometry.states.map((s) => (
+                <CountryPath
+                  key={s.iso3}
+                  iso3={s.iso3}
+                  name={s.name}
+                  d={s.d}
+                  onPointerDown={onDown}
+                  onPointerEnter={onEnter}
+                  onPointerMove={onMove}
+                  onPointerLeave={onLeave}
+                />
+              ))}
+            </g>
+          )}
           {showMicrostates && (
             <g id="world-microstates">
               {geometry.microstatePins.map((pin) => (

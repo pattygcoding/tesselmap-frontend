@@ -17,6 +17,7 @@ const LEGEND_POSITIONS: { id: LegendPosition; labelKey: MessageKey }[] = [
 
 type DisplayToggleKey =
   | 'showMicrostates'
+  | 'showUsStates'
   | 'showLegend'
   | 'showTitle'
   | 'showSubtitle'
@@ -26,6 +27,7 @@ type DisplayColorKey = 'backgroundColor' | 'unassignedColor' | 'borderColor';
 
 const TOGGLES: ReadonlyArray<{ key: DisplayToggleKey; labelKey: MessageKey }> = [
   { key: 'showMicrostates', labelKey: 'editor.style.toggleShowMicrostates' },
+  { key: 'showUsStates', labelKey: 'editor.style.toggleShowUsStates' },
   { key: 'showLegend', labelKey: 'editor.style.toggleShowLegend' },
   { key: 'showTitle', labelKey: 'editor.style.toggleShowTitle' },
   { key: 'showSubtitle', labelKey: 'editor.style.toggleShowSubtitle' },

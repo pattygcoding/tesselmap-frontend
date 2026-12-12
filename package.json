@@ -10,7 +10,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "build:topo": "node scripts/build-world-topo.mjs"
+    "build:topo": "node scripts/build-world-topo.mjs",
+    "build:us-states-topo": "node scripts/build-us-states-topo.mjs"
   },
   "dependencies": {
     "d3-geo": "^3.1.1",

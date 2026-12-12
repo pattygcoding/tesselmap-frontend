@@ -116,6 +116,7 @@ export function parseSseFrame(frame: string): MapStreamEvent | null {
 export async function streamAiMapGeneration(params: {
   prompt: string;
   scope: CoverageScope;
+  includeUsStates: boolean;
   enableWebSearch: boolean;
   enableThinking: boolean;
   signal?: AbortSignal;
@@ -127,6 +128,7 @@ export async function streamAiMapGeneration(params: {
     body: JSON.stringify({
       prompt: params.prompt,
       scope: params.scope,
+      includeUsStates: params.includeUsStates,
       enableWebSearch: params.enableWebSearch,
       enableThinking: params.enableThinking,
     }),
