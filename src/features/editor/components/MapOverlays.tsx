@@ -1,5 +1,6 @@
 import type { WorldGeometryBundle } from '../../../geo/useWorldGeometry';
 import { useMapEditorStore } from '../store/useMapEditorStore';
+import { t } from '../../../i18n';
 
 const LEGEND_POSITION_CLASS = {
   'bottom-left': 'bottom-4 left-4',
@@ -52,13 +53,13 @@ export function MapOverlays({ geometry, tooltipPos }: MapOverlaysProps) {
       {display.showLegend && legend.length > 0 && (
         <aside
           className={`absolute z-10 max-h-72 w-60 overflow-y-auto rounded-xl border border-slate-700/80 bg-slate-950/88 p-3 shadow-xl backdrop-blur-md ${LEGEND_POSITION_CLASS[display.legendPosition]}`}
-          aria-label="Map legend"
+          aria-label={t('editor.overlays.legendAria')}
         >
           <div className="mb-2 flex items-center justify-between">
             <span className="text-[11px] font-bold tracking-wider text-slate-400 uppercase">
-              Legend
+              {t('editor.overlays.legendHeading')}
             </span>
-            <span className="text-[10px] text-slate-500">Click to select brush</span>
+            <span className="text-[10px] text-slate-500">{t('editor.overlays.legendHint')}</span>
           </div>
           <ul className="space-y-1.5">
             {legend.map((cat) => {
@@ -78,7 +79,7 @@ export function MapOverlays({ geometry, tooltipPos }: MapOverlaysProps) {
                       className="h-3.5 w-3.5 shrink-0 rounded-sm ring-1 ring-white/25"
                       style={{ backgroundColor: cat.color }}
                     />
-                    <span className="truncate font-medium">{cat.label || 'Untitled'}</span>
+                    <span className="truncate font-medium">{cat.label || t('common.untitled')}</span>
                   </button>
                 </li>
               );
@@ -113,7 +114,7 @@ export function MapOverlays({ geometry, tooltipPos }: MapOverlaysProps) {
               <span>{hoveredCategory.label}</span>
             </div>
           ) : (
-            <div className="mt-0.5 text-slate-400">Unassigned</div>
+            <div className="mt-0.5 text-slate-400">{t('common.unassigned')}</div>
           )}
           {hoveredAssignment?.note && (
             <p className="mt-1 border-t border-slate-800 pt-1 text-[11px] leading-snug text-slate-300">

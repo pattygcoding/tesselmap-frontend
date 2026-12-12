@@ -9,6 +9,7 @@ import { useMapEditorStore } from '../store/useMapEditorStore';
 import { CountryPath, MicrostatePin } from './RegionElements';
 import { MapOverlays } from './MapOverlays';
 import { useMapZoom, type FocusRequest } from './useMapZoom';
+import { t } from '../../../i18n';
 
 interface MapCanvasProps {
   geometry: WorldGeometryBundle;
@@ -84,7 +85,7 @@ export function MapCanvas({ geometry, focusRequest }: MapCanvasProps) {
         viewBox={`0 0 ${MAP_VIEWBOX_WIDTH} ${MAP_VIEWBOX_HEIGHT}`}
         className="h-full w-full cursor-grab active:cursor-grabbing"
         role="img"
-        aria-label={title || 'Interactive world choropleth map'}
+        aria-label={title || t('editor.map.canvasAria')}
       >
         <g transform={transform.toString()}>
           <g id="world-countries">
@@ -126,7 +127,7 @@ export function MapCanvas({ geometry, focusRequest }: MapCanvasProps) {
         <button
           type="button"
           onClick={() => zoomBy(1.45)}
-          title="Zoom in"
+          title={t('editor.map.zoomIn')}
           className="rounded-lg p-1.5 text-slate-200 hover:bg-slate-800"
         >
           <Plus className="h-4 w-4" />
@@ -134,7 +135,7 @@ export function MapCanvas({ geometry, focusRequest }: MapCanvasProps) {
         <button
           type="button"
           onClick={() => zoomBy(1 / 1.45)}
-          title="Zoom out"
+          title={t('editor.map.zoomOut')}
           className="rounded-lg p-1.5 text-slate-200 hover:bg-slate-800"
         >
           <Minus className="h-4 w-4" />
@@ -142,7 +143,7 @@ export function MapCanvas({ geometry, focusRequest }: MapCanvasProps) {
         <button
           type="button"
           onClick={resetView}
-          title="Reset zoom & pan"
+          title={t('editor.map.resetView')}
           className="rounded-lg p-1.5 text-slate-200 hover:bg-slate-800"
         >
           <Crosshair className="h-4 w-4" />

@@ -4,6 +4,7 @@ import {
   MAP_VIEWBOX_WIDTH,
   type WorldGeometryBundle,
 } from '../../../geo/useWorldGeometry';
+import { t } from '../../../i18n';
 
 export const EXPORT_WIDTH = 1600;
 export const EXPORT_HEIGHT = 960;
@@ -100,13 +101,13 @@ export function composeExportSvg({
       .map((cat, i) => {
         const ry = ly + pad + 28 + i * rowH;
         return `<rect x="${lx + pad}" y="${ry - 12}" width="16" height="16" rx="4" fill="${cat.color}" />
-<text x="${lx + pad + 26}" y="${ry + 1}" font-size="14" font-weight="500" fill="${textPrimary}">${escapeXml(cat.label || 'Untitled')}</text>`;
+<text x="${lx + pad + 26}" y="${ry + 1}" font-size="14" font-weight="500" fill="${textPrimary}">${escapeXml(cat.label || t('common.untitled'))}</text>`;
       })
       .join('\n');
 
     legendSvg = `<g id="legend">
 <rect x="${lx}" y="${ly}" width="${cardW}" height="${cardH}" rx="12" fill="${cardBg}" stroke="${cardBorder}" stroke-width="1.2" />
-<text x="${lx + pad}" y="${ly + pad + 11}" font-size="12" font-weight="700" letter-spacing="0.08em" fill="${textMuted}">LEGEND</text>
+<text x="${lx + pad}" y="${ly + pad + 11}" font-size="12" font-weight="700" letter-spacing="0.08em" fill="${textMuted}">${t('editor.export.legendHeading')}</text>
 ${rows}
 </g>`;
   }
@@ -123,7 +124,7 @@ ${rows}
       ? `<text x="36" y="${EXPORT_HEIGHT - 18}" font-size="12" fill="${textMuted}">${escapeXml(doc.caveat.trim())}</text>`
       : '';
   const watermarkSvg = includeWatermark
-    ? `<g opacity="0.68"><rect x="${EXPORT_WIDTH - 216}" y="${EXPORT_HEIGHT - 36}" width="184" height="24" rx="12" fill="${cardBg}" stroke="${cardBorder}" stroke-width="1" /><text x="${EXPORT_WIDTH - 124}" y="${EXPORT_HEIGHT - 20}" text-anchor="middle" font-size="11.5" font-weight="600" fill="${textMuted}">made with tesselmap.com</text></g>`
+    ? `<g opacity="0.68"><rect x="${EXPORT_WIDTH - 216}" y="${EXPORT_HEIGHT - 36}" width="184" height="24" rx="12" fill="${cardBg}" stroke="${cardBorder}" stroke-width="1" /><text x="${EXPORT_WIDTH - 124}" y="${EXPORT_HEIGHT - 20}" text-anchor="middle" font-size="11.5" font-weight="600" fill="${textMuted}">${t('editor.export.watermark')}</text></g>`
     : '';
 
   return `<?xml version="1.0" encoding="UTF-8"?>

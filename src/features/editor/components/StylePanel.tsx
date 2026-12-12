@@ -1,32 +1,42 @@
 import type { LegendPosition, ProjectionId } from '../../../lib/contract/mapContract';
 import { useMapEditorStore } from '../store/useMapEditorStore';
+import { t, type MessageKey } from '../../../i18n';
 
-const PROJECTIONS: { id: ProjectionId; label: string }[] = [
-  { id: 'naturalEarth1', label: 'Natural Earth (Default)' },
-  { id: 'equalEarth', label: 'Equal Earth (Area-Accurate)' },
-  { id: 'mercator', label: 'Mercator' },
+const PROJECTIONS: { id: ProjectionId; labelKey: MessageKey }[] = [
+  { id: 'naturalEarth1', labelKey: 'editor.style.projectionNaturalEarth1' },
+  { id: 'equalEarth', labelKey: 'editor.style.projectionEqualEarth' },
+  { id: 'mercator', labelKey: 'editor.style.projectionMercator' },
 ];
 
-const LEGEND_POSITIONS: { id: LegendPosition; label: string }[] = [
-  { id: 'bottom-left', label: 'Bottom Left' },
-  { id: 'bottom-right', label: 'Bottom Right' },
-  { id: 'top-left', label: 'Top Left' },
-  { id: 'top-right', label: 'Top Right' },
+const LEGEND_POSITIONS: { id: LegendPosition; labelKey: MessageKey }[] = [
+  { id: 'bottom-left', labelKey: 'editor.style.legendPositionBottomLeft' },
+  { id: 'bottom-right', labelKey: 'editor.style.legendPositionBottomRight' },
+  { id: 'top-left', labelKey: 'editor.style.legendPositionTopLeft' },
+  { id: 'top-right', labelKey: 'editor.style.legendPositionTopRight' },
 ];
 
-const TOGGLES = [
-  ['showMicrostates', 'Show microstate pins (43)'],
-  ['showLegend', 'Show legend on map'],
-  ['showTitle', 'Show title'],
-  ['showSubtitle', 'Show subtitle'],
-  ['showCaveat', 'Show footnote / caveat'],
-] as const;
+type DisplayToggleKey =
+  | 'showMicrostates'
+  | 'showLegend'
+  | 'showTitle'
+  | 'showSubtitle'
+  | 'showCaveat';
 
-const COLORS = [
-  ['backgroundColor', 'Ocean'],
-  ['unassignedColor', 'Unassigned'],
-  ['borderColor', 'Borders'],
-] as const;
+type DisplayColorKey = 'backgroundColor' | 'unassignedColor' | 'borderColor';
+
+const TOGGLES: ReadonlyArray<{ key: DisplayToggleKey; labelKey: MessageKey }> = [
+  { key: 'showMicrostates', labelKey: 'editor.style.toggleShowMicrostates' },
+  { key: 'showLegend', labelKey: 'editor.style.toggleShowLegend' },
+  { key: 'showTitle', labelKey: 'editor.style.toggleShowTitle' },
+  { key: 'showSubtitle', labelKey: 'editor.style.toggleShowSubtitle' },
+  { key: 'showCaveat', labelKey: 'editor.style.toggleShowCaveat' },
+];
+
+const COLORS: ReadonlyArray<{ key: DisplayColorKey; labelKey: MessageKey }> = [
+  { key: 'backgroundColor', labelKey: 'editor.style.colorOcean' },
+  { key: 'unassignedColor', labelKey: 'editor.style.colorUnassigned' },
+  { key: 'borderColor', labelKey: 'editor.style.colorBorders' },
+];
 
 const INPUT_CLS =
   'w-full rounded-lg border border-slate-800 bg-slate-950 px-2.5 py-1.5 text-slate-100 placeholder:text-slate-500 focus:border-sky-400 focus:outline-none';
@@ -44,29 +54,29 @@ export function StylePanel() {
     <div className="space-y-4 text-xs">
       <section className="space-y-2">
         <h2 className="text-[11px] font-bold tracking-wider text-slate-400 uppercase">
-          Map Labels
+          {t('editor.style.labelsHeading')}
         </h2>
         <label className="block space-y-1">
-          <span className="text-slate-300">Title</span>
+          <span className="text-slate-300">{t('editor.style.title')}</span>
           <input type="text" value={doc.title} onChange={(e) => setTitle(e.target.value)} className={INPUT_CLS} />
         </label>
         <label className="block space-y-1">
-          <span className="text-slate-300">Subtitle</span>
+          <span className="text-slate-300">{t('editor.style.subtitle')}</span>
           <input
             type="text"
             value={doc.subtitle ?? ''}
             onChange={(e) => setSubtitle(e.target.value)}
-            placeholder="Optional subtitle"
+            placeholder={t('editor.style.subtitlePlaceholder')}
             className={INPUT_CLS}
           />
         </label>
         <label className="block space-y-1">
-          <span className="text-slate-300">Footnote / Caveat</span>
+          <span className="text-slate-300">{t('editor.style.caveat')}</span>
           <textarea
             value={doc.caveat ?? ''}
             onChange={(e) => setCaveat(e.target.value)}
             rows={2}
-            placeholder="Optional source or border caveat..."
+            placeholder={t('editor.style.caveatPlaceholder')}
             className={`${INPUT_CLS} resize-none`}
           />
         </label>
@@ -74,10 +84,10 @@ export function StylePanel() {
 
       <section className="space-y-2">
         <h2 className="text-[11px] font-bold tracking-wider text-slate-400 uppercase">
-          Projection &amp; Layout
+          {t('editor.style.layoutHeading')}
         </h2>
         <label className="block space-y-1">
-          <span className="text-slate-300">Projection</span>
+          <span className="text-slate-300">{t('editor.style.projection')}</span>
           <select
             value={doc.projection}
             onChange={(e) => setProjection(e.target.value as ProjectionId)}
@@ -85,13 +95,13 @@ export function StylePanel() {
           >
             {PROJECTIONS.map((p) => (
               <option key={p.id} value={p.id}>
-                {p.label}
+                {t(p.labelKey)}
               </option>
             ))}
           </select>
         </label>
         <label className="block space-y-1">
-          <span className="text-slate-300">Legend Position</span>
+          <span className="text-slate-300">{t('editor.style.legendPosition')}</span>
           <select
             value={doc.display.legendPosition}
             onChange={(e) => setLegendPosition(e.target.value as LegendPosition)}
@@ -99,7 +109,7 @@ export function StylePanel() {
           >
             {LEGEND_POSITIONS.map((p) => (
               <option key={p.id} value={p.id}>
-                {p.label}
+                {t(p.labelKey)}
               </option>
             ))}
           </select>
@@ -108,11 +118,11 @@ export function StylePanel() {
 
       <section className="space-y-1.5">
         <h2 className="text-[11px] font-bold tracking-wider text-slate-400 uppercase">
-          Visibility &amp; Microstates
+          {t('editor.style.visibilityHeading')}
         </h2>
-        {TOGGLES.map(([key, label]) => (
+        {TOGGLES.map(({ key, labelKey }) => (
           <label key={key} className="flex cursor-pointer items-center justify-between gap-2 py-0.5">
-            <span className="text-slate-300">{label}</span>
+            <span className="text-slate-300">{t(labelKey)}</span>
             <input
               type="checkbox"
               checked={doc.display[key]}
@@ -125,10 +135,10 @@ export function StylePanel() {
 
       <section className="space-y-2">
         <h2 className="text-[11px] font-bold tracking-wider text-slate-400 uppercase">
-          Canvas Colors
+          {t('editor.style.colorsHeading')}
         </h2>
         <div className="grid grid-cols-3 gap-2">
-          {COLORS.map(([key, label]) => (
+          {COLORS.map(({ key, labelKey }) => (
             <label
               key={key}
               className="flex cursor-pointer flex-col items-center gap-1 rounded-lg border border-slate-800 bg-slate-950 p-2"
@@ -139,7 +149,7 @@ export function StylePanel() {
                 onChange={(e) => updateDisplay({ [key]: e.target.value.toUpperCase() })}
                 className="h-6 w-full cursor-pointer rounded border-0 bg-transparent"
               />
-              <span className="text-[10px] text-slate-400">{label}</span>
+              <span className="text-[10px] text-slate-400">{t(labelKey)}</span>
             </label>
           ))}
         </div>

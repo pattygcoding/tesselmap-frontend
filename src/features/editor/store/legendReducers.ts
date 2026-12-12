@@ -1,5 +1,6 @@
 import type { CanonicalMapDocument, LegendCategory } from '../../../lib/contract/mapContract';
 import { PRESET_PALETTE, normalizeHex } from './mapDefaults';
+import { t } from '../../../i18n';
 
 export function applyCategoryUpdate(
   legend: LegendCategory[],
@@ -33,7 +34,7 @@ export function createCategoryItem(
     PRESET_PALETTE[legend.length % PRESET_PALETTE.length];
   return {
     id,
-    label: label?.trim() || `Category ${legend.length + 1}`,
+    label: label?.trim() || t('editor.defaults.newCategory', { index: legend.length + 1 }),
     color: normalizeHex(nextColor),
     description: null,
   };

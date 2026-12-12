@@ -42,6 +42,7 @@ Start here before writing any code:
 | [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md) | Complete full-stack architecture: system flows, frontend/backend design, Firestore security, viral-traffic protection, phased roadmap, risks & open questions |
 | [`docs/CANONICAL_CONTRACT.md`](./docs/CANONICAL_CONTRACT.md) | Shared canonical map JSON contract (`schemaVersion: 1`), base map registry (`world`, `us_states`), validation invariants, and the 1914 alcohol legality reference example |
 | [`docs/DEPLOYMENT_AND_SECRETS.md`](./docs/DEPLOYMENT_AND_SECRETS.md) | Frontend hosting decision (Firebase Hosting vs. Render Static Sites vs. GitHub Pages beta), Infisical secret injection, Render backend config, and Paddle integration checklist |
+| [`docs/UI_QUALITY_SPEC.md`](./docs/UI_QUALITY_SPEC.md) | Normative UI contract: banned "vibe-coded" patterns, design tokens, states, accessibility, localization, verification matrix, and the review checklist agents must satisfy |
 
 ---
 
@@ -49,7 +50,7 @@ Start here before writing any code:
 
 1. **Prompt-to-Map Auto-Population** — Natural-language prompts map canonical region IDs (`ISO-3` for countries, `USPS` 2-letter codes for US states) to legend categories, hex colors, and per-region hover notes. The LLM never generates geometry.
 2. **Historical & Ambiguous Prompt Support** — Built-in map-level `caveat` banner + per-region `note` metadata explain modern-border vs. historical-entity mismatches (e.g., 1914 Russian/Ottoman/Austro-Hungarian Empires mapped onto modern ISO-3 borders) without hallucinating invalid region IDs.
-3. **Hybrid Click-to-Paint Manual Editing** — Instant local click/drag painting, legend CRUD, title/subtitle/caveat toggles, and command-based undo/redo with zero server round-trips during painting.
+3. **Hybrid Click-to-Paint Manual Editing** — Instant local click/drag painting, legend CRUD, title/subtitle/caveat toggles, and command-based undo/redo with zero server round-trips during painting. Legend colors combine the base palette with an in-app gradient picker (saturation/brightness field + hue strip + hex entry) and a "recent colors" row persisted in `localStorage`.
 4. **Tiered High-Resolution Export** — Client-side SVG serialization and high-DPI PNG rasterization (`2x`/`3x`) with a subtle `made with tesselmap.com` watermark on the Free tier and watermark-free PNG + clean SVG on Pro.
 5. **Viral-Traffic-Safe Public Sharing** — Published maps are written as immutable versioned JSON snapshots to CDN-backed object storage (Cloudflare R2 / Firebase Storage + CDN) so viral Reddit/social spikes never hit Firestore.
 

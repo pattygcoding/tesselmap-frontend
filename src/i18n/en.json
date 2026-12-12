@@ -1,0 +1,226 @@
+{
+  "app": {
+    "name": "TesselMap",
+    "title": "TesselMap — Interactive World Choropleth Builder",
+    "description": "Build interactive world choropleth maps: color countries and microcountries, customize legends, add region notes, and export high-resolution PNG and SVG.",
+    "betaBadge": "World Beta"
+  },
+  "common": {
+    "add": "Add",
+    "clear": "Clear",
+    "stop": "Stop",
+    "cancel": "Cancel",
+    "ready": "Ready",
+    "untitled": "Untitled",
+    "unassigned": "Unassigned",
+    "png": "PNG",
+    "svg": "SVG",
+    "exporting": "Exporting…",
+    "waiting": "waiting…",
+    "loadingGeometry": "Loading world map geometry…",
+    "countOfTotal": "{completed}/{total}",
+    "percentWithSeconds": "{pct}% · {seconds}s"
+  },
+  "tabs": {
+    "prompt": "AI Prompt",
+    "legend": "Legend",
+    "countries": "Countries",
+    "style": "Style"
+  },
+  "ai": {
+    "modelLabel": "TesselMap AI",
+    "panel": {
+      "heading": "AI Map Prompt",
+      "poweredBy": "Powered by {model}",
+      "statusOffline": "API Offline",
+      "statusReady": "Key Ready",
+      "statusNeeded": "Key Needed",
+      "generationFailed": "Generation failed",
+      "progress": "{completed}/{total} ({pct}%)"
+    },
+    "form": {
+      "promptAria": "AI map prompt",
+      "promptPlaceholder": "e.g. \"Map the legality of alcohol by country in 1914\"",
+      "backendOffline": "Backend API offline on port {port}. Start {command}.",
+      "apiKeyHint": "Add your AI provider API key to {path} and restart the backend.",
+      "webResearch": "Web research",
+      "webResearchHint": "One web-research pass while the legend is designed. Country batches reuse that research, which keeps each map cheap.",
+      "reasoning": "Reasoning",
+      "reasoningHint": "Reasoning while the legend is designed. Per-country classification runs without reasoning to avoid billed thinking tokens.",
+      "scopeAria": "Country coverage scope",
+      "scopeCountries": "197 Countries",
+      "scopeAllRegions": "231 Countries & Territories",
+      "displayModeAria": "Loading view mode",
+      "displayRealtime": "Live Map + Counter",
+      "displayLoadingScreen": "Full Loading Screen",
+      "generating": "Populating {completed}/{total}…",
+      "generate": "Generate World Map",
+      "stopHint": "Stop generation",
+      "examples": {
+        "alcohol": "Map the legality of alcohol by country in 1914",
+        "drivingSide": "Map which side of the road countries drive on today",
+        "writingScripts": "Map official writing scripts used by every country",
+        "healthcare": "Map universal healthcare coverage systems by country"
+      }
+    },
+    "store": {
+      "connecting": "Connecting to {model}…",
+      "cancelled": "Generation cancelled.",
+      "promptTooShort": "Please enter a prompt describing what to map.",
+      "streamEnded": "Stream ended before map generation completed.",
+      "unreachable": "Unable to reach AI backend."
+    },
+    "stream": {
+      "statusFailed": "Backend status check failed ({status})",
+      "requestFailed": "Request failed ({status})",
+      "noBody": "Streaming response body unavailable."
+    },
+    "status": {
+      "legendReady": "Legend ready ({count} indicators). Researching countries…",
+      "populated": "Populated {completed}/{total} countries with {model}.",
+      "backend": {
+        "planning": "Designing map legend & researching the topic…",
+        "searching": "Researching: \"{query}\"",
+        "researchingAll": "Populating all {total} countries alphabetically (Afghanistan → Zimbabwe)…",
+        "completing": "Completing remaining {count} countries for 100% coverage…",
+        "cached": "Reusing the cached result for this exact prompt (no new LLM calls)…",
+        "fallbackPlan": "Using a simplified legend because the research response was incomplete."
+      }
+    },
+    "errors": {
+      "missingApiKey": "AI provider API key is not configured. Add your provider API key to tesselmap-backend/.env and restart the backend."
+    },
+    "checklist": {
+      "heading": "Country Checklist",
+      "listAria": "Alphabetical country population list",
+      "filterPlaceholder": "Filter Afghanistan, Albania...",
+      "filterAll": "All",
+      "filterDone": "Done",
+      "filterPending": "Pending",
+      "empty": "No matching countries."
+    },
+    "loading": {
+      "mapReady": "Map ready · {completed}/{total} countries populated",
+      "readyDetails": "{model} · {seconds}s · Hover any country for researched notes",
+      "dismiss": "Dismiss completion banner",
+      "populatingLive": "Populating Map Live",
+      "loadingScreen": "Loading Screen",
+      "dialogAria": "Generating world map",
+      "fullScreenHeading": "Researching World Map",
+      "watchLive": "Watch Map Populate Live"
+    }
+  },
+  "editor": {
+    "defaults": {
+      "title": "Untitled World Map",
+      "subtitle": "Click any country or microstate pin to color it",
+      "categoryA": "Category A",
+      "categoryB": "Category B",
+      "categoryC": "Category C",
+      "newCategory": "Category {index}"
+    },
+    "header": {
+      "paintedCount": "{count} labeled · Drag ocean to pan, scroll to zoom",
+      "toolPaint": "Paint",
+      "toolErase": "Erase",
+      "toolInspect": "Inspect",
+      "aiPrompt": "AI Prompt",
+      "aiProgress": "AI {completed}/{total}",
+      "undoHint": "Undo (Ctrl+Z)",
+      "redoHint": "Redo (Ctrl+Y)",
+      "clearHint": "Clear all country colors",
+      "resetHint": "Reset map"
+    },
+    "style": {
+      "labelsHeading": "Map Labels",
+      "title": "Title",
+      "subtitle": "Subtitle",
+      "subtitlePlaceholder": "Optional subtitle",
+      "caveat": "Footnote / Caveat",
+      "caveatPlaceholder": "Optional source or border caveat...",
+      "layoutHeading": "Projection & Layout",
+      "projection": "Projection",
+      "projectionNaturalEarth1": "Natural Earth (Default)",
+      "projectionEqualEarth": "Equal Earth (Area-Accurate)",
+      "projectionMercator": "Mercator",
+      "legendPosition": "Legend Position",
+      "legendPositionBottomLeft": "Bottom Left",
+      "legendPositionBottomRight": "Bottom Right",
+      "legendPositionTopLeft": "Top Left",
+      "legendPositionTopRight": "Top Right",
+      "visibilityHeading": "Visibility & Microstates",
+      "toggleShowMicrostates": "Show microstate pins (43)",
+      "toggleShowLegend": "Show legend on map",
+      "toggleShowTitle": "Show title",
+      "toggleShowSubtitle": "Show subtitle",
+      "toggleShowCaveat": "Show footnote / caveat",
+      "colorsHeading": "Canvas Colors",
+      "colorOcean": "Ocean",
+      "colorUnassigned": "Unassigned",
+      "colorBorders": "Borders"
+    },
+    "legend": {
+      "heading": "Legend Categories",
+      "subheading": "Pick a brush color & label countries",
+      "emptyPrefix": "No categories yet. Click ",
+      "emptyAction": "Add",
+      "emptySuffix": " to create your first legend entry.",
+      "labelAria": "Label for category {index}",
+      "labelPlaceholder": "Legend label",
+      "countHint": "{count} regions colored",
+      "swatchAria": "Set color {color}",
+      "moveUp": "Move up",
+      "moveDown": "Move down",
+      "delete": "Delete category"
+    },
+    "colorPicker": {
+      "heading": "Custom color",
+      "open": "Open custom color picker",
+      "openAria": "Open color picker for {label}",
+      "close": "Close color picker",
+      "hue": "Hue",
+      "saturationValue": "Saturation and brightness",
+      "hex": "Hex color",
+      "recent": "Recent colors",
+      "svValue": "{saturation}% saturation, {brightness}% brightness, {hex}",
+      "hueValue": "{hue} degrees, {hex}"
+    },
+    "countries": {
+      "searchPlaceholder": "Search country, microstate, or ISO-3...",
+      "filterAll": "All ({count})",
+      "filterMicrostates": "Micro ({count})",
+      "filterPainted": "Labeled ({count})",
+      "paintedHint": "Painted: {label} (click to toggle)",
+      "paintHint": "Click to paint with active category",
+      "microstateAria": "Microstate",
+      "zoomHint": "Zoom to microstate on map",
+      "empty": "No matching countries found."
+    },
+    "inspector": {
+      "subheading": "Assign category & hover note",
+      "closeAria": "Close inspector",
+      "notePlaceholder": "Optional hover note (e.g., historical context or data value)..."
+    },
+    "overlays": {
+      "legendAria": "Map legend",
+      "legendHeading": "Legend",
+      "legendHint": "Click to select brush"
+    },
+    "map": {
+      "canvasAria": "Interactive world choropleth map",
+      "zoomIn": "Zoom in",
+      "zoomOut": "Zoom out",
+      "resetView": "Reset zoom & pan"
+    },
+    "export": {
+      "legendHeading": "LEGEND",
+      "watermark": "made with tesselmap.com",
+      "renderFailed": "Failed to render SVG for PNG export",
+      "encodeFailed": "Failed to encode PNG"
+    },
+    "geometry": {
+      "topoFailed": "Failed to load world TopoJSON ({status})",
+      "loadFailed": "Failed to load map data"
+    }
+  }
+}

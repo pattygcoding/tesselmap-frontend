@@ -1,0 +1,139 @@
+import { AlertTriangle, Brain, Globe2, Loader2, Square, Wand2 } from 'lucide-react';
+import { useAiGenerationStore } from './useAiGenerationStore';
+import { t, type MessageKey } from '../../i18n';
+
+const EXAMPLE_KEYS: MessageKey[] = [
+  'ai.form.examples.alcohol',
+  'ai.form.examples.drivingSide',
+  'ai.form.examples.writingScripts',
+  'ai.form.examples.healthcare',
+];
+
+export function AiPromptForm() {
+  const s = useAiGenerationStore();
+
+  const onSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!s.isGenerating) void s.startGeneration();
+  };
+
+  return (
+    <>
+      {!s.backendReachable && (
+        <div className="rounded-lg border border-red-500/30 bg-red-500/10 p-2.5 text-[11px] text-red-200">
+          {t('ai.form.backendOffline', { port: 3001, command: 'tesselmap-backend' })}
+        </div>
+      )}
+
+      {s.backendReachable && s.backendStatus && !s.backendStatus.configured && (
+        <div className="flex items-start gap-2 rounded-lg border border-amber-500/30 bg-amber-500/10 p-2.5 text-[11px] text-amber-200">
+          <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-400" />
+          <span>{t('ai.form.apiKeyHint', { path: 'tesselmap-backend/.env' })}</span>
+        </div>
+      )}
+
+      <form onSubmit={onSubmit} className="space-y-2.5">
+        <textarea
+          value={s.prompt}
+          onChange={(e) => s.setPrompt(e.target.value)}
+          disabled={s.isGenerating}
+          rows={3}
+          placeholder={t('ai.form.promptPlaceholder')}
+          aria-label={t('ai.form.promptAria')}
+          className="w-full resize-none rounded-xl border border-slate-700 bg-slate-950 p-2.5 text-xs text-slate-100 placeholder:text-slate-500 focus:border-sky-400 focus:outline-none disabled:opacity-60"
+        />
+
+        <div className="flex flex-wrap gap-1">
+          {EXAMPLE_KEYS.map((key) => (
+            <button
+              key={key}
+              type="button"
+              disabled={s.isGenerating}
+              onClick={() => s.setPrompt(t(key))}
+              className="rounded-md border border-slate-800 bg-slate-950/90 px-2 py-1 text-left text-[10px] text-slate-300 transition hover:border-sky-500/50 hover:text-sky-200 disabled:opacity-40"
+            >
+              {t(key)}
+            </button>
+          ))}
+        </div>
+
+        <div className="grid grid-cols-2 gap-1.5 rounded-xl border border-slate-800 bg-slate-950/80 p-2 text-[11px]">
+          <label className="flex cursor-pointer items-center gap-1.5 text-slate-300">
+            <input
+              type="checkbox"
+              checked={s.enableWebSearch}
+              disabled={s.isGenerating}
+              onChange={(e) => s.setEnableWebSearch(e.target.checked)}
+              className="h-3.5 w-3.5 accent-sky-500"
+            />
+            <Globe2 className="h-3 w-3 text-sky-400" />
+            <span title={t('ai.form.webResearchHint')}>{t('ai.form.webResearch')}</span>
+          </label>
+          <label className="flex cursor-pointer items-center gap-1.5 text-slate-300">
+            <input
+              type="checkbox"
+              checked={s.enableThinking}
+              disabled={s.isGenerating}
+              onChange={(e) => s.setEnableThinking(e.target.checked)}
+              className="h-3.5 w-3.5 accent-sky-500"
+            />
+            <Brain className="h-3 w-3 text-indigo-400" />
+            <span title={t('ai.form.reasoningHint')}>{t('ai.form.reasoning')}</span>
+          </label>
+
+          <select
+            aria-label={t('ai.form.scopeAria')}
+            value={s.scope}
+            disabled={s.isGenerating}
+            onChange={(e) => s.setScope(e.target.value as 'countries' | 'all_regions')}
+            className="rounded-lg border border-slate-800 bg-slate-900 px-2 py-1 text-[11px] text-slate-200 focus:border-sky-400 focus:outline-none"
+          >
+            <option value="countries">{t('ai.form.scopeCountries')}</option>
+            <option value="all_regions">{t('ai.form.scopeAllRegions')}</option>
+          </select>
+
+          <select
+            aria-label={t('ai.form.displayModeAria')}
+            value={s.displayMode}
+            onChange={(e) => s.setDisplayMode(e.target.value as 'realtime' | 'loading_screen')}
+            className="rounded-lg border border-slate-800 bg-slate-900 px-2 py-1 text-[11px] text-slate-200 focus:border-sky-400 focus:outline-none"
+          >
+            <option value="realtime">{t('ai.form.displayRealtime')}</option>
+            <option value="loading_screen">{t('ai.form.displayLoadingScreen')}</option>
+          </select>
+        </div>
+
+        <div className="flex gap-2">
+          <button
+            type="submit"
+            disabled={s.isGenerating || s.prompt.trim().length < 3}
+            className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-500 px-3 py-2 text-xs font-bold text-slate-950 shadow-md transition hover:brightness-110 disabled:opacity-45"
+          >
+            {s.isGenerating ? (
+              <>
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                {t('ai.form.generating', { completed: s.completed, total: s.total })}
+              </>
+            ) : (
+              <>
+                <Wand2 className="h-3.5 w-3.5" />
+                {t('ai.form.generate')}
+              </>
+            )}
+          </button>
+          {s.isGenerating && (
+            <button
+              type="button"
+              onClick={s.cancelGeneration}
+              title={t('ai.form.stopHint')}
+              className="inline-flex items-center gap-1 rounded-xl border border-red-500/40 bg-red-500/15 px-3 py-2 text-xs font-semibold text-red-200 hover:bg-red-500/25"
+            >
+              <Square className="h-3 w-3 fill-current" />
+              {t('common.stop')}
+            </button>
+          )}
+        </div>
+      </form>
+    </>
+  );
+}

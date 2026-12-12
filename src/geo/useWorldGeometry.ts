@@ -12,6 +12,7 @@ import type { GeometryCollection, Topology } from 'topojson-specification';
 import type { Feature, FeatureCollection, Geometry } from 'geojson';
 import type { ProjectionId } from '../lib/contract/mapContract';
 import { MICROSTATES, MICROSTATE_MAP } from './microstates';
+import { t } from '../i18n';
 
 export const MAP_VIEWBOX_WIDTH = 1200;
 export const MAP_VIEWBOX_HEIGHT = 640;
@@ -64,7 +65,7 @@ async function loadWorldFeatureCollection() {
     const topoUrl = `${import.meta.env.BASE_URL}topo/world-50m-iso3.json`;
     inflightPromise = fetch(topoUrl)
       .then((res) => {
-        if (!res.ok) throw new Error(`Failed to load world TopoJSON (${res.status})`);
+        if (!res.ok) throw new Error(t('editor.geometry.topoFailed', { status: res.status }));
         return res.json() as Promise<WorldTopology>;
       })
       .then((topo) => {
@@ -193,7 +194,7 @@ export function useWorldGeometry(projectionId: ProjectionId) {
         if (active) setFc(loaded);
       })
       .catch((err: unknown) => {
-        if (active) setError(err instanceof Error ? err.message : 'Failed to load map data');
+        if (active) setError(err instanceof Error ? err.message : t('editor.geometry.loadFailed'));
       });
     return () => {
       active = false;

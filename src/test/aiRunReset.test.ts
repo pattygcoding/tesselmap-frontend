@@ -1,0 +1,124 @@
+import { beforeEach, describe, expect, it } from 'vitest';
+import { createDefaultMapDocument } from '../features/editor/store/mapDefaults';
+import { useMapEditorStore } from '../features/editor/store/useMapEditorStore';
+import { useAiGenerationStore } from '../features/ai/useAiGenerationStore';
+import { applyAiStreamEvent } from '../features/ai/aiStreamReducer';
+
+function paintedDocument() {
+  const doc = createDefaultMapDocument();
+  return {
+    ...doc,
+    title: 'Existing map',
+    caveat: 'Old caveat',
+    regions: {
+      AFG: { categoryId: doc.legend[0].id, note: 'old note' },
+      ALB: { categoryId: doc.legend[1].id, note: null },
+    },
+  };
+}
+
+function resetEditor(doc = paintedDocument()) {
+  useMapEditorStore.setState({
+    doc,
+    past: [],
+    future: [],
+    activeTool: 'paint',
+    activeCategoryId: doc.legend[0]?.id ?? null,
+    selectedRegionId: 'AFG',
+    hoveredRegionId: null,
+    strokeSnapshot: null,
+    aiRunBaseline: null,
+  });
+}
+
+describe('AI run blank-canvas reset', () => {
+  beforeEach(() => {
+    window.localStorage.clear();
+    resetEditor();
+  });
+
+  it('blanks labels, legend, and regions while keeping projection and display preferences', () => {
+    const baseline = useMapEditorStore.getState().doc;
+    useMapEditorStore.getState().beginAiRun();
+    const blank = useMapEditorStore.getState().doc;
+
+    expect(blank.regions).toEqual({});
+    expect(blank.legend).toHaveLength(0);
+    expect(blank.title).toBe('');
+    expect(blank.subtitle).toBeNull();
+    expect(blank.caveat).toBeNull();
+    expect(blank.projection).toBe(baseline.projection);
+    expect(blank.display.backgroundColor).toBe(baseline.display.backgroundColor);
+    expect(blank.display.legendPosition).toBe(baseline.display.legendPosition);
+    expect(blank.display.showSubtitle).toBe(false);
+    expect(blank.display.showCaveat).toBe(false);
+    expect(useMapEditorStore.getState().past).toHaveLength(1);
+    expect(useMapEditorStore.getState().selectedRegionId).toBeNull();
+  });
+
+  it('reuses the original undo baseline when a second run starts', () => {
+    const baseline = useMapEditorStore.getState().doc;
+    useMapEditorStore.getState().beginAiRun();
+    useMapEditorStore.getState().beginAiRun();
+
+    expect(useMapEditorStore.getState().past).toHaveLength(1);
+    expect(useMapEditorStore.getState().aiRunBaseline?.title).toBe(baseline.title);
+  });
+
+  it('does not push a duplicate history entry when the generated map completes', () => {
+    const baseline = useMapEditorStore.getState().doc;
+    useMapEditorStore.getState().beginAiRun();
+    const generated = {
+      ...createDefaultMapDocument(),
+      title: 'Generated map',
+      regions: { ZAF: { categoryId: 'cat_1', note: null } },
+    };
+    useMapEditorStore.getState().finalizeAiDocument(generated, baseline);
+
+    expect(useMapEditorStore.getState().doc.title).toBe('Generated map');
+    expect(useMapEditorStore.getState().past).toHaveLength(1);
+
+    useMapEditorStore.getState().undo();
+    expect(useMapEditorStore.getState().doc.title).toBe('Existing map');
+    expect(Object.keys(useMapEditorStore.getState().doc.regions)).toHaveLength(2);
+  });
+
+  it('blanks on the init stream event and clears the run baseline when generation fails', () => {
+    const preRun = useMapEditorStore.getState().doc;
+    const get = useAiGenerationStore.getState;
+    const set = useAiGenerationStore.setState;
+
+    applyAiStreamEvent(
+      {
+        type: 'init',
+        model: 'tesselmap-ai',
+        modelVersion: 'TesselMap AI',
+        scope: 'countries',
+        total: 2,
+        countries: [
+          { iso3: 'AFG', name: 'Afghanistan', isSovereign: true },
+          { iso3: 'ALB', name: 'Albania', isSovereign: true },
+        ],
+        webSearchEnabled: false,
+      },
+      get,
+      set,
+      preRun,
+    );
+
+    expect(useMapEditorStore.getState().doc.title).toBe('');
+    expect(useMapEditorStore.getState().doc.regions).toEqual({});
+    expect(useMapEditorStore.getState().past).toHaveLength(1);
+
+    applyAiStreamEvent(
+      { type: 'error', code: 'GENERATION_FAILED', message: 'boom' },
+      get,
+      set,
+      preRun,
+    );
+    expect(useMapEditorStore.getState().aiRunBaseline).toBeNull();
+
+    useMapEditorStore.getState().undo();
+    expect(useMapEditorStore.getState().doc.title).toBe('Existing map');
+  });
+});

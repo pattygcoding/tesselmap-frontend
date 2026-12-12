@@ -3,6 +3,7 @@ import { Crosshair, Search, Sparkles } from 'lucide-react';
 import type { WorldGeometryBundle } from '../../../geo/useWorldGeometry';
 import { useMapEditorStore } from '../store/useMapEditorStore';
 import { RegionInspectorCard } from './RegionInspectorCard';
+import { t } from '../../../i18n';
 
 interface CountriesPanelProps {
   geometry: WorldGeometryBundle;
@@ -47,7 +48,7 @@ export function CountriesPanel({ geometry, onFocusRegion }: CountriesPanelProps)
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search country, microstate, or ISO-3..."
+            placeholder={t('editor.countries.searchPlaceholder')}
             className="w-full rounded-lg border border-slate-800 bg-slate-950 py-1.5 pr-3 pl-8 text-xs text-slate-100 placeholder:text-slate-500 focus:border-sky-400 focus:outline-none"
           />
         </div>
@@ -55,11 +56,11 @@ export function CountriesPanel({ geometry, onFocusRegion }: CountriesPanelProps)
         <div className="grid grid-cols-3 gap-1 rounded-lg bg-slate-950 p-1 text-[11px]">
           {(
             [
-              ['all', `All (${geometry.catalog.length})`],
-              ['microstates', `Micro (${geometry.microstatePins.length})`],
-              ['painted', `Labeled (${Object.keys(regions).length})`],
+              { id: 'all', labelKey: 'editor.countries.filterAll', count: geometry.catalog.length },
+              { id: 'microstates', labelKey: 'editor.countries.filterMicrostates', count: geometry.microstatePins.length },
+              { id: 'painted', labelKey: 'editor.countries.filterPainted', count: Object.keys(regions).length },
             ] as const
-          ).map(([id, label]) => (
+          ).map(({ id, labelKey, count }) => (
             <button
               key={id}
               type="button"
@@ -70,7 +71,7 @@ export function CountriesPanel({ geometry, onFocusRegion }: CountriesPanelProps)
                   : 'text-slate-400 hover:text-slate-200'
               }`}
             >
-              {label}
+              {t(labelKey, { count })}
             </button>
           ))}
         </div>
@@ -99,7 +100,9 @@ export function CountriesPanel({ geometry, onFocusRegion }: CountriesPanelProps)
                   paintRegionWithCategory(item.iso3, next);
                 }}
                 title={
-                  cat ? `Painted: ${cat.label} (click to toggle)` : 'Click to paint with active category'
+                  cat
+                    ? t('editor.countries.paintedHint', { label: cat.label })
+                    : t('editor.countries.paintHint')
                 }
                 className="flex min-w-0 flex-1 items-center gap-2 text-left"
               >
@@ -109,7 +112,7 @@ export function CountriesPanel({ geometry, onFocusRegion }: CountriesPanelProps)
                 />
                 <span className="truncate font-medium text-slate-100">{item.name}</span>
                 {item.isMicrostate && (
-                  <Sparkles className="h-3 w-3 shrink-0 text-amber-400" aria-label="Microstate" />
+                  <Sparkles className="h-3 w-3 shrink-0 text-amber-400" aria-label={t('editor.countries.microstateAria')} />
                 )}
                 <span className="ml-auto font-mono text-[10px] text-slate-500">{item.iso3}</span>
               </button>
@@ -121,7 +124,7 @@ export function CountriesPanel({ geometry, onFocusRegion }: CountriesPanelProps)
                     setSelectedRegionId(item.iso3);
                     onFocusRegion(item.iso3);
                   }}
-                  title="Zoom to microstate on map"
+                  title={t('editor.countries.zoomHint')}
                   className="rounded p-1 text-slate-400 hover:bg-slate-800 hover:text-sky-300"
                 >
                   <Crosshair className="h-3.5 w-3.5" />
@@ -131,7 +134,7 @@ export function CountriesPanel({ geometry, onFocusRegion }: CountriesPanelProps)
           );
         })}
         {filtered.length === 0 && (
-          <li className="py-6 text-center text-xs text-slate-500">No matching countries found.</li>
+          <li className="py-6 text-center text-xs text-slate-500">{t('editor.countries.empty')}</li>
         )}
       </ul>
     </div>

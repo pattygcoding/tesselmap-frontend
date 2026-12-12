@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { Plus } from 'lucide-react';
 import { useMapEditorStore } from '../store/useMapEditorStore';
 import { LegendCategoryRow } from './LegendCategoryRow';
+import { t } from '../../../i18n';
 
 export function LegendPanel() {
   const legend = useMapEditorStore((s) => s.doc.legend);
@@ -25,9 +26,9 @@ export function LegendPanel() {
       <div className="flex items-center justify-between">
         <div>
           <h2 className="text-xs font-bold tracking-wider text-slate-300 uppercase">
-            Legend Categories
+            {t('editor.legend.heading')}
           </h2>
-          <p className="text-[11px] text-slate-400">Pick a brush color &amp; label countries</p>
+          <p className="text-[11px] text-slate-400">{t('editor.legend.subheading')}</p>
         </div>
         <button
           type="button"
@@ -35,13 +36,15 @@ export function LegendPanel() {
           className="inline-flex items-center gap-1 rounded-lg bg-sky-500 px-2.5 py-1.5 text-xs font-semibold text-slate-950 transition hover:bg-sky-400"
         >
           <Plus className="h-3.5 w-3.5" />
-          Add
+          {t('common.add')}
         </button>
       </div>
 
       {legend.length === 0 ? (
         <div className="rounded-xl border border-dashed border-slate-700 p-4 text-center text-xs text-slate-400">
-          No categories yet. Click <strong>Add</strong> to create your first legend entry.
+          {t('editor.legend.emptyPrefix')}
+          <strong>{t('editor.legend.emptyAction')}</strong>
+          {t('editor.legend.emptySuffix')}
         </div>
       ) : (
         <ul className="space-y-2">

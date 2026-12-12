@@ -1,4 +1,5 @@
 import type { CanonicalMapDocument } from '../../../lib/contract/mapContract';
+import { t } from '../../../i18n';
 
 export const PRESET_PALETTE = [
   '#2563EB',
@@ -32,8 +33,8 @@ export function createDefaultMapDocument(): CanonicalMapDocument {
     schemaVersion: 1,
     baseMap: 'world',
     projection: 'naturalEarth1',
-    title: 'Untitled World Map',
-    subtitle: 'Click any country or microstate pin to color it',
+    title: t('editor.defaults.title'),
+    subtitle: t('editor.defaults.subtitle'),
     caveat: null,
     display: {
       backgroundColor: '#0B1220',
@@ -48,10 +49,36 @@ export function createDefaultMapDocument(): CanonicalMapDocument {
       legendPosition: 'bottom-left',
     },
     legend: [
-      { id: 'cat_1', label: 'Category A', color: '#2563EB', description: null },
-      { id: 'cat_2', label: 'Category B', color: '#DC2626', description: null },
-      { id: 'cat_3', label: 'Category C', color: '#16A34A', description: null },
+      { id: 'cat_1', label: t('editor.defaults.categoryA'), color: '#2563EB', description: null },
+      { id: 'cat_2', label: t('editor.defaults.categoryB'), color: '#DC2626', description: null },
+      { id: 'cat_3', label: t('editor.defaults.categoryC'), color: '#16A34A', description: null },
     ],
+    regions: {},
+  };
+}
+
+/**
+ * Empty canvas used while an AI run is in flight. Keeps the user's projection and display
+ * preferences, but clears labels, legend, and regions so the previous map cannot bleed into
+ * the new one.
+ */
+export function createBlankMapDocument(base?: CanonicalMapDocument): CanonicalMapDocument {
+  const fallback = createDefaultMapDocument();
+  return {
+    schemaVersion: 1,
+    baseMap: 'world',
+    projection: base?.projection ?? fallback.projection,
+    title: '',
+    subtitle: null,
+    caveat: null,
+    display: {
+      ...(base?.display ?? fallback.display),
+      showTitle: true,
+      showSubtitle: false,
+      showLegend: true,
+      showCaveat: false,
+    },
+    legend: [],
     regions: {},
   };
 }

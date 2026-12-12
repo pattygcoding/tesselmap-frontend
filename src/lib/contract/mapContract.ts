@@ -33,6 +33,19 @@ export interface MapDisplaySettings {
   legendPosition: LegendPosition;
 }
 
+export interface AiMapMetadata {
+  prompt: string;
+  model: string;
+  modelVersion: string;
+  generatedAt: string;
+  confidence: 'high' | 'medium' | 'low';
+  scope: 'countries' | 'all_regions';
+  totalCountries: number;
+  completedCountries: number;
+  webSearchEnabled: boolean;
+  durationMs: number;
+}
+
 export interface CanonicalMapDocument {
   schemaVersion: 1;
   baseMap: BaseMapId;
@@ -43,6 +56,7 @@ export interface CanonicalMapDocument {
   display: MapDisplaySettings;
   legend: LegendCategory[];
   regions: Record<string, RegionAssignment>;
+  aiMetadata?: AiMapMetadata | null;
 }
 
 export interface MicrostateSpec {

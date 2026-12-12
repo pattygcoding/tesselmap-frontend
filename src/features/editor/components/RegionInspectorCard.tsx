@@ -1,6 +1,7 @@
 import { X } from 'lucide-react';
 import type { WorldGeometryBundle } from '../../../geo/useWorldGeometry';
 import { useMapEditorStore } from '../store/useMapEditorStore';
+import { t } from '../../../i18n';
 
 interface RegionInspectorCardProps {
   geometry: WorldGeometryBundle;
@@ -29,13 +30,13 @@ export function RegionInspectorCard({ geometry }: RegionInspectorCardProps) {
               {selectedRegionId}
             </span>
           </div>
-          <p className="mt-0.5 text-[11px] text-slate-400">Assign category &amp; hover note</p>
+          <p className="mt-0.5 text-[11px] text-slate-400">{t('editor.inspector.subheading')}</p>
         </div>
         <button
           type="button"
           onClick={() => setSelectedRegionId(null)}
           className="rounded p-1 text-slate-400 hover:bg-slate-800 hover:text-slate-100"
-          aria-label="Close inspector"
+          aria-label={t('editor.inspector.closeAria')}
         >
           <X className="h-3.5 w-3.5" />
         </button>
@@ -59,7 +60,7 @@ export function RegionInspectorCard({ geometry }: RegionInspectorCardProps) {
                 className="h-2.5 w-2.5 rounded-sm"
                 style={{ backgroundColor: cat.color }}
               />
-              {cat.label || 'Untitled'}
+              {cat.label || t('common.untitled')}
             </button>
           );
         })}
@@ -69,7 +70,7 @@ export function RegionInspectorCard({ geometry }: RegionInspectorCardProps) {
             onClick={() => paintRegionWithCategory(selectedRegionId, null)}
             className="rounded-md bg-slate-900/80 px-2 py-1 text-[11px] text-red-300 hover:bg-red-500/20"
           >
-            Clear
+            {t('common.clear')}
           </button>
         )}
       </div>
@@ -77,7 +78,7 @@ export function RegionInspectorCard({ geometry }: RegionInspectorCardProps) {
       <textarea
         value={selectedAssignment?.note ?? ''}
         onChange={(e) => setRegionNote(selectedRegionId, e.target.value)}
-        placeholder="Optional hover note (e.g., historical context or data value)..."
+        placeholder={t('editor.inspector.notePlaceholder')}
         rows={2}
         className="mt-2 w-full resize-none rounded-lg border border-slate-700 bg-slate-950/90 px-2.5 py-1.5 text-xs text-slate-100 placeholder:text-slate-500 focus:border-sky-400 focus:outline-none"
       />

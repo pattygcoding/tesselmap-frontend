@@ -8,6 +8,7 @@ import type {
 } from '../../../lib/contract/mapContract';
 import {
   HISTORY_LIMIT,
+  createBlankMapDocument,
   createDefaultMapDocument,
   loadSavedDocument,
   persistDocument,
@@ -31,6 +32,8 @@ export interface MapEditorState {
   selectedRegionId: string | null;
   hoveredRegionId: string | null;
   strokeSnapshot: CanonicalMapDocument | null;
+  /** Snapshot captured when an AI run blanks the canvas; prevents duplicate undo entries. */
+  aiRunBaseline: CanonicalMapDocument | null;
 
   setActiveTool: (tool: EditorTool) => void;
   setActiveCategoryId: (categoryId: string | null) => void;
@@ -59,6 +62,21 @@ export interface MapEditorState {
   clearAllRegions: () => void;
   resetMap: () => void;
   loadDocument: (doc: CanonicalMapDocument) => void;
+  /** Blanks the canvas before an AI run paints into it. Undo returns to the pre-run map. */
+  beginAiRun: () => void;
+  /** Clears the run baseline after a failure or cancellation so normal edits resume history. */
+  endAiRun: () => void;
+  applyAiPlanLive: (plan: {
+    title: string;
+    subtitle: string | null;
+    caveat: string | null;
+    legend: LegendCategory[];
+  }) => void;
+  applyAiRegionLive: (iso3: string, categoryId: string, note: string | null) => void;
+  finalizeAiDocument: (
+    doc: CanonicalMapDocument,
+    preRunSnapshot: CanonicalMapDocument | null,
+  ) => void;
 }
 
 const initialDoc = loadSavedDocument();
@@ -87,6 +105,7 @@ export const useMapEditorStore = create<MapEditorState>((set, get) => {
     selectedRegionId: null,
     hoveredRegionId: null,
     strokeSnapshot: null,
+    aiRunBaseline: null,
 
     setActiveTool: (tool) => set({ activeTool: tool }),
     setActiveCategoryId: (categoryId) =>
@@ -256,5 +275,92 @@ export const useMapEditorStore = create<MapEditorState>((set, get) => {
 
     loadDocument: (doc) =>
       commitDoc(doc, { activeCategoryId: doc.legend[0]?.id ?? null, selectedRegionId: null }),
+
+    beginAiRun: () => {
+      const state = get();
+      const blank = createBlankMapDocument(state.doc);
+      persistDocument(blank);
+      set({
+        doc: blank,
+        // First run records the pre-run map once; a restarted run keeps the original baseline.
+        past: state.aiRunBaseline ? state.past : pushHistory(state.past, state.doc),
+        future: [],
+        activeCategoryId: null,
+        selectedRegionId: null,
+        hoveredRegionId: null,
+        strokeSnapshot: null,
+        aiRunBaseline: state.aiRunBaseline ?? state.doc,
+      });
+    },
+
+    endAiRun: () => {
+      if (get().aiRunBaseline) set({ aiRunBaseline: null });
+    },
+
+    applyAiPlanLive: (plan) => {
+      const state = get();
+      const nextDoc: CanonicalMapDocument = {
+        ...state.doc,
+        title: plan.title,
+        subtitle: plan.subtitle,
+        caveat: plan.caveat,
+        display: {
+          ...state.doc.display,
+          showTitle: true,
+          showSubtitle: Boolean(plan.subtitle),
+          showLegend: true,
+          showCaveat: Boolean(plan.caveat),
+        },
+        legend: plan.legend,
+        regions: {},
+      };
+      set({
+        doc: nextDoc,
+        activeCategoryId: plan.legend[0]?.id ?? null,
+        selectedRegionId: null,
+      });
+    },
+
+    applyAiRegionLive: (iso3, categoryId, note) => {
+      const state = get();
+      set({
+        doc: {
+          ...state.doc,
+          regions: {
+            ...state.doc.regions,
+            [iso3]: { categoryId, note },
+          },
+        },
+      });
+    },
+
+    finalizeAiDocument: (finalDoc, preRunSnapshot) => {
+      const state = get();
+      const mergedDoc: CanonicalMapDocument = {
+        ...finalDoc,
+        projection: state.doc.projection,
+        display: {
+          ...state.doc.display,
+          showTitle: true,
+          showSubtitle: Boolean(finalDoc.subtitle),
+          showLegend: true,
+          showCaveat: Boolean(finalDoc.caveat),
+        },
+      };
+      // When a run blanked the canvas, the pre-run map is already on the undo stack.
+      const historyRecorded = state.aiRunBaseline !== null;
+      persistDocument(mergedDoc);
+      set({
+        doc: mergedDoc,
+        past: historyRecorded
+          ? state.past
+          : preRunSnapshot
+            ? pushHistory(state.past, preRunSnapshot)
+            : state.past,
+        future: [],
+        activeCategoryId: mergedDoc.legend[0]?.id ?? null,
+        aiRunBaseline: null,
+      });
+    },
   };
 });

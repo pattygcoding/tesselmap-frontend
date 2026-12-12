@@ -1,0 +1,176 @@
+import type { CanonicalMapDocument, LegendCategory } from '../../lib/contract/mapContract';
+import { t } from '../../i18n';
+
+export type CoverageScope = 'countries' | 'all_regions';
+
+export interface AiBackendStatus {
+  configured: boolean;
+  model: string;
+  modelVersion: string;
+  defaultWebSearch: boolean;
+  defaultThinking: boolean;
+}
+
+export interface AiCountryChecklistItem {
+  iso3: string;
+  name: string;
+  isSovereign: boolean;
+  status: 'pending' | 'done';
+  categoryId?: string;
+  categoryLabel?: string;
+  color?: string;
+  note?: string | null;
+}
+
+export interface AiMapPlan {
+  title: string;
+  subtitle: string | null;
+  caveat: string | null;
+  confidence: 'high' | 'medium' | 'low';
+  legend: LegendCategory[];
+}
+
+export type MapStreamEvent =
+  | {
+      type: 'init';
+      model: string;
+      modelVersion: string;
+      scope: CoverageScope;
+      total: number;
+      countries: Array<{ iso3: string; name: string; isSovereign: boolean }>;
+      webSearchEnabled: boolean;
+    }
+  | {
+      type: 'status';
+      phase: 'planning' | 'searching' | 'researching' | 'verifying';
+      message: string;
+      /** en.json key for the rendered copy; `message` remains the server-side fallback. */
+      messageKey?: string;
+      messageParams?: Record<string, string | number>;
+      completed: number;
+      total: number;
+      searchQuery?: string;
+    }
+  | {
+      type: 'plan';
+      plan: AiMapPlan;
+      completed: number;
+      total: number;
+    }
+  | {
+      type: 'country';
+      iso3: string;
+      name: string;
+      categoryId: string;
+      categoryLabel: string;
+      color: string;
+      note: string | null;
+      completed: number;
+      total: number;
+    }
+  | {
+      type: 'complete';
+      document: CanonicalMapDocument;
+      completed: number;
+      total: number;
+      durationMs: number;
+    }
+  | {
+      type: 'error';
+      code: string;
+      message: string;
+      messageKey?: string;
+      messageParams?: Record<string, string | number>;
+    };
+
+export function getApiBaseUrl(): string {
+  const configured = (import.meta.env.VITE_API_BASE_URL as string | undefined)?.trim();
+  return configured ? configured.replace(/\/+$/, '') : '';
+}
+
+export async function fetchAiStatus(): Promise<AiBackendStatus> {
+  const res = await fetch(`${getApiBaseUrl()}/api/ai/status`);
+  if (!res.ok) {
+    throw new Error(t('ai.stream.statusFailed', { status: res.status }));
+  }
+  return (await res.json()) as AiBackendStatus;
+}
+
+export function parseSseFrame(frame: string): MapStreamEvent | null {
+  const lines = frame.split('\n');
+  const dataLines: string[] = [];
+  for (const raw of lines) {
+    const line = raw.trimEnd();
+    if (line.startsWith('data:')) {
+      dataLines.push(line.slice(5).trimStart());
+    }
+  }
+  if (dataLines.length === 0) return null;
+  try {
+    return JSON.parse(dataLines.join('\n')) as MapStreamEvent;
+  } catch {
+    return null;
+  }
+}
+
+export async function streamAiMapGeneration(params: {
+  prompt: string;
+  scope: CoverageScope;
+  enableWebSearch: boolean;
+  enableThinking: boolean;
+  signal?: AbortSignal;
+  onEvent: (event: MapStreamEvent) => void;
+}): Promise<void> {
+  const res = await fetch(`${getApiBaseUrl()}/api/ai/generate-map/stream`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      prompt: params.prompt,
+      scope: params.scope,
+      enableWebSearch: params.enableWebSearch,
+      enableThinking: params.enableThinking,
+    }),
+    signal: params.signal,
+  });
+
+  if (!res.ok) {
+    const bodyText = await res.text().catch(() => '');
+    let message = t('ai.stream.requestFailed', { status: res.status });
+    try {
+      const parsed = JSON.parse(bodyText) as { message?: string | string[] };
+      if (typeof parsed.message === 'string') message = parsed.message;
+      else if (Array.isArray(parsed.message)) message = parsed.message.join('; ');
+    } catch {
+      if (bodyText) message = bodyText.slice(0, 220);
+    }
+    throw new Error(message);
+  }
+
+  if (!res.body) {
+    throw new Error(t('ai.stream.noBody'));
+  }
+
+  const reader = res.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = '';
+
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    buffer += decoder.decode(value, { stream: true }).replace(/\r\n/g, '\n');
+
+    let sep = buffer.indexOf('\n\n');
+    while (sep !== -1) {
+      const frame = buffer.slice(0, sep);
+      buffer = buffer.slice(sep + 2);
+      const ev = parseSseFrame(frame);
+      if (ev) params.onEvent(ev);
+      sep = buffer.indexOf('\n\n');
+    }
+  }
+
+  if (buffer.trim()) {
+    const ev = parseSseFrame(buffer);
+    if (ev) params.onEvent(ev);
+  }
+}

@@ -1,4 +1,5 @@
 import { EXPORT_HEIGHT, EXPORT_WIDTH } from './composeExportSvg';
+import { t } from '../../../i18n';
 
 export function slugifyFilename(title: string): string {
   const clean = title
@@ -32,7 +33,7 @@ export async function exportSvgAsPng(
     const img = await new Promise<HTMLImageElement>((resolve, reject) => {
       const image = new Image();
       image.onload = () => resolve(image);
-      image.onerror = () => reject(new Error('Failed to render SVG for PNG export'));
+      image.onerror = () => reject(new Error(t('editor.export.renderFailed')));
       image.src = url;
     });
 
@@ -47,7 +48,7 @@ export async function exportSvgAsPng(
     const pngBlob = await new Promise<Blob>((resolve, reject) => {
       canvas.toBlob((blob) => {
         if (blob) resolve(blob);
-        else reject(new Error('Failed to encode PNG'));
+        else reject(new Error(t('editor.export.encodeFailed')));
       }, 'image/png');
     });
 

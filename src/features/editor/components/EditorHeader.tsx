@@ -3,29 +3,34 @@ import {
   Download,
   Eraser,
   Globe2,
+  Loader2,
   MousePointerClick,
   Paintbrush,
   Redo2,
   RotateCcw,
+  Sparkles,
   Trash2,
   Undo2,
 } from 'lucide-react';
 import type { WorldGeometryBundle } from '../../../geo/useWorldGeometry';
+import { useAiGenerationStore } from '../../ai/useAiGenerationStore';
 import { composeExportSvg } from '../export/composeExportSvg';
 import { downloadSvgString, exportSvgAsPng, slugifyFilename } from '../export/downloadExport';
 import { useMapEditorStore, type EditorTool } from '../store/useMapEditorStore';
+import { t, type MessageKey } from '../../../i18n';
 
 interface EditorHeaderProps {
   geometry: WorldGeometryBundle | null;
+  onOpenPrompt?: () => void;
 }
 
-const TOOLS: { id: EditorTool; label: string; icon: typeof Paintbrush }[] = [
-  { id: 'paint', label: 'Paint', icon: Paintbrush },
-  { id: 'erase', label: 'Erase', icon: Eraser },
-  { id: 'inspect', label: 'Inspect', icon: MousePointerClick },
+const TOOLS: { id: EditorTool; labelKey: MessageKey; icon: typeof Paintbrush }[] = [
+  { id: 'paint', labelKey: 'editor.header.toolPaint', icon: Paintbrush },
+  { id: 'erase', labelKey: 'editor.header.toolErase', icon: Eraser },
+  { id: 'inspect', labelKey: 'editor.header.toolInspect', icon: MousePointerClick },
 ];
 
-export function EditorHeader({ geometry }: EditorHeaderProps) {
+export function EditorHeader({ geometry, onOpenPrompt }: EditorHeaderProps) {
   const [exporting, setExporting] = useState(false);
 
   const doc = useMapEditorStore((s) => s.doc);
@@ -38,6 +43,9 @@ export function EditorHeader({ geometry }: EditorHeaderProps) {
   const redo = useMapEditorStore((s) => s.redo);
   const clearAllRegions = useMapEditorStore((s) => s.clearAllRegions);
   const resetMap = useMapEditorStore((s) => s.resetMap);
+  const isGenerating = useAiGenerationStore((s) => s.isGenerating);
+  const aiCompleted = useAiGenerationStore((s) => s.completed);
+  const aiTotal = useAiGenerationStore((s) => s.total);
 
   const onPng = async () => {
     if (!geometry || exporting) return;
@@ -69,20 +77,42 @@ export function EditorHeader({ geometry }: EditorHeaderProps) {
         </div>
         <div>
           <div className="flex items-center gap-2">
-            <span className="text-sm font-bold tracking-tight text-white">TesselMap</span>
+            <span className="text-sm font-bold tracking-tight text-white">{t('app.name')}</span>
             <span className="rounded-full border border-sky-400/30 bg-sky-400/10 px-1.5 py-0.5 text-[10px] font-semibold text-sky-300">
-              World Beta
+              {t('app.betaBadge')}
             </span>
           </div>
           <p className="text-[11px] text-slate-400">
-            {paintedCount} labeled · Drag ocean to pan, scroll to zoom
+            {t('editor.header.paintedCount', { count: paintedCount })}
           </p>
         </div>
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
+        {onOpenPrompt && (
+          <button
+            type="button"
+            onClick={onOpenPrompt}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-sky-400/40 bg-sky-500/15 px-2.5 py-1.5 text-xs font-semibold text-sky-200 transition hover:bg-sky-500/25"
+          >
+            {isGenerating ? (
+              <>
+                <Loader2 className="h-3.5 w-3.5 animate-spin text-sky-300" />
+                <span>
+                  {t('editor.header.aiProgress', { completed: aiCompleted, total: aiTotal })}
+                </span>
+              </>
+            ) : (
+              <>
+                <Sparkles className="h-3.5 w-3.5 text-sky-300" />
+                <span>{t('editor.header.aiPrompt')}</span>
+              </>
+            )}
+          </button>
+        )}
+
         <div className="flex items-center rounded-lg border border-slate-800 bg-slate-900 p-0.5">
-          {TOOLS.map(({ id, label, icon: Icon }) => (
+          {TOOLS.map(({ id, labelKey, icon: Icon }) => (
             <button
               key={id}
               type="button"
@@ -92,16 +122,16 @@ export function EditorHeader({ geometry }: EditorHeaderProps) {
               }`}
             >
               <Icon className="h-3.5 w-3.5" />
-              {label}
+              {t(labelKey)}
             </button>
           ))}
         </div>
 
         <div className="flex items-center rounded-lg border border-slate-800 bg-slate-900 p-0.5">
-          <button type="button" disabled={!canUndo} onClick={undo} title="Undo (Ctrl+Z)" className="rounded-md p-1.5 text-slate-300 hover:bg-slate-800 hover:text-white disabled:opacity-30">
+          <button type="button" disabled={!canUndo} onClick={undo} title={t('editor.header.undoHint')} className="rounded-md p-1.5 text-slate-300 hover:bg-slate-800 hover:text-white disabled:opacity-30">
             <Undo2 className="h-3.5 w-3.5" />
           </button>
-          <button type="button" disabled={!canRedo} onClick={redo} title="Redo (Ctrl+Y)" className="rounded-md p-1.5 text-slate-300 hover:bg-slate-800 hover:text-white disabled:opacity-30">
+          <button type="button" disabled={!canRedo} onClick={redo} title={t('editor.header.redoHint')} className="rounded-md p-1.5 text-slate-300 hover:bg-slate-800 hover:text-white disabled:opacity-30">
             <Redo2 className="h-3.5 w-3.5" />
           </button>
         </div>
@@ -110,14 +140,14 @@ export function EditorHeader({ geometry }: EditorHeaderProps) {
           type="button"
           disabled={paintedCount === 0}
           onClick={clearAllRegions}
-          title="Clear all country colors"
+          title={t('editor.header.clearHint')}
           className="inline-flex items-center gap-1 rounded-lg border border-slate-800 bg-slate-900 px-2.5 py-1.5 text-xs text-slate-300 hover:border-red-500/40 hover:text-red-300 disabled:opacity-35"
         >
           <Trash2 className="h-3.5 w-3.5" />
-          <span className="hidden sm:inline">Clear</span>
+          <span className="hidden sm:inline">{t('common.clear')}</span>
         </button>
 
-        <button type="button" onClick={resetMap} title="Reset map" className="rounded-lg border border-slate-800 bg-slate-900 p-1.5 text-slate-300 hover:text-white">
+        <button type="button" onClick={resetMap} title={t('editor.header.resetHint')} className="rounded-lg border border-slate-800 bg-slate-900 p-1.5 text-slate-300 hover:text-white">
           <RotateCcw className="h-3.5 w-3.5" />
         </button>
 
@@ -130,7 +160,7 @@ export function EditorHeader({ geometry }: EditorHeaderProps) {
           className="inline-flex items-center gap-1.5 rounded-lg bg-sky-500 px-3 py-1.5 text-xs font-semibold text-slate-950 transition hover:bg-sky-400 disabled:opacity-40"
         >
           <Download className="h-3.5 w-3.5" />
-          {exporting ? 'Exporting…' : 'PNG'}
+          {exporting ? t('common.exporting') : t('common.png')}
         </button>
         <button
           type="button"
@@ -138,7 +168,7 @@ export function EditorHeader({ geometry }: EditorHeaderProps) {
           onClick={onSvg}
           className="inline-flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs font-medium text-slate-200 hover:border-slate-500 hover:text-white disabled:opacity-40"
         >
-          SVG
+          {t('common.svg')}
         </button>
       </div>
     </header>
