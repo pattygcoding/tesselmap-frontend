@@ -29,6 +29,12 @@ import {
   EUROPE_MICROSTATE_IDS,
   EUROPE_REGION_IDS,
 } from './europe';
+import {
+  US_TERRITORY_BAND_HEIGHT,
+  US_TERRITORY_ISO3,
+  projectUsTerritories,
+  type ProjectedUsTerritory,
+} from './usTerritories';
 import { t } from '../i18n';
 
 export const MAP_VIEWBOX_WIDTH = 1200;
@@ -76,6 +82,8 @@ export interface WorldGeometryBundle {
   /** Subdivision polygons for every "break up" flag that is enabled and loaded. */
   subdivisions: ProjectedCountry[];
   microstatePins: ProjectedMicrostatePin[];
+  /** US map only: the five territory inset boxes. */
+  territories: ProjectedUsTerritory[];
   /** Candidate label anchors; collision placement happens at render time per zoom level. */
   labelCandidates: LabelCandidate[];
   catalog: WorldRegionCatalogItem[];
@@ -432,16 +440,66 @@ export function projectWorldGeometry(
     countries,
     subdivisions,
     microstatePins,
+    territories: [],
     labelCandidates: labels,
     catalog,
     nameByIso3,
   };
 }
 
+/**
+ * US map bundle: the 50 states (Albers USA), plus five territory insets along the bottom
+ * band when the territories option is on. The main projection is fitted to the reduced
+ * height so the insets never overlap Alaska or Hawaii.
+ */
+export function projectUsMapGeometry(
+  statesFc: FeatureCollection<Geometry, SubdivisionFeatureProperties>,
+  worldFc: FeatureCollection<Geometry, CountryFeatureProperties> | null,
+  includeTerritories: boolean,
+  width = MAP_VIEWBOX_WIDTH,
+  height = MAP_VIEWBOX_HEIGHT,
+  padding = MAP_PADDING,
+): WorldGeometryBundle {
+  const bandHeight = includeTerritories ? US_TERRITORY_BAND_HEIGHT : 0;
+  const bundle = projectWorldGeometry(
+    statesFc,
+    'albersUsa',
+    null,
+    width,
+    height - bandHeight,
+    padding,
+    { worldProjection: false, includeMicrostates: false },
+  );
+  if (!includeTerritories || !worldFc) return bundle;
+
+  const territoryFeatures = worldFc.features.filter((entry) =>
+    US_TERRITORY_ISO3.has(String(entry.id ?? entry.properties?.iso3 ?? '')),
+  );
+  const territories = projectUsTerritories(
+    territoryFeatures,
+    width,
+    height,
+    bandHeight,
+    padding,
+  );
+  for (const territory of territories) {
+    bundle.catalog.push({
+      iso3: territory.code,
+      name: territory.name,
+      isMicrostate: false,
+      continent: 'north-america',
+    });
+    bundle.nameByIso3.set(territory.code, territory.name);
+  }
+  bundle.catalog.sort((a, b) => a.name.localeCompare(b.name));
+  return { ...bundle, territories };
+}
+
 export function useWorldGeometry(
   projectionId: ProjectionId,
   flags: SubdivisionFlags,
   baseMap: BaseMapId = 'world',
+  showUsTerritories = false,
 ) {
   const isUsStates = baseMap === 'us_states';
   const isEurope = baseMap === 'europe';
@@ -449,8 +507,9 @@ export function useWorldGeometry(
   const showCanadaProvinces = flags.showCanadaProvinces;
   const showUkNations = flags.showUkNations;
   const showAustraliaStates = flags.showAustraliaStates;
-  // Europe reuses the world topology, filtered down to European regions.
-  const needsWorld = !isUsStates;
+  // Europe reuses the world topology, filtered down to European regions. The US map needs
+  // it too when the five territories are shown.
+  const needsWorld = !isUsStates || showUsTerritories;
   const needsUsStates = isUsStates || (baseMap === 'world' && showUsStates);
   // The Europe map can split the UK; the other break-up options stay world-only.
   const needsSubdivisions =
@@ -564,17 +623,7 @@ export function useWorldGeometry(
 
   const geometry = useMemo(() => {
     if (isUsStates) {
-      return statesFc
-        ? projectWorldGeometry(
-            statesFc,
-            'albersUsa',
-            null,
-            MAP_VIEWBOX_WIDTH,
-            MAP_VIEWBOX_HEIGHT,
-            MAP_PADDING,
-            { worldProjection: false, includeMicrostates: false },
-          )
-        : null;
+      return statesFc ? projectUsMapGeometry(statesFc, fc, showUsTerritories) : null;
     }
     if (isEurope) {
       return europeFc
@@ -590,10 +639,19 @@ export function useWorldGeometry(
         : null;
     }
     return fc ? projectWorldGeometry(fc, projectionId, subdivisionFeatures) : null;
-  }, [isUsStates, isEurope, europeFc, statesFc, fc, projectionId, subdivisionFeatures]);
+  }, [
+    isUsStates,
+    isEurope,
+    showUsTerritories,
+    europeFc,
+    statesFc,
+    fc,
+    projectionId,
+    subdivisionFeatures,
+  ]);
 
   const loading = isUsStates
-    ? !statesFc && !statesUnavailable
+    ? (!statesFc && !statesUnavailable) || (showUsTerritories && !fc && !error)
     : !geometry ||
       (needsUsStates && !statesFc && !statesUnavailable) ||
       (needsSubdivisions && !subdivisionsFc && !subdivisionsUnavailable);

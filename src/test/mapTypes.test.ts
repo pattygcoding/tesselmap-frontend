@@ -28,10 +28,11 @@ describe('map types and per-map drafts', () => {
 
     expect(doc.baseMap).toBe('us_states');
     expect(doc.projection).toBe('albersUsa');
-    expect(doc.title).toBe('Untitled US Map');
-    expect(doc.subtitle).toBe('Click any state to color it');
+    expect(doc.title).toBe('Untitled United States Map');
+    expect(doc.subtitle).toBe('Click any state or territory to color it');
     expect(doc.display.showMicrostates).toBe(false);
     expect(doc.display.showUsStates).toBe(false);
+    expect(doc.display.showUsTerritories).toBe(false);
     expect(doc.display.showCountryNames).toBe(true);
     expect(doc.display.legendPosition).toBe('bottom-right');
     expect(doc.legend).toHaveLength(3);
@@ -79,6 +80,38 @@ describe('map types and per-map drafts', () => {
     expect(useMapEditorStore.getState().doc.baseMap).toBe('world');
     expect(useMapEditorStore.getState().doc.regions.FRA).toBeTruthy();
     expect(useMapEditorStore.getState().doc.regions.CA).toBeUndefined();
+  });
+
+  it('migrates the pre-rebrand US default title and subtitle', () => {
+    const us = createDefaultMapDocument('us_states');
+    window.localStorage.setItem(
+      'tesselmap:us-states-draft:v1',
+      JSON.stringify({
+        ...us,
+        title: 'Untitled US Map',
+        subtitle: 'Click any state to color it',
+      }),
+    );
+
+    const doc = loadSavedDocument('us_states');
+    expect(doc.title).toBe('Untitled United States Map');
+    expect(doc.subtitle).toBe('Click any state or territory to color it');
+  });
+
+  it('keeps a custom US title while migrating the old subheading', () => {
+    const us = createDefaultMapDocument('us_states');
+    window.localStorage.setItem(
+      'tesselmap:us-states-draft:v1',
+      JSON.stringify({
+        ...us,
+        title: 'Sales by state',
+        subtitle: 'Click any state to color it',
+      }),
+    );
+
+    const doc = loadSavedDocument('us_states');
+    expect(doc.title).toBe('Sales by state');
+    expect(doc.subtitle).toBe('Click any state or territory to color it');
   });
 
   it('keeps a separate draft for the Europe map', () => {

@@ -23,6 +23,7 @@ export function AiPromptPanel({ onSelectCountry }: AiPromptPanelProps) {
   const error = useAiGenerationStore((s) => s.error);
   const refreshBackendStatus = useAiGenerationStore((s) => s.refreshBackendStatus);
   const baseMap = useMapEditorStore((s) => s.doc.baseMap);
+  const showUsTerritories = useMapEditorStore((s) => s.doc.display.showUsTerritories);
 
   useEffect(() => {
     void refreshBackendStatus();
@@ -88,6 +89,7 @@ export function AiPromptPanel({ onSelectCountry }: AiPromptPanelProps) {
         completed={completed}
         total={total}
         isUsStates={baseMap === 'us_states'}
+        hasUsTerritories={baseMap === 'us_states' && showUsTerritories}
         isEurope={baseMap === 'europe'}
         onSelectCountry={onSelectCountry}
       />

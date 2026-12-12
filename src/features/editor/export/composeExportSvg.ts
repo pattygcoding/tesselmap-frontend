@@ -76,6 +76,17 @@ export function composeExportSvg({
     )
     .join('\n');
 
+  const territorySvg = geometry.territories
+    .map((territory) => {
+      const frame = territory.frame;
+      return `<g>
+<rect x="${frame.x.toFixed(2)}" y="${frame.y.toFixed(2)}" width="${frame.width.toFixed(2)}" height="${frame.height.toFixed(2)}" rx="8" fill="none" stroke="${cardBorder}" stroke-width="1" stroke-dasharray="4 4" />
+<text x="${(frame.x + frame.width / 2).toFixed(2)}" y="${(frame.y + 15).toFixed(2)}" text-anchor="middle" font-size="11" font-weight="600" fill="${textMuted}">${escapeXml(territory.name)}</text>
+<path d="${territory.d}" fill="${fillFor(territory.code)}" stroke="${display.borderColor}" stroke-width="${display.borderWidth}" stroke-linejoin="round" />
+</g>`;
+    })
+    .join('\n');
+
   const labelLayout = display.showCountryNames
     ? layoutLabels(geometry.labelCandidates, {
         transform: { x: 0, y: 0, k: 1 },
@@ -161,6 +172,7 @@ ${subtitleSvg}
 <g transform="translate(${ox.toFixed(2)}, ${oy.toFixed(2)}) scale(${scale.toFixed(5)})">
 <g id="countries">${countryPaths}</g>
 ${brokenParents.size > 0 ? `<g id="subdivisions">${subdivisionPaths}</g>` : ''}
+${territorySvg ? `<g id="us-territories">${territorySvg}</g>` : ''}
 ${labelsSvg ? `<g id="country-labels">${labelsSvg}</g>` : ''}
 <g id="microstates">${microPins}</g>
 </g>

@@ -22,6 +22,13 @@ export const PRESET_PALETTE = [
 
 export const HISTORY_LIMIT = 50;
 
+/**
+ * Default values stored in drafts created before the United States map was renamed. They are
+ * never rendered; `loadSavedDocument` compares against them once to adopt the new defaults.
+ */
+const LEGACY_US_DEFAULT_TITLE = 'Untitled US Map';
+const LEGACY_US_DEFAULT_SUBTITLE = 'Click any state to color it';
+
 /** Each base map keeps its own draft so switching map types never overwrites the other. */
 const STORAGE_KEY_BY_BASE_MAP: Record<BaseMapId, string> = {
   world: 'tesselmap:world-draft:v1',
@@ -75,6 +82,7 @@ export function createDefaultMapDocument(baseMap: BaseMapId = 'world'): Canonica
       showCanadaProvinces: false,
       showUkNations: false,
       showAustraliaStates: false,
+      showUsTerritories: false,
       legendPosition: isUsStates ? 'bottom-right' : 'bottom-left',
     },
     legend: [
@@ -147,10 +155,24 @@ export function loadSavedDocument(baseMap: BaseMapId = 'world'): CanonicalMapDoc
     ) {
       display.backgroundColor = base.display.backgroundColor;
     }
+    // Drafts saved before the United States rename keep the old untouched defaults; migrate
+    // only those exact values so custom titles and subtitles are never overwritten.
+    const title =
+      baseMap === 'us_states' && parsed.title === LEGACY_US_DEFAULT_TITLE
+        ? base.title
+        : (parsed.title ?? base.title);
+    const subtitle =
+      baseMap === 'us_states' && parsed.subtitle === LEGACY_US_DEFAULT_SUBTITLE
+        ? base.subtitle
+        : parsed.subtitle === undefined
+          ? base.subtitle
+          : parsed.subtitle;
     return {
       ...base,
       ...parsed,
       baseMap,
+      title,
+      subtitle,
       projection:
         baseMap === 'us_states'
           ? 'albersUsa'

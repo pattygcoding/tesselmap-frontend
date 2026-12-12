@@ -90,6 +90,7 @@ describe('TesselMap world editor store & microstates', () => {
     const mockGeometry: WorldGeometryBundle = {
       countries: [{ iso3: 'FRA', name: 'France', d: 'M0,0L10,0L10,10Z', isMicrostate: false }],
       subdivisions: [],
+      territories: [],
       microstatePins: [{ iso3: 'MCO', name: 'Monaco', x: 5, y: 5, regionGroup: 'Europe' }],
       labelCandidates: [],
       catalog: [],
@@ -137,6 +138,7 @@ describe('TesselMap world editor store & microstates', () => {
           parentIso3: 'CAN',
         },
       ],
+      territories: [],
       microstatePins: [],
       labelCandidates: [],
       catalog: [],
@@ -157,12 +159,39 @@ describe('TesselMap world editor store & microstates', () => {
     expect(svg).toContain('d="M6,6L7,7Z"');
   });
 
+  it('exports territory insets with their frames and names', () => {
+    const doc = useMapEditorStore.getState().doc;
+    const geometry: WorldGeometryBundle = {
+      countries: [{ iso3: 'CA', name: 'California', d: 'M0,0L1,1Z', isMicrostate: false }],
+      subdivisions: [],
+      territories: [
+        {
+          code: 'PR',
+          name: 'Puerto Rico',
+          d: 'M10,10L20,20Z',
+          frame: { x: 20, y: 476, width: 222, height: 144 },
+        },
+      ],
+      microstatePins: [],
+      labelCandidates: [],
+      catalog: [],
+      nameByIso3: new Map([['PR', 'Puerto Rico']]),
+    };
+
+    const svg = composeExportSvg({ doc, geometry, includeWatermark: false });
+    expect(svg).toContain('<g id="us-territories">');
+    expect(svg).toContain('Puerto Rico');
+    expect(svg).toContain('d="M10,10L20,20Z"');
+    expect(svg).toContain('stroke-dasharray="4 4"');
+  });
+
   it('uses a custom background color in exports', () => {
     useMapEditorStore.getState().updateDisplay({ backgroundColor: '#1B2A24' });
     const doc = useMapEditorStore.getState().doc;
     const geometry: WorldGeometryBundle = {
       countries: [],
       subdivisions: [],
+      territories: [],
       microstatePins: [],
       labelCandidates: [],
       catalog: [],
@@ -177,6 +206,7 @@ describe('TesselMap world editor store & microstates', () => {
     const geometry: WorldGeometryBundle = {
       countries: [{ iso3: 'FRA', name: 'France', d: 'M0,0L10,0L10,10Z', isMicrostate: false }],
       subdivisions: [],
+      territories: [],
       microstatePins: [],
       labelCandidates: [{ iso3: 'FRA', name: 'France', x: 5, y: 5, area: 500 }],
       catalog: [],

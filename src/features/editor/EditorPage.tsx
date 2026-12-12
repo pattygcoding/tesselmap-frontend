@@ -69,6 +69,7 @@ function EditorWorkspace({ mapType, onBackToMaps }: EditorWorkspaceProps) {
   const showCanadaProvinces = useMapEditorStore((s) => s.doc.display.showCanadaProvinces);
   const showUkNations = useMapEditorStore((s) => s.doc.display.showUkNations);
   const showAustraliaStates = useMapEditorStore((s) => s.doc.display.showAustraliaStates);
+  const showUsTerritories = useMapEditorStore((s) => s.doc.display.showUsTerritories);
   const undo = useMapEditorStore((s) => s.undo);
   const redo = useMapEditorStore((s) => s.redo);
 
@@ -81,6 +82,7 @@ function EditorWorkspace({ mapType, onBackToMaps }: EditorWorkspaceProps) {
       showAustraliaStates,
     },
     mapType,
+    showUsTerritories,
   );
 
   useEffect(() => {

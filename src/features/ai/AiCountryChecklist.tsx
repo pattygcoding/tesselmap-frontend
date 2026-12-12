@@ -17,6 +17,7 @@ interface AiCountryChecklistProps {
   completed: number;
   total: number;
   isUsStates?: boolean;
+  hasUsTerritories?: boolean;
   isEurope?: boolean;
   onSelectCountry?: (iso3: string) => void;
 }
@@ -26,6 +27,7 @@ export function AiCountryChecklist({
   completed,
   total,
   isUsStates = false,
+  hasUsTerritories = false,
   isEurope = false,
   onSelectCountry,
 }: AiCountryChecklistProps) {
@@ -69,7 +71,9 @@ export function AiCountryChecklist({
             onChange={(e) => setFilter(e.target.value)}
             placeholder={t(
               isUsStates
-                ? 'ai.checklist.filterPlaceholderUs'
+                ? hasUsTerritories
+                  ? 'ai.checklist.filterPlaceholderUsTerritories'
+                  : 'ai.checklist.filterPlaceholderUs'
                 : isEurope
                   ? 'ai.checklist.filterPlaceholderEurope'
                   : 'ai.checklist.filterPlaceholder',
@@ -97,7 +101,13 @@ export function AiCountryChecklist({
 
       <ul
         className="min-h-0 flex-1 space-y-1 overflow-y-auto pr-1 font-mono text-[11px]"
-        aria-label={t(isUsStates ? 'ai.checklist.listAriaUs' : 'ai.checklist.listAria')}
+        aria-label={t(
+          isUsStates
+            ? hasUsTerritories
+              ? 'ai.checklist.listAriaUsTerritories'
+              : 'ai.checklist.listAriaUs'
+            : 'ai.checklist.listAria',
+        )}
       >
         {visible.map((item) => (
           <li key={item.iso3}>
@@ -142,7 +152,13 @@ export function AiCountryChecklist({
         ))}
         {visible.length === 0 && (
           <li className="py-4 text-center font-sans text-xs text-slate-500">
-            {t(isUsStates ? 'ai.checklist.emptyUs' : 'ai.checklist.empty')}
+            {t(
+              isUsStates
+                ? hasUsTerritories
+                  ? 'ai.checklist.emptyUsTerritories'
+                  : 'ai.checklist.emptyUs'
+                : 'ai.checklist.empty',
+            )}
           </li>
         )}
       </ul>

@@ -40,6 +40,8 @@ export interface MapDisplaySettings {
   showUkNations: boolean;
   /** Draw Australia's 6 states and 2 mainland territories instead of the country shape. */
   showAustraliaStates: boolean;
+  /** Draw the five inhabited US territories as inset boxes below the 50 states. */
+  showUsTerritories: boolean;
   legendPosition: LegendPosition;
 }
 

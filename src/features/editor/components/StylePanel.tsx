@@ -3,6 +3,7 @@ import type { LegendPosition, ProjectionId } from '../../../lib/contract/mapCont
 import type { SubdivisionKey } from '../../../lib/subdivisions';
 import { EUROPE_MICROSTATE_IDS } from '../../../geo/europe';
 import { MICROSTATES } from '../../../geo/microstates';
+import { US_TERRITORY_COUNT } from '../../../geo/usTerritories';
 import { useMapEditorStore } from '../store/useMapEditorStore';
 import { ColorGradientPicker } from './ColorGradientPicker';
 import { t, type MessageKey } from '../../../i18n';
@@ -184,6 +185,28 @@ export function StylePanel() {
           </label>
         ))}
       </section>
+
+      {baseMap === 'us_states' && (
+        <section className="space-y-1.5">
+          <h2 className="text-[11px] font-bold tracking-wider text-slate-400 uppercase">
+            {t('editor.style.territoriesHeading')}
+          </h2>
+          <p className="text-[10px] leading-snug text-slate-500">
+            {t('editor.style.territoriesHint')}
+          </p>
+          <label className="flex cursor-pointer items-center justify-between gap-2 py-0.5">
+            <span className="text-slate-300">
+              {t('editor.style.toggleShowUsTerritories', { count: US_TERRITORY_COUNT })}
+            </span>
+            <input
+              type="checkbox"
+              checked={doc.display.showUsTerritories}
+              onChange={(e) => updateDisplay({ showUsTerritories: e.target.checked })}
+              className="h-4 w-4 rounded border-slate-700 bg-slate-900 accent-emerald-500"
+            />
+          </label>
+        </section>
+      )}
 
       {baseMap !== 'us_states' && (
         <section className="space-y-1.5">

@@ -118,6 +118,7 @@ export async function streamAiMapGeneration(params: {
   baseMap: BaseMapId;
   scope: CoverageScope;
   includeUsStates: boolean;
+  includeUsTerritories: boolean;
   includeCanadaProvinces: boolean;
   includeUkNations: boolean;
   includeAustraliaStates: boolean;
@@ -134,6 +135,7 @@ export async function streamAiMapGeneration(params: {
       baseMap: params.baseMap,
       scope: params.scope,
       includeUsStates: params.includeUsStates,
+      includeUsTerritories: params.includeUsTerritories,
       includeCanadaProvinces: params.includeCanadaProvinces,
       includeUkNations: params.includeUkNations,
       includeAustraliaStates: params.includeAustraliaStates,

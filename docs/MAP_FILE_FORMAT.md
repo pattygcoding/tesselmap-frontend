@@ -66,6 +66,7 @@ Source of truth: [`src/lib/mapFile.ts`](../src/lib/mapFile.ts).
 | `cn` | `showCanadaProvinces` | boolean |
 | `gb` | `showUkNations` | boolean |
 | `au` | `showAustraliaStates` | boolean |
+| `tr` | `showUsTerritories` | boolean |
 | `lp` | `legendPosition` | `bottom-left`, `bottom-right`, `top-left`, or `top-right` |
 
 ### Why the file is small

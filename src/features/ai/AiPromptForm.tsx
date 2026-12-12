@@ -8,6 +8,7 @@ import {
   US_STATE_COUNT,
 } from '../../lib/subdivisions';
 import { europeRegionCount } from '../../geo/europe';
+import { US_TERRITORY_COUNT, usRegionCount } from '../../geo/usTerritories';
 import { t, type MessageKey } from '../../i18n';
 
 const EXAMPLE_KEYS: MessageKey[] = [
@@ -19,12 +20,27 @@ const EXAMPLE_KEYS: MessageKey[] = [
 export function AiPromptForm() {
   const s = useAiGenerationStore();
   const baseMap = useMapEditorStore((state) => state.doc.baseMap);
+  const europeUkSplit = useMapEditorStore((state) => state.doc.display.showUkNations);
+  const usTerritories = useMapEditorStore((state) => state.doc.display.showUsTerritories);
+  const updateDisplay = useMapEditorStore((state) => state.updateDisplay);
+
+  // On the Europe and US maps the document's display flag is the single source of truth, so
+  // the Style toggles and these checkboxes stay in sync. The world map keeps its separate
+  // per-run AI flags.
+  const ukSplitEnabled = baseMap === 'europe' ? europeUkSplit : s.includeUkNations;
+  const setUkSplitEnabled = (checked: boolean) => {
+    if (baseMap === 'europe') {
+      updateDisplay({ showUkNations: checked });
+    } else {
+      s.setIncludeUkNations(checked);
+    }
+  };
 
   const regionCount =
     baseMap === 'us_states'
-      ? US_STATE_COUNT
+      ? usRegionCount(usTerritories)
       : baseMap === 'europe'
-        ? europeRegionCount(s.includeUkNations)
+        ? europeRegionCount(ukSplitEnabled)
         : regionTotalForScope(s.scope, {
             showUsStates: s.includeUsStates,
             showCanadaProvinces: s.includeCanadaProvinces,
@@ -58,8 +74,8 @@ export function AiPromptForm() {
       id: 'uk-nations',
       labelKey: 'ai.form.ukNations',
       hintKey: 'ai.form.ukNationsHint',
-      checked: s.includeUkNations,
-      onChange: s.setIncludeUkNations,
+      checked: ukSplitEnabled,
+      onChange: setUkSplitEnabled,
     },
     {
       id: 'australia-states',
@@ -147,7 +163,12 @@ export function AiPromptForm() {
 
           {baseMap === 'us_states' ? (
             <div className="flex items-center rounded-lg border border-slate-800 bg-slate-900 px-2 py-1 text-[11px] text-slate-300">
-              {t('ai.form.scopeUsStates')}
+              {usTerritories
+                ? t('ai.form.scopeUsStatesTerritories', {
+                    states: US_STATE_COUNT,
+                    territories: US_TERRITORY_COUNT,
+                  })
+                : t('ai.form.scopeUsStates')}
             </div>
           ) : baseMap === 'europe' ? (
             <div className="flex items-center rounded-lg border border-slate-800 bg-slate-900 px-2 py-1 text-[11px] text-slate-300">
@@ -176,6 +197,25 @@ export function AiPromptForm() {
             <option value="loading_screen">{t('ai.form.displayLoadingScreen')}</option>
           </select>
         </div>
+
+        {baseMap === 'us_states' && (
+          <fieldset className="rounded-xl border border-slate-800 bg-slate-950/80 p-2">
+            <legend className="flex items-center gap-1 px-1 text-[10px] font-semibold tracking-wide text-slate-500 uppercase">
+              <Flag className="h-3 w-3 text-emerald-400" />
+              {t('ai.form.territoriesHeading')}
+            </legend>
+            <label className="flex cursor-pointer items-center gap-1.5 text-[11px] text-slate-300">
+              <input
+                type="checkbox"
+                checked={usTerritories}
+                disabled={s.isGenerating}
+                onChange={(e) => updateDisplay({ showUsTerritories: e.target.checked })}
+                className="h-3.5 w-3.5 accent-emerald-500"
+              />
+              <span title={t('ai.form.territoriesHint')}>{t('ai.form.territories')}</span>
+            </label>
+          </fieldset>
+        )}
 
         {baseMap !== 'us_states' && (
           <fieldset className="rounded-xl border border-slate-800 bg-slate-950/80 p-2">

@@ -144,6 +144,23 @@ describe('compact map file format', () => {
     expect(imported.title).toBe('BOM map');
   });
 
+  it('round-trips the US territories display option', () => {
+    const base = createDefaultMapDocument('us_states');
+    const doc: CanonicalMapDocument = {
+      ...base,
+      display: { ...base.display, showUsTerritories: true },
+      regions: { PR: { categoryId: 'cat_2', note: 'Territory note' } },
+    };
+
+    const compact = serializeMapDocument(doc);
+    expect(compact).toMatchObject({ tm: 1, m: 'us_states' });
+    expect(compact.d).toEqual({ tr: true });
+
+    const imported = parseMapFileJson(JSON.stringify(compact), 'us_states');
+    expect(imported.display.showUsTerritories).toBe(true);
+    expect(imported.regions.PR).toEqual({ categoryId: 'cat_2', note: 'Territory note' });
+  });
+
   it('rejects a file whose map type does not match the editor', () => {
     expect(() => parseMapFileJson('{"tm":1,"m":"us_states"}', 'world')).toThrow(
       /Wrong map type/,

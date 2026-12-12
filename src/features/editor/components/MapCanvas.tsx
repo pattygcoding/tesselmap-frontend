@@ -136,6 +136,46 @@ export function MapCanvas({ geometry, focusRequest }: MapCanvasProps) {
               ))}
             </g>
           )}
+          {geometry.territories.length > 0 && (
+            <g id="us-territories">
+              {geometry.territories.map((territory) => (
+                <g key={territory.code}>
+                  <rect
+                    x={territory.frame.x}
+                    y={territory.frame.y}
+                    width={territory.frame.width}
+                    height={territory.frame.height}
+                    rx={8}
+                    fill="none"
+                    stroke="#475569"
+                    strokeWidth={1}
+                    strokeDasharray="4 4"
+                    pointerEvents="none"
+                  />
+                  <text
+                    x={territory.frame.x + territory.frame.width / 2}
+                    y={territory.frame.y + 15}
+                    textAnchor="middle"
+                    fontSize={11}
+                    fontWeight={600}
+                    fill="#CBD5E1"
+                    pointerEvents="none"
+                  >
+                    {territory.name}
+                  </text>
+                  <CountryPath
+                    iso3={territory.code}
+                    name={territory.name}
+                    d={territory.d}
+                    onPointerDown={onDown}
+                    onPointerEnter={onEnter}
+                    onPointerMove={onMove}
+                    onPointerLeave={onLeave}
+                  />
+                </g>
+              ))}
+            </g>
+          )}
           {showMicrostates && (
             <g id="world-microstates">
               {geometry.microstatePins.map((pin) => (

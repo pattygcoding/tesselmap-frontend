@@ -7,6 +7,7 @@ import {
   US_STATE_COUNT,
 } from '../lib/subdivisions';
 import { EUROPE_REGION_COUNT, europeRegionCount } from '../geo/europe';
+import { usRegionCount } from '../geo/usTerritories';
 import { t } from '../i18n';
 
 describe('AI region budget', () => {
@@ -29,10 +30,14 @@ describe('AI region budget', () => {
     expect(isOverAiRegionLimit(regionTotalForScope('all_regions', all))).toBe(false);
     expect(US_STATE_COUNT).toBe(50);
     expect(isOverAiRegionLimit(US_STATE_COUNT)).toBe(false);
+    // The US map grows to 55 when the five territories are included.
+    expect(usRegionCount(false)).toBe(50);
+    expect(usRegionCount(true)).toBe(55);
+    expect(isOverAiRegionLimit(usRegionCount(true))).toBe(false);
     // The Europe map has a fixed regional list; only the UK split changes it (+3).
-    expect(EUROPE_REGION_COUNT).toBe(52);
-    expect(europeRegionCount(false)).toBe(52);
-    expect(europeRegionCount(true)).toBe(55);
+    expect(EUROPE_REGION_COUNT).toBe(57);
+    expect(europeRegionCount(false)).toBe(57);
+    expect(europeRegionCount(true)).toBe(60);
     expect(isOverAiRegionLimit(EUROPE_REGION_COUNT)).toBe(false);
     expect(isOverAiRegionLimit(europeRegionCount(true))).toBe(false);
   });

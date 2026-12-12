@@ -139,6 +139,16 @@ describe('AI run blank-canvas reset', () => {
     expect(useMapEditorStore.getState().doc.display.showMicrostates).toBe(true);
   });
 
+  it('blanks a United States map while keeping the territories option', () => {
+    const us = createDefaultMapDocument('us_states');
+    resetEditor({ ...us, display: { ...us.display, showUsTerritories: true } });
+    useMapEditorStore.getState().beginAiRun();
+
+    expect(useMapEditorStore.getState().doc.baseMap).toBe('us_states');
+    expect(useMapEditorStore.getState().doc.display.showUsTerritories).toBe(true);
+    expect(useMapEditorStore.getState().doc.regions).toEqual({});
+  });
+
   it('reuses the original undo baseline when a second run starts', () => {
     const baseline = useMapEditorStore.getState().doc;
     useMapEditorStore.getState().beginAiRun();

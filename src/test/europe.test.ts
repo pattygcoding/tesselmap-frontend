@@ -51,13 +51,14 @@ const microstateIds = new Set(MICROSTATES.map((microstate) => microstate.iso3));
  * tesselmap-backend/src/common/registries/europe.registry.ts and sorted alphabetically.
  */
 const EXPECTED_EUROPE_IDS = [
-  'ALA', 'ALB', 'AND', 'AUT', 'BEL', 'BGR', 'BIH', 'BLR',
-  'CHE', 'CYP', 'CZE', 'DEU', 'DNK', 'ESP', 'EST', 'FIN',
-  'FRA', 'FRO', 'GBR', 'GGY', 'GIB', 'GRC', 'HRV', 'HUN',
-  'IMN', 'IRL', 'ISL', 'ITA', 'JEY', 'LIE', 'LTU', 'LUX',
-  'LVA', 'MCO', 'MDA', 'MKD', 'MLT', 'MNE', 'NLD', 'NOR',
-  'POL', 'PRT', 'ROU', 'RUS', 'SMR', 'SRB', 'SVK', 'SVN',
-  'SWE', 'UKR', 'VAT', 'XKX',
+  'ALA', 'ALB', 'AND', 'ARM', 'AUT', 'AZE', 'BEL', 'BGR',
+  'BIH', 'BLR', 'CHE', 'CYP', 'CZE', 'DEU', 'DNK', 'ESP',
+  'EST', 'FIN', 'FRA', 'FRO', 'GBR', 'GEO', 'GGY', 'GIB',
+  'GRC', 'HRV', 'HUN', 'IMN', 'IRL', 'ISL', 'ITA', 'JEY',
+  'KAZ', 'LIE', 'LTU', 'LUX', 'LVA', 'MCO', 'MDA', 'MKD',
+  'MLT', 'MNE', 'NLD', 'NOR', 'POL', 'PRT', 'ROU', 'RUS',
+  'SMR', 'SRB', 'SVK', 'SVN', 'SWE', 'TUR', 'UKR', 'VAT',
+  'XKX',
 ];
 
 function europeFeatureCollection(): FeatureCollection<Geometry, CountryFeatureProperties> {
@@ -74,14 +75,16 @@ function europeFeatureCollection(): FeatureCollection<Geometry, CountryFeaturePr
 }
 
 describe('Europe base map', () => {
-  it('matches the canonical 52-region list shared with the backend', () => {
+  it('matches the canonical 57-region list shared with the backend', () => {
     expect([...EUROPE_REGION_IDS].sort()).toEqual([...EXPECTED_EUROPE_IDS].sort());
-    expect(EUROPE_REGION_COUNT).toBe(52);
-    // Cyprus is deliberately included even though the world map buckets it under Asia.
-    expect(EUROPE_REGION_IDS.has('CYP')).toBe(true);
+    expect(EUROPE_REGION_COUNT).toBe(57);
+    // Transcontinental regions are on the map even though the world map buckets them as Asia.
+    for (const iso3 of ['CYP', 'TUR', 'GEO', 'AZE', 'ARM', 'KAZ']) {
+      expect(EUROPE_REGION_IDS.has(iso3), iso3).toBe(true);
+    }
     // Splitting the UK replaces GBR with four nations, adding three regions.
-    expect(europeRegionCount(false)).toBe(52);
-    expect(europeRegionCount(true)).toBe(55);
+    expect(europeRegionCount(false)).toBe(57);
+    expect(europeRegionCount(true)).toBe(60);
   });
 
   it('gives every region a bundled polygon or a microstate pin', () => {
@@ -110,13 +113,14 @@ describe('Europe base map', () => {
 
     const catalogIds = bundle.catalog.map((item) => item.iso3);
     expect(bundle.catalog).toHaveLength(EUROPE_REGION_COUNT);
-    expect(catalogIds).toContain('CYP');
+    for (const iso3 of ['CYP', 'TUR', 'GEO', 'AZE', 'ARM', 'KAZ', 'GIB']) {
+      expect(catalogIds, iso3).toContain(iso3);
+    }
     expect(catalogIds).toContain('RUS');
-    // Gibraltar ships without a polygon; it stays paintable through its pin.
-    expect(catalogIds).toContain('GIB');
+    // Every region has a polygon except Gibraltar, which stays paintable through its pin.
     expect(bundle.countries).toHaveLength(EUROPE_REGION_COUNT - 1);
     expect(bundle.microstatePins).toHaveLength(12);
-    expect(bundle.labelCandidates.length).toBeGreaterThanOrEqual(50);
+    expect(bundle.labelCandidates.length).toBeGreaterThanOrEqual(55);
   });
 
   it('keeps every Europe label and microstate pin inside the viewport', () => {

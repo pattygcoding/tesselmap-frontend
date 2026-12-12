@@ -46,6 +46,7 @@ const DISPLAY_KEY_TO_FIELD = {
   cn: 'showCanadaProvinces',
   gb: 'showUkNations',
   au: 'showAustraliaStates',
+  tr: 'showUsTerritories',
   lp: 'legendPosition',
 } as const satisfies Record<string, keyof MapDisplaySettings>;
 

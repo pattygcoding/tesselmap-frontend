@@ -14,10 +14,10 @@ import {
   AI_REGION_LIMIT,
   isOverAiRegionLimit,
   regionTotalForScope,
-  US_STATE_COUNT,
   type SubdivisionFlags,
 } from '../../lib/subdivisions';
 import { europeRegionCount } from '../../geo/europe';
+import { usRegionCount } from '../../geo/usTerritories';
 import { t } from '../../i18n';
 
 export type LoadingDisplayMode = 'realtime' | 'loading_screen';
@@ -176,13 +176,17 @@ export const useAiGenerationStore = create<AiGenerationState>((set, get) => ({
       return;
     }
 
-    const baseMap: BaseMapId = useMapEditorStore.getState().doc.baseMap;
+    const editorDoc = useMapEditorStore.getState().doc;
+    const baseMap: BaseMapId = editorDoc.baseMap;
     const flags = subdivisionFlags(state);
+    // Europe reads the split directly from the map document, so the Style toggle and the AI
+    // checkbox are the same state.
+    const europeUkSplit = editorDoc.display.showUkNations;
     const regionTotal =
       baseMap === 'us_states'
-        ? US_STATE_COUNT
+        ? usRegionCount(editorDoc.display.showUsTerritories)
         : baseMap === 'europe'
-          ? europeRegionCount(state.includeUkNations)
+          ? europeRegionCount(europeUkSplit)
           : regionTotalForScope(state.scope, flags);
     if (isOverAiRegionLimit(regionTotal)) {
       const message = t('ai.errors.tooManyRegions', {
@@ -199,12 +203,12 @@ export const useAiGenerationStore = create<AiGenerationState>((set, get) => ({
 
     // The new run owns the canvas: blank it before the request so the previous map cannot linger
     // while the backend connects or researches. Undo still returns to this snapshot.
-    const preRunSnapshot = useMapEditorStore.getState().doc;
+    const preRunSnapshot = editorDoc;
     const runFlags: Partial<SubdivisionFlags> | undefined =
       baseMap === 'world'
         ? flags
         : baseMap === 'europe'
-          ? { showUkNations: flags.showUkNations }
+          ? { showUkNations: europeUkSplit }
           : undefined;
     useMapEditorStore.getState().beginAiRun(runFlags);
 
@@ -232,9 +236,15 @@ export const useAiGenerationStore = create<AiGenerationState>((set, get) => ({
         baseMap,
         scope: baseMap === 'world' ? state.scope : 'countries',
         includeUsStates: baseMap === 'world' ? state.includeUsStates : false,
+        includeUsTerritories:
+          baseMap === 'us_states' ? editorDoc.display.showUsTerritories : false,
         includeCanadaProvinces: baseMap === 'world' ? state.includeCanadaProvinces : false,
         includeUkNations:
-          baseMap === 'world' || baseMap === 'europe' ? state.includeUkNations : false,
+          baseMap === 'world'
+            ? state.includeUkNations
+            : baseMap === 'europe'
+              ? europeUkSplit
+              : false,
         includeAustraliaStates: baseMap === 'world' ? state.includeAustraliaStates : false,
         enableWebSearch: state.enableWebSearch,
         enableThinking: state.enableThinking,

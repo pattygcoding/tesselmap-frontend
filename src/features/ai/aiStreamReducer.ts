@@ -31,6 +31,7 @@ export function applyAiStreamEvent(
   const mode = get().displayMode;
   const editor = useMapEditorStore.getState();
   const isUsStates = editor.doc.baseMap === 'us_states';
+  const isUsTerritories = isUsStates && editor.doc.display.showUsTerritories;
   const isEurope = editor.doc.baseMap === 'europe';
 
   switch (event.type) {
@@ -70,7 +71,9 @@ export function applyAiStreamEvent(
         phase: 'researching',
         statusMessage: t(
           isUsStates
-            ? 'ai.status.legendReadyUs'
+            ? isUsTerritories
+              ? 'ai.status.legendReadyUsTerritories'
+              : 'ai.status.legendReadyUs'
             : isEurope
               ? 'ai.status.legendReadyEurope'
               : 'ai.status.legendReady',
@@ -121,7 +124,9 @@ export function applyAiStreamEvent(
         durationMs: event.durationMs,
         statusMessage: t(
           isUsStates
-            ? 'ai.status.populatedUs'
+            ? isUsTerritories
+              ? 'ai.status.populatedUsTerritories'
+              : 'ai.status.populatedUs'
             : isEurope
               ? 'ai.status.populatedEurope'
               : 'ai.status.populated',
