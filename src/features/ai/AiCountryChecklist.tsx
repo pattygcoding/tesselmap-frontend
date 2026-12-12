@@ -51,7 +51,7 @@ export function AiCountryChecklist({
         <span className="text-[11px] font-bold tracking-wider text-slate-400 uppercase">
           {t('ai.checklist.heading')}
         </span>
-        <span className="rounded-full bg-slate-800 px-2 py-0.5 font-mono text-[11px] font-semibold text-sky-300">
+        <span className="rounded-full bg-slate-800 px-2 py-0.5 font-mono text-[11px] font-semibold text-emerald-300">
           {t('common.countOfTotal', { completed, total })}
         </span>
       </div>
@@ -64,7 +64,7 @@ export function AiCountryChecklist({
             value={filter}
             onChange={(e) => setFilter(e.target.value)}
             placeholder={t('ai.checklist.filterPlaceholder')}
-            className="w-full rounded-lg border border-slate-800 bg-slate-950 py-1 pr-2 pl-7 text-[11px] text-slate-100 placeholder:text-slate-500 focus:border-sky-400 focus:outline-none"
+            className="w-full rounded-lg border border-slate-800 bg-slate-950 py-1 pr-2 pl-7 text-[11px] text-slate-100 placeholder:text-slate-500 focus:border-emerald-400 focus:outline-none"
           />
         </div>
         <div className="flex rounded-lg bg-slate-950 p-0.5 text-[10px]">
@@ -112,7 +112,7 @@ export function AiCountryChecklist({
                   <span className="ml-auto inline-flex max-w-[54%] items-center gap-1.5 rounded-full bg-slate-900 px-2 py-0.5 font-sans text-[10px] font-semibold text-slate-100 ring-1 ring-white/10">
                     <span
                       className="h-2 w-2 shrink-0 rounded-full"
-                      style={{ backgroundColor: item.color ?? '#38BDF8' }}
+                      style={{ backgroundColor: item.color ?? '#34D399' }}
                     />
                     <span className="truncate">{item.categoryLabel}</span>
                   </span>

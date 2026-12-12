@@ -41,7 +41,7 @@ const BANNED_PHRASES = [
 ];
 
 const BANNED_CLASS_PATTERNS = [
-  /(?:^|\s)(?:bg|text|border|ring|from|via|to|shadow|accent)-(?:purple|violet|fuchsia|pink|rose)-(?:\d{2,3})\b/,
+  /(?:^|\s)(?:bg|text|border|ring|from|via|to|shadow|accent)-(?:purple|violet|fuchsia|pink|rose|sky|blue|indigo)-(?:\d{2,3})\b/,
   /bg-clip-text/,
 ];
 

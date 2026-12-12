@@ -40,7 +40,7 @@ export function AiPromptForm() {
           rows={3}
           placeholder={t('ai.form.promptPlaceholder')}
           aria-label={t('ai.form.promptAria')}
-          className="w-full resize-none rounded-xl border border-slate-700 bg-slate-950 p-2.5 text-xs text-slate-100 placeholder:text-slate-500 focus:border-sky-400 focus:outline-none disabled:opacity-60"
+          className="w-full resize-none rounded-xl border border-slate-700 bg-slate-950 p-2.5 text-xs text-slate-100 placeholder:text-slate-500 focus:border-emerald-400 focus:outline-none disabled:opacity-60"
         />
 
         <div className="flex flex-wrap gap-1">
@@ -50,7 +50,7 @@ export function AiPromptForm() {
               type="button"
               disabled={s.isGenerating}
               onClick={() => s.setPrompt(t(key))}
-              className="rounded-md border border-slate-800 bg-slate-950/90 px-2 py-1 text-left text-[10px] text-slate-300 transition hover:border-sky-500/50 hover:text-sky-200 disabled:opacity-40"
+              className="rounded-md border border-slate-800 bg-slate-950/90 px-2 py-1 text-left text-[10px] text-slate-300 transition hover:border-emerald-500/50 hover:text-emerald-200 disabled:opacity-40"
             >
               {t(key)}
             </button>
@@ -64,9 +64,9 @@ export function AiPromptForm() {
               checked={s.enableWebSearch}
               disabled={s.isGenerating}
               onChange={(e) => s.setEnableWebSearch(e.target.checked)}
-              className="h-3.5 w-3.5 accent-sky-500"
+              className="h-3.5 w-3.5 accent-emerald-500"
             />
-            <Globe2 className="h-3 w-3 text-sky-400" />
+            <Globe2 className="h-3 w-3 text-emerald-400" />
             <span title={t('ai.form.webResearchHint')}>{t('ai.form.webResearch')}</span>
           </label>
           <label className="flex cursor-pointer items-center gap-1.5 text-slate-300">
@@ -75,9 +75,9 @@ export function AiPromptForm() {
               checked={s.enableThinking}
               disabled={s.isGenerating}
               onChange={(e) => s.setEnableThinking(e.target.checked)}
-              className="h-3.5 w-3.5 accent-sky-500"
+              className="h-3.5 w-3.5 accent-emerald-500"
             />
-            <Brain className="h-3 w-3 text-indigo-400" />
+            <Brain className="h-3 w-3 text-green-400" />
             <span title={t('ai.form.reasoningHint')}>{t('ai.form.reasoning')}</span>
           </label>
 
@@ -86,7 +86,7 @@ export function AiPromptForm() {
             value={s.scope}
             disabled={s.isGenerating}
             onChange={(e) => s.setScope(e.target.value as 'countries' | 'all_regions')}
-            className="rounded-lg border border-slate-800 bg-slate-900 px-2 py-1 text-[11px] text-slate-200 focus:border-sky-400 focus:outline-none"
+            className="rounded-lg border border-slate-800 bg-slate-900 px-2 py-1 text-[11px] text-slate-200 focus:border-emerald-400 focus:outline-none"
           >
             <option value="countries">{t('ai.form.scopeCountries')}</option>
             <option value="all_regions">{t('ai.form.scopeAllRegions')}</option>
@@ -96,7 +96,7 @@ export function AiPromptForm() {
             aria-label={t('ai.form.displayModeAria')}
             value={s.displayMode}
             onChange={(e) => s.setDisplayMode(e.target.value as 'realtime' | 'loading_screen')}
-            className="rounded-lg border border-slate-800 bg-slate-900 px-2 py-1 text-[11px] text-slate-200 focus:border-sky-400 focus:outline-none"
+            className="rounded-lg border border-slate-800 bg-slate-900 px-2 py-1 text-[11px] text-slate-200 focus:border-emerald-400 focus:outline-none"
           >
             <option value="realtime">{t('ai.form.displayRealtime')}</option>
             <option value="loading_screen">{t('ai.form.displayLoadingScreen')}</option>
@@ -107,7 +107,7 @@ export function AiPromptForm() {
           <button
             type="submit"
             disabled={s.isGenerating || s.prompt.trim().length < 3}
-            className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-500 px-3 py-2 text-xs font-bold text-slate-950 shadow-md transition hover:brightness-110 disabled:opacity-45"
+            className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-emerald-500 to-green-500 px-3 py-2 text-xs font-bold text-slate-950 shadow-md transition hover:brightness-110 disabled:opacity-45"
           >
             {s.isGenerating ? (
               <>

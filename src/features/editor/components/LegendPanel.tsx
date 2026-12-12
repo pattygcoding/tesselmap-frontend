@@ -33,7 +33,7 @@ export function LegendPanel() {
         <button
           type="button"
           onClick={() => addCategory()}
-          className="inline-flex items-center gap-1 rounded-lg bg-sky-500 px-2.5 py-1.5 text-xs font-semibold text-slate-950 transition hover:bg-sky-400"
+          className="inline-flex items-center gap-1 rounded-lg bg-emerald-500 px-2.5 py-1.5 text-xs font-semibold text-slate-950 transition hover:bg-emerald-400"
         >
           <Plus className="h-3.5 w-3.5" />
           {t('common.add')}

@@ -124,7 +124,12 @@ export const useAiGenerationStore = create<AiGenerationState>((set, get) => ({
     activeAbortController?.abort();
     const controller = new AbortController();
     activeAbortController = controller;
+
+    // The new run owns the canvas: blank it before the request so the previous map cannot linger
+    // while the backend connects or researches. Undo still returns to this snapshot.
     const preRunSnapshot = useMapEditorStore.getState().doc;
+    useMapEditorStore.getState().beginAiRun();
+
     let receivedComplete = false;
 
     set({

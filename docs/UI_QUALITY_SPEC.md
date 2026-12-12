@@ -34,7 +34,7 @@ The app is a dark, dense editor. The palette is already established; extend it, 
 
 | Role | Token | Notes |
 | :--- | :--- | :--- |
-| App background | `bg-slate-950` (`#020617`) / map ocean `#0B1220` | Never pure black; never a second near-black |
+| App background | `bg-slate-950` (`#020617`) / map ocean `#07130D` | Never pure black; never a second near-black |
 | Sidebar / panel surface | `bg-slate-900/95` | One surface step above the app |
 | Card / inset surface | `bg-slate-900/70`, `bg-slate-950/80` | Choose fill *or* border, not both plus shadow |
 | Default border | `border-slate-800` | 1 px, no colored glow |
@@ -43,14 +43,14 @@ The app is a dark, dense editor. The palette is already established; extend it, 
 | Secondary text | `text-slate-300` | |
 | Muted text | `text-slate-400` | Must still hit 4.5:1 on `slate-950` |
 | Faint text / placeholder | `text-slate-500` | Never used for essential information |
-| Accent | `sky-400 #38BDF8`, `sky-500 #0EA5E9`, hover `sky-300` | The only brand accent |
-| Brand gradient | `from-sky-500 to-indigo-500` | Brand mark, favicon, one primary CTA. Nothing else |
-| Success | `emerald-400` | Semantic only |
+| Accent | `emerald-400 #34D399`, `emerald-500 #10B981`, hover `emerald-300` | The only brand accent |
+| Brand gradient | `from-emerald-500 to-green-500` | Brand mark, favicon, one primary CTA. Nothing else |
+| Success | `emerald-400` | Semantic only; shares the accent hue family, never decorative |
 | Warning | `amber-400` | Semantic only |
 | Danger / destructive | `red-500` (`bg-red-500/15`, `text-red-200` on dark) | Semantic only |
 
-**Banned color families:** `purple`, `violet`, `fuchsia`, `pink`, `rose` used decoratively. They may
-only appear when reproducing a user-chosen color (the palette picker) or a data value the user set.
+**Banned color families:** blue accents (`sky`, `blue`, `indigo`), `purple`, `violet`, `fuchsia`,
+`pink`, and `rose` used decoratively. Data colors the user chooses may use any hue.
 
 **Banned effects:** radial "aurora" blobs, `bg-clip-text` gradient text, neon text shadows, glows
 behind hero content, animated gradient borders, glassmorphism on more than two stacked layers.
@@ -66,7 +66,7 @@ behind hero content, animated gradient borders, glassmorphism on more than two s
 | Arbitrary type | Stop adding new `text-[13px]` / `text-[9px]`. If a step is missing, add a named utility instead of a one-off |
 | Numbers | `tabular-nums` in counters, progress, and the country checklist |
 | Elevation | Border-first. `shadow-lg`/`shadow-2xl` only on floating overlays (popovers, toasts, modals) |
-| Focus | `focus-visible:ring-2 ring-sky-400 ring-offset-2 ring-offset-slate-950`. Never `outline-none` without a ring |
+| Focus | `focus-visible:ring-2 ring-emerald-400 ring-offset-2 ring-offset-slate-950`. Never `outline-none` without a ring |
 | Motion | 120-200 ms `ease-out`; spinners only for indeterminate work; no bounce, float, or pulse decoration |
 
 ### 1.3 Iconography
@@ -87,8 +87,8 @@ behind hero content, animated gradient borders, glassmorphism on more than two s
 it was in the template.
 
 **Rules**
-- One accent: sky. Indigo is allowed only inside the existing brand gradient (`sky-500 → indigo-500`)
-  and the favicon.
+- One accent: emerald green. The brand gradient (`emerald-500 → green-500`) and the favicon are the
+  only places a second green step appears.
 - Gradients: two stops, same hue family, at most 10% of the visible surface, never on text, never as a
   background behind content.
 - Hover/pressed states use a solid shade step, not a second gradient.
@@ -195,7 +195,7 @@ should not read like a brochure)
 
 ### 3.3 App icons and favicons
 
-- The repo ships a branded `public/favicon.svg` (globe mark, sky-to-indigo gradient on `#0B1220`).
+- The repo ships a branded `public/favicon.svg` (globe mark, emerald-to-green gradient on `#07130D`).
   Keep it; do not replace it with a framework default or an AI-generated raster.
 - Verify legibility at 16×16 and 32×32. No thin strokes below 2 px at 16 px, no text, no gradients with
   more than two stops.
@@ -315,7 +315,7 @@ slate text disappears on a dark panel, and maps are hover-only.
 ### 5.2 Focus and keyboard
 
 - Every interactive element is reachable in DOM order; no `tabIndex` above 0.
-- Visible `:focus-visible` ring, 2 px, `sky-400`, plus a `ring-offset` on dark surfaces.
+- Visible `:focus-visible` ring, 2 px, `emerald-400`, plus a `ring-offset` on dark surfaces.
 - Do not remove outlines globally. If you customize, replace with an equally visible ring.
 - Dialogs and popovers: focus moves in on open, is trapped while open, returns to the trigger on close.
   `Escape` closes. A backdrop click closes only when it cannot lose data; otherwise confirm or ignore.
@@ -577,7 +577,7 @@ multi-step or streaming interactions. Screenshots without the failing state are 
 - [ ] No string concatenation, no hard-coded dates, numbers, or pluralization by suffix.
 
 **Visual**
-- [ ] Slate neutrals + sky accent + semantic colors only; no purple/violet/fuchsia/pink.
+- [ ] Slate neutrals + emerald accent + semantic colors only; no blue/purple/pink accents.
 - [ ] No decorative glow, gradient text, glassmorphism stack, or neon palette.
 - [ ] Max two card nesting levels; one elevation strategy per surface.
 - [ ] Spacing on the 4 px grid; one control height per row; icon and text baselines aligned.
@@ -657,7 +657,7 @@ cover the rest and are useful for a quick manual sweep from the repo root.
 rg -n -P "[\x{1F300}-\x{1FAFF}\x{2600}-\x{27BF}]" tesselmap-frontend/src
 
 # Banned decorative color families
-rg -n "purple-|violet-|fuchsia-|pink-|rose-" tesselmap-frontend/src
+rg -n "(sky|blue|indigo|purple|violet|fuchsia|pink|rose)-" tesselmap-frontend/src
 
 # Every gradient, reviewed one by one
 rg -n "bg-gradient|bg-clip-text" tesselmap-frontend/src
@@ -685,7 +685,7 @@ PowerShell fallback when `rg` is unavailable:
 
 ```powershell
 Get-ChildItem tesselmap-frontend/src -Recurse -Include *.ts,*.tsx |
-  Select-String -Pattern "purple-|violet-|fuchsia-|pink-|bg-gradient|text-\[\d+px\]"
+  Select-String -Pattern "(sky|blue|indigo|purple|violet|fuchsia|pink)-|bg-gradient|text-\[\d+px\]"
 ```
 
 ---
@@ -696,7 +696,7 @@ These exist today and are tolerated. New code must not add more of them.
 
 | Deviation | Where | Status |
 | :--- | :--- | :--- |
-| Primary CTA uses the sky→indigo brand gradient | `AiPromptForm` | Allowed exception (brand + single CTA) |
+| Primary CTA uses the emerald→green brand gradient | `AiPromptForm` | Allowed exception (brand + single CTA) |
 | Dense micro-labels use `text-[10px]` / `text-[11px]` | Sidebar and overlays | Legacy; define a named scale step before adding a new arbitrary size |
 | `backdrop-blur` on floating overlays over the map | Loading overlay, tooltips | Accepted; do not add blur to static panels |
 | Physical spacing utilities (`left-*`, `right-*`) | Older components | Legacy; new code uses logical properties |

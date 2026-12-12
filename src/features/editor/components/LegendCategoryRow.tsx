@@ -38,7 +38,7 @@ export function LegendCategoryRow({
       onClick={onSelect}
       className={`cursor-pointer rounded-xl border p-2.5 transition ${
         isActive
-          ? 'border-sky-400/70 bg-sky-500/10 ring-1 ring-sky-400/40'
+          ? 'border-emerald-400/70 bg-emerald-500/10 ring-1 ring-emerald-400/40'
           : 'border-slate-800 bg-slate-900/70 hover:border-slate-700'
       }`}
     >
@@ -48,7 +48,7 @@ export function LegendCategoryRow({
           aria-label={t('editor.colorPicker.openAria', { label: cat.label })}
           aria-expanded={pickerOpen}
           title={t('editor.colorPicker.open')}
-          className="h-7 w-7 shrink-0 rounded-lg ring-1 ring-white/25 transition hover:ring-white/60 focus-visible:ring-2 focus-visible:ring-sky-400 focus-visible:outline-none"
+          className="h-7 w-7 shrink-0 rounded-lg ring-1 ring-white/25 transition hover:ring-white/60 focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:outline-none"
           style={{ backgroundColor: cat.color }}
           onClick={(e) => {
             e.stopPropagation();
@@ -90,7 +90,7 @@ export function LegendCategoryRow({
                 onUpdate({ color: swatch });
               }}
               aria-label={t('editor.legend.swatchAria', { color: swatch })}
-              className={`h-3.5 w-3.5 rounded-full transition hover:scale-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400 ${
+              className={`h-3.5 w-3.5 rounded-full transition hover:scale-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400 ${
                 cat.color.toUpperCase() === swatch
                   ? 'ring-2 ring-white ring-offset-1 ring-offset-slate-900'
                   : 'ring-1 ring-white/15'
@@ -104,8 +104,8 @@ export function LegendCategoryRow({
             aria-label={t('editor.colorPicker.open')}
             aria-expanded={pickerOpen}
             title={t('editor.colorPicker.open')}
-            className={`h-3.5 w-3.5 rounded-full ring-1 transition hover:scale-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400 ${
-              pickerOpen ? 'ring-2 ring-sky-300' : 'ring-white/25'
+            className={`h-3.5 w-3.5 rounded-full ring-1 transition hover:scale-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400 ${
+              pickerOpen ? 'ring-2 ring-emerald-300' : 'ring-white/25'
             }`}
             style={{
               background:

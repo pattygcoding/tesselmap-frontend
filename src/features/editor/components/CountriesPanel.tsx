@@ -49,7 +49,7 @@ export function CountriesPanel({ geometry, onFocusRegion }: CountriesPanelProps)
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={t('editor.countries.searchPlaceholder')}
-            className="w-full rounded-lg border border-slate-800 bg-slate-950 py-1.5 pr-3 pl-8 text-xs text-slate-100 placeholder:text-slate-500 focus:border-sky-400 focus:outline-none"
+            className="w-full rounded-lg border border-slate-800 bg-slate-950 py-1.5 pr-3 pl-8 text-xs text-slate-100 placeholder:text-slate-500 focus:border-emerald-400 focus:outline-none"
           />
         </div>
 
@@ -88,7 +88,7 @@ export function CountriesPanel({ geometry, onFocusRegion }: CountriesPanelProps)
               key={item.iso3}
               className={`flex items-center gap-2 rounded-lg border px-2 py-1.5 text-xs transition ${
                 isSelected
-                  ? 'border-sky-400/60 bg-sky-500/10'
+                  ? 'border-emerald-400/60 bg-emerald-500/10'
                   : 'border-transparent bg-slate-900/50 hover:border-slate-800 hover:bg-slate-900'
               }`}
             >
@@ -125,7 +125,7 @@ export function CountriesPanel({ geometry, onFocusRegion }: CountriesPanelProps)
                     onFocusRegion(item.iso3);
                   }}
                   title={t('editor.countries.zoomHint')}
-                  className="rounded p-1 text-slate-400 hover:bg-slate-800 hover:text-sky-300"
+                  className="rounded p-1 text-slate-400 hover:bg-slate-800 hover:text-emerald-300"
                 >
                   <Crosshair className="h-3.5 w-3.5" />
                 </button>

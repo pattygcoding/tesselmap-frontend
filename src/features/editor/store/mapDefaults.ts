@@ -37,7 +37,7 @@ export function createDefaultMapDocument(): CanonicalMapDocument {
     subtitle: t('editor.defaults.subtitle'),
     caveat: null,
     display: {
-      backgroundColor: '#0B1220',
+      backgroundColor: '#07130D',
       unassignedColor: '#CBD5E1',
       borderColor: '#FFFFFF',
       borderWidth: 0.55,
@@ -93,10 +93,19 @@ export function loadSavedDocument(): CanonicalMapDocument {
       return createDefaultMapDocument();
     }
     const base = createDefaultMapDocument();
+    const display = { ...base.display, ...(parsed.display ?? {}) };
+    // Maps saved under the old blue-black default adopt the green-tinted default. Custom
+    // ocean colors are preserved.
+    if (
+      typeof display.backgroundColor === 'string' &&
+      display.backgroundColor.toUpperCase() === '#0B1220'
+    ) {
+      display.backgroundColor = base.display.backgroundColor;
+    }
     return {
       ...base,
       ...parsed,
-      display: { ...base.display, ...(parsed.display ?? {}) },
+      display,
       legend: parsed.legend.length > 0 ? parsed.legend : base.legend,
     };
   } catch {

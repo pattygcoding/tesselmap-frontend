@@ -3,7 +3,8 @@
     "name": "TesselMap",
     "title": "TesselMap — Interactive World Choropleth Builder",
     "description": "Build interactive world choropleth maps: color countries and microcountries, customize legends, add region notes, and export high-resolution PNG and SVG.",
-    "betaBadge": "World Beta"
+    "betaBadge": "World Beta",
+    "versionLabel": "alpha {version}"
   },
   "common": {
     "add": "Add",

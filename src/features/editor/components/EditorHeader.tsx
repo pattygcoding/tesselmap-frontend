@@ -72,13 +72,13 @@ export function EditorHeader({ geometry, onOpenPrompt }: EditorHeaderProps) {
   return (
     <header className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 bg-slate-950 px-4 py-2.5">
       <div className="flex items-center gap-2.5">
-        <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-sky-400 to-indigo-500 text-slate-950">
+        <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-emerald-400 to-green-500 text-slate-950">
           <Globe2 className="h-4 w-4" />
         </div>
         <div>
           <div className="flex items-center gap-2">
             <span className="text-sm font-bold tracking-tight text-white">{t('app.name')}</span>
-            <span className="rounded-full border border-sky-400/30 bg-sky-400/10 px-1.5 py-0.5 text-[10px] font-semibold text-sky-300">
+            <span className="rounded-full border border-emerald-400/30 bg-emerald-400/10 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-300">
               {t('app.betaBadge')}
             </span>
           </div>
@@ -93,18 +93,18 @@ export function EditorHeader({ geometry, onOpenPrompt }: EditorHeaderProps) {
           <button
             type="button"
             onClick={onOpenPrompt}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-sky-400/40 bg-sky-500/15 px-2.5 py-1.5 text-xs font-semibold text-sky-200 transition hover:bg-sky-500/25"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-400/40 bg-emerald-500/15 px-2.5 py-1.5 text-xs font-semibold text-emerald-200 transition hover:bg-emerald-500/25"
           >
             {isGenerating ? (
               <>
-                <Loader2 className="h-3.5 w-3.5 animate-spin text-sky-300" />
+                <Loader2 className="h-3.5 w-3.5 animate-spin text-emerald-300" />
                 <span>
                   {t('editor.header.aiProgress', { completed: aiCompleted, total: aiTotal })}
                 </span>
               </>
             ) : (
               <>
-                <Sparkles className="h-3.5 w-3.5 text-sky-300" />
+                <Sparkles className="h-3.5 w-3.5 text-emerald-300" />
                 <span>{t('editor.header.aiPrompt')}</span>
               </>
             )}
@@ -118,7 +118,7 @@ export function EditorHeader({ geometry, onOpenPrompt }: EditorHeaderProps) {
               type="button"
               onClick={() => setActiveTool(id)}
               className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition ${
-                activeTool === id ? 'bg-sky-500 text-slate-950' : 'text-slate-300 hover:text-white'
+                activeTool === id ? 'bg-emerald-500 text-slate-950' : 'text-slate-300 hover:text-white'
               }`}
             >
               <Icon className="h-3.5 w-3.5" />
@@ -157,7 +157,7 @@ export function EditorHeader({ geometry, onOpenPrompt }: EditorHeaderProps) {
           type="button"
           disabled={!geometry || exporting}
           onClick={onPng}
-          className="inline-flex items-center gap-1.5 rounded-lg bg-sky-500 px-3 py-1.5 text-xs font-semibold text-slate-950 transition hover:bg-sky-400 disabled:opacity-40"
+          className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-500 px-3 py-1.5 text-xs font-semibold text-slate-950 transition hover:bg-emerald-400 disabled:opacity-40"
         >
           <Download className="h-3.5 w-3.5" />
           {exporting ? t('common.exporting') : t('common.png')}

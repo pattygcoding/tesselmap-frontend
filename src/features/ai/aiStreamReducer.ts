@@ -33,7 +33,9 @@ export function applyAiStreamEvent(
 
   switch (event.type) {
     case 'init': {
-      // A new run owns the canvas: blank the previous map before any country events paint.
+      // The canvas was already blanked when the run started; this keeps cached replays and any
+      // other entry point to the stream on the same contract. Baseline reuse makes it a no-op
+      // for undo history.
       editor.beginAiRun();
       const idxMap: Record<string, number> = {};
       const list: AiCountryChecklistItem[] = event.countries.map((c, idx) => {

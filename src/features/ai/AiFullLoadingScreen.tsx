@@ -36,12 +36,12 @@ export function AiFullLoadingScreen({
       <div className="w-full max-w-lg rounded-2xl border border-slate-700/90 bg-slate-900/95 p-6 shadow-2xl">
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-sky-500/15 text-sky-400 ring-1 ring-sky-400/30">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-400 ring-1 ring-emerald-400/30">
               <Sparkles className="h-5 w-5 animate-pulse" />
             </div>
             <div>
               <h2 className="text-sm font-bold text-white">{t('ai.loading.fullScreenHeading')}</h2>
-              <p className="font-mono text-[11px] text-sky-300">{modelLabel}</p>
+              <p className="font-mono text-[11px] text-emerald-300">{modelLabel}</p>
             </div>
           </div>
           <div className="text-right">
@@ -57,13 +57,13 @@ export function AiFullLoadingScreen({
 
         <div className="mt-4 h-2.5 w-full overflow-hidden rounded-full bg-slate-800">
           <div
-            className="h-full rounded-full bg-gradient-to-r from-sky-400 via-indigo-400 to-emerald-400 transition-all duration-200"
+            className="h-full rounded-full bg-gradient-to-r from-emerald-400 via-green-400 to-lime-300 transition-all duration-200"
             style={{ width: `${Math.max(pct, completed === 0 ? 4 : pct)}%` }}
           />
         </div>
 
         <p className="mt-3 flex items-center gap-2 text-xs text-slate-300">
-          <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin text-sky-400" />
+          <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin text-emerald-400" />
           <span className="truncate">{statusMessage}</span>
         </p>
 
@@ -75,7 +75,7 @@ export function AiFullLoadingScreen({
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-900 px-2 py-0.5 text-[10px] text-slate-100">
                   <span
                     className="h-2 w-2 rounded-full"
-                    style={{ backgroundColor: item.color ?? '#38BDF8' }}
+                    style={{ backgroundColor: item.color ?? '#34D399' }}
                   />
                   {item.categoryLabel}
                 </span>
@@ -88,7 +88,7 @@ export function AiFullLoadingScreen({
           <button
             type="button"
             onClick={onSwitchToLive}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-sky-400/40 bg-sky-500/10 px-3 py-1.5 text-xs font-semibold text-sky-200 hover:bg-sky-500/20"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-400/40 bg-emerald-500/10 px-3 py-1.5 text-xs font-semibold text-emerald-200 hover:bg-emerald-500/20"
           >
             <Eye className="h-3.5 w-3.5" />
             {t('ai.loading.watchLive')}

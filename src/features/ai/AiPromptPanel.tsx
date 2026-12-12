@@ -33,7 +33,7 @@ export function AiPromptPanel({ onSelectCountry }: AiPromptPanelProps) {
       <div className="flex items-center justify-between gap-2">
         <div>
           <h2 className="flex items-center gap-1.5 text-xs font-bold tracking-wider text-slate-200 uppercase">
-            <Sparkles className="h-3.5 w-3.5 text-sky-400" />
+            <Sparkles className="h-3.5 w-3.5 text-emerald-400" />
             {t('ai.panel.heading')}
           </h2>
           <p className="text-[11px] text-slate-400">
@@ -65,14 +65,14 @@ export function AiPromptPanel({ onSelectCountry }: AiPromptPanelProps) {
             <span className="truncate text-[11px] font-medium text-slate-200">
               {error ? t('ai.panel.generationFailed') : statusMessage || t('common.ready')}
             </span>
-            <span className="shrink-0 font-mono text-[11px] font-bold text-sky-300">
+            <span className="shrink-0 font-mono text-[11px] font-bold text-emerald-300">
               {t('ai.panel.progress', { completed, total, pct })}
             </span>
           </div>
           <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-slate-800">
             <div
               className={`h-full rounded-full transition-all duration-200 ${
-                error ? 'bg-red-500' : phase === 'done' ? 'bg-emerald-400' : 'bg-sky-400'
+                error ? 'bg-red-500' : phase === 'done' ? 'bg-emerald-400' : 'bg-lime-300'
               }`}
               style={{ width: `${pct}%` }}
             />

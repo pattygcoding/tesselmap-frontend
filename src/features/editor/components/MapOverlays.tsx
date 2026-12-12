@@ -71,7 +71,7 @@ export function MapOverlays({ geometry, tooltipPos }: MapOverlaysProps) {
                     onClick={() => setActiveCategoryId(cat.id)}
                     className={`flex w-full items-center gap-2.5 rounded-lg px-2 py-1 text-left text-xs transition ${
                       active
-                        ? 'bg-sky-500/20 text-white ring-1 ring-sky-400/60'
+                        ? 'bg-emerald-500/20 text-white ring-1 ring-emerald-400/60'
                         : 'text-slate-200 hover:bg-slate-800/80'
                     }`}
                   >

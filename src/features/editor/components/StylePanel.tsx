@@ -39,7 +39,7 @@ const COLORS: ReadonlyArray<{ key: DisplayColorKey; labelKey: MessageKey }> = [
 ];
 
 const INPUT_CLS =
-  'w-full rounded-lg border border-slate-800 bg-slate-950 px-2.5 py-1.5 text-slate-100 placeholder:text-slate-500 focus:border-sky-400 focus:outline-none';
+  'w-full rounded-lg border border-slate-800 bg-slate-950 px-2.5 py-1.5 text-slate-100 placeholder:text-slate-500 focus:border-emerald-400 focus:outline-none';
 
 export function StylePanel() {
   const doc = useMapEditorStore((s) => s.doc);
@@ -127,7 +127,7 @@ export function StylePanel() {
               type="checkbox"
               checked={doc.display[key]}
               onChange={(e) => updateDisplay({ [key]: e.target.checked })}
-              className="h-4 w-4 rounded border-slate-700 bg-slate-900 accent-sky-500"
+              className="h-4 w-4 rounded border-slate-700 bg-slate-900 accent-emerald-500"
             />
           </label>
         ))}

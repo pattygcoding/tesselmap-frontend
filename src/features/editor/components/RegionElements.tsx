@@ -38,7 +38,7 @@ export const CountryPath = memo(function CountryPath({
     <path
       d={d}
       fill={fill}
-      stroke={isSelected ? '#38BDF8' : borderColor}
+      stroke={isSelected ? '#34D399' : borderColor}
       strokeWidth={isSelected ? Math.max(borderWidth * 2.2, 1.5) : borderWidth}
       strokeLinejoin="round"
       vectorEffect="non-scaling-stroke"
@@ -107,7 +107,7 @@ export const MicrostatePin = memo(function MicrostatePin({
       cy={y}
       r={radius}
       fill={fill}
-      stroke={isSelected ? '#38BDF8' : isPainted ? '#FFFFFF' : '#1E293B'}
+      stroke={isSelected ? '#34D399' : isPainted ? '#FFFFFF' : '#1E293B'}
       strokeWidth={strokeW}
       data-iso3={iso3}
       data-microstate="true"

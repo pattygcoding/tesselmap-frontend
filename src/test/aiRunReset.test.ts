@@ -56,6 +56,23 @@ describe('AI run blank-canvas reset', () => {
     expect(useMapEditorStore.getState().selectedRegionId).toBeNull();
   });
 
+  it('blanks the canvas as soon as Generate is pressed, before the stream responds', async () => {
+    const pending = useAiGenerationStore.getState().startGeneration('Map driving side by country');
+
+    const doc = useMapEditorStore.getState().doc;
+    expect(doc.title).toBe('');
+    expect(doc.regions).toEqual({});
+    expect(doc.legend).toHaveLength(0);
+    expect(useMapEditorStore.getState().past).toHaveLength(1);
+
+    // The request fails in the test environment; the blank canvas and its undo entry remain.
+    await pending;
+    expect(useMapEditorStore.getState().doc.regions).toEqual({});
+    useMapEditorStore.getState().undo();
+    expect(useMapEditorStore.getState().doc.title).toBe('Existing map');
+    expect(Object.keys(useMapEditorStore.getState().doc.regions)).toHaveLength(2);
+  });
+
   it('reuses the original undo baseline when a second run starts', () => {
     const baseline = useMapEditorStore.getState().doc;
     useMapEditorStore.getState().beginAiRun();

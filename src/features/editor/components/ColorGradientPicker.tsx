@@ -149,7 +149,7 @@ export function ColorGradientPicker({ value, onChange, onClose }: ColorGradientP
           brightness: Math.round(hsv.v * 100),
           hex: currentHex,
         })}
-        className="relative h-28 w-full touch-none overflow-hidden rounded-md ring-1 ring-white/15 focus-visible:ring-2 focus-visible:ring-sky-400 focus-visible:outline-none"
+        className="relative h-28 w-full touch-none overflow-hidden rounded-md ring-1 ring-white/15 focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:outline-none"
         style={{ backgroundColor: hsvToHex({ h: hsv.h, s: 1, v: 1 }) }}
         onPointerDown={(e) => {
           e.preventDefault();
@@ -187,7 +187,7 @@ export function ColorGradientPicker({ value, onChange, onClose }: ColorGradientP
         aria-valuemax={360}
         aria-valuenow={Math.round(hsv.h)}
         aria-valuetext={t('editor.colorPicker.hueValue', { hue: Math.round(hsv.h), hex: currentHex })}
-        className="relative h-3 w-full touch-none cursor-pointer rounded-full ring-1 ring-white/15 focus-visible:ring-2 focus-visible:ring-sky-400 focus-visible:outline-none"
+        className="relative h-3 w-full touch-none cursor-pointer rounded-full ring-1 ring-white/15 focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:outline-none"
         style={{ background: HUE_GRADIENT }}
         onPointerDown={(e) => {
           e.preventDefault();
@@ -229,7 +229,7 @@ export function ColorGradientPicker({ value, onChange, onClose }: ColorGradientP
               commitHex();
             }
           }}
-          className="min-w-0 flex-1 rounded-md border border-slate-700 bg-slate-900 px-2 py-1 font-mono text-[11px] text-slate-100 focus:border-sky-400 focus:outline-none"
+          className="min-w-0 flex-1 rounded-md border border-slate-700 bg-slate-900 px-2 py-1 font-mono text-[11px] text-slate-100 focus:border-emerald-400 focus:outline-none"
         />
       </label>
 

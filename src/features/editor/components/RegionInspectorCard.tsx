@@ -21,12 +21,12 @@ export function RegionInspectorCard({ geometry }: RegionInspectorCardProps) {
   const selectedName = geometry.nameByIso3.get(selectedRegionId) ?? selectedRegionId;
 
   return (
-    <div className="rounded-xl border border-sky-500/40 bg-sky-500/10 p-3">
+    <div className="rounded-xl border border-emerald-500/40 bg-emerald-500/10 p-3">
       <div className="flex items-start justify-between gap-2">
         <div>
           <div className="flex items-center gap-1.5">
             <span className="text-xs font-bold text-white">{selectedName}</span>
-            <span className="rounded bg-slate-900 px-1.5 py-0.5 font-mono text-[10px] text-sky-300">
+            <span className="rounded bg-slate-900 px-1.5 py-0.5 font-mono text-[10px] text-emerald-300">
               {selectedRegionId}
             </span>
           </div>
@@ -80,7 +80,7 @@ export function RegionInspectorCard({ geometry }: RegionInspectorCardProps) {
         onChange={(e) => setRegionNote(selectedRegionId, e.target.value)}
         placeholder={t('editor.inspector.notePlaceholder')}
         rows={2}
-        className="mt-2 w-full resize-none rounded-lg border border-slate-700 bg-slate-950/90 px-2.5 py-1.5 text-xs text-slate-100 placeholder:text-slate-500 focus:border-sky-400 focus:outline-none"
+        className="mt-2 w-full resize-none rounded-lg border border-slate-700 bg-slate-950/90 px-2.5 py-1.5 text-xs text-slate-100 placeholder:text-slate-500 focus:border-emerald-400 focus:outline-none"
       />
     </div>
   );

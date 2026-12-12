@@ -10,6 +10,7 @@ import { StylePanel } from './features/editor/components/StylePanel';
 import { AiPromptPanel } from './features/ai/AiPromptPanel';
 import { AiLoadingOverlay } from './features/ai/AiLoadingOverlay';
 import type { FocusRequest } from './features/editor/components/useMapZoom';
+import { APP_VERSION } from './lib/version';
 import { t, type MessageKey } from './i18n';
 
 type SidebarTab = 'prompt' | 'legend' | 'countries' | 'style';
@@ -111,6 +112,11 @@ export function App() {
           <AiLoadingOverlay />
         </main>
       </div>
+
+      <footer className="flex shrink-0 items-center justify-between gap-3 border-t border-slate-800 bg-slate-950 px-4 py-1.5 text-[10px] text-slate-400">
+        <span className="truncate">{t('app.name')}</span>
+        <span className="shrink-0 font-mono">{t('app.versionLabel', { version: APP_VERSION })}</span>
+      </footer>
     </div>
   );
 }

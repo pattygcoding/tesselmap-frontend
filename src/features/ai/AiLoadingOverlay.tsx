@@ -68,14 +68,14 @@ export function AiLoadingOverlay() {
     <div
       role="status"
       aria-live="polite"
-      className="absolute right-4 bottom-20 z-30 w-80 max-w-[calc(100%-2rem)] rounded-2xl border border-sky-500/40 bg-slate-950/92 p-3.5 shadow-2xl backdrop-blur-md sm:top-4 sm:right-4 sm:bottom-auto"
+      className="absolute right-4 bottom-20 z-30 w-80 max-w-[calc(100%-2rem)] rounded-2xl border border-emerald-500/40 bg-slate-950/92 p-3.5 shadow-2xl backdrop-blur-md sm:top-4 sm:right-4 sm:bottom-auto"
     >
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <Loader2 className="h-4 w-4 animate-spin text-sky-400" />
+          <Loader2 className="h-4 w-4 animate-spin text-emerald-400" />
           <div>
             <p className="text-xs font-bold text-white">{t('ai.loading.populatingLive')}</p>
-            <p className="font-mono text-[10px] text-sky-300">{s.modelLabel}</p>
+            <p className="font-mono text-[10px] text-emerald-300">{s.modelLabel}</p>
           </div>
         </div>
         <div className="text-right font-mono">
@@ -90,7 +90,7 @@ export function AiLoadingOverlay() {
 
       <div className="mt-2.5 h-2 w-full overflow-hidden rounded-full bg-slate-800">
         <div
-          className="h-full rounded-full bg-gradient-to-r from-sky-400 via-indigo-400 to-emerald-400 transition-all duration-150"
+          className="h-full rounded-full bg-gradient-to-r from-emerald-400 via-green-400 to-lime-300 transition-all duration-150"
           style={{ width: `${Math.max(pct, s.completed === 0 ? 5 : pct)}%` }}
         />
       </div>
