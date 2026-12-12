@@ -1,18 +1,22 @@
 import { useMemo, useState } from 'react';
 import { Crosshair, Search, Sparkles } from 'lucide-react';
+import type { BaseMapId } from '../../../lib/contract/mapContract';
 import type { WorldGeometryBundle } from '../../../geo/useWorldGeometry';
+import { WorldBulkColorPanel, type BulkScope } from './WorldBulkColorPanel';
 import { useMapEditorStore } from '../store/useMapEditorStore';
 import { RegionInspectorCard } from './RegionInspectorCard';
 import { t } from '../../../i18n';
 
 interface CountriesPanelProps {
   geometry: WorldGeometryBundle;
+  baseMap: BaseMapId;
   onFocusRegion: (iso3: string) => void;
 }
 
-export function CountriesPanel({ geometry, onFocusRegion }: CountriesPanelProps) {
+export function CountriesPanel({ geometry, baseMap, onFocusRegion }: CountriesPanelProps) {
   const [query, setQuery] = useState('');
   const [filterMode, setFilterMode] = useState<'all' | 'microstates' | 'painted'>('all');
+  const [bulkScope, setBulkScope] = useState<BulkScope>('all');
 
   const regions = useMapEditorStore((s) => s.doc.regions);
   const legend = useMapEditorStore((s) => s.doc.legend);
@@ -23,9 +27,26 @@ export function CountriesPanel({ geometry, onFocusRegion }: CountriesPanelProps)
 
   const colorByCat = useMemo(() => new Map(legend.map((c) => [c.id, c])), [legend]);
 
+  const scopedCatalog = useMemo(
+    () =>
+      baseMap === 'world' && bulkScope !== 'all'
+        ? geometry.catalog.filter((item) => item.continent === bulkScope)
+        : geometry.catalog,
+    [geometry.catalog, baseMap, bulkScope],
+  );
+
+  const filterCounts = useMemo(
+    () => ({
+      all: scopedCatalog.length,
+      microstates: scopedCatalog.filter((item) => item.isMicrostate).length,
+      painted: scopedCatalog.filter((item) => regions[item.iso3]).length,
+    }),
+    [scopedCatalog, regions],
+  );
+
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return geometry.catalog.filter((item) => {
+    return scopedCatalog.filter((item) => {
       if (filterMode === 'microstates' && !item.isMicrostate) return false;
       if (filterMode === 'painted' && !regions[item.iso3]) return false;
       if (!q) return true;
@@ -35,7 +56,7 @@ export function CountriesPanel({ geometry, onFocusRegion }: CountriesPanelProps)
         (item.regionGroup?.toLowerCase().includes(q) ?? false)
       );
     });
-  }, [geometry.catalog, query, filterMode, regions]);
+  }, [scopedCatalog, query, filterMode, regions]);
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-3">
@@ -53,12 +74,20 @@ export function CountriesPanel({ geometry, onFocusRegion }: CountriesPanelProps)
           />
         </div>
 
+        {baseMap === 'world' && (
+          <WorldBulkColorPanel
+            catalog={geometry.catalog}
+            scope={bulkScope}
+            onScopeChange={setBulkScope}
+          />
+        )}
+
         <div className="grid grid-cols-3 gap-1 rounded-lg bg-slate-950 p-1 text-[11px]">
           {(
             [
-              { id: 'all', labelKey: 'editor.countries.filterAll', count: geometry.catalog.length },
-              { id: 'microstates', labelKey: 'editor.countries.filterMicrostates', count: geometry.microstatePins.length },
-              { id: 'painted', labelKey: 'editor.countries.filterPainted', count: Object.keys(regions).length },
+              { id: 'all', labelKey: 'editor.countries.filterAll', count: filterCounts.all },
+              { id: 'microstates', labelKey: 'editor.countries.filterMicrostates', count: filterCounts.microstates },
+              { id: 'painted', labelKey: 'editor.countries.filterPainted', count: filterCounts.painted },
             ] as const
           ).map(({ id, labelKey, count }) => (
             <button

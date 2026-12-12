@@ -3,6 +3,7 @@ import { Globe, Layers, SlidersHorizontal, Sparkles } from 'lucide-react';
 import { useWorldGeometry } from '../../geo/useWorldGeometry';
 import type { BaseMapId } from '../../lib/contract/mapContract';
 import { AppFooter } from '../../components/AppFooter';
+import { MapImportErrorBanner } from '../../components/MapImportErrorBanner';
 import { useMapEditorStore } from './store/useMapEditorStore';
 import { EditorHeader } from './components/EditorHeader';
 import { MapCanvas } from './components/MapCanvas';
@@ -61,6 +62,7 @@ interface EditorWorkspaceProps {
 function EditorWorkspace({ mapType, onBackToMaps }: EditorWorkspaceProps) {
   const [activeTab, setActiveTab] = useState<SidebarTab>('prompt');
   const [focusRequest, setFocusRequest] = useState<FocusRequest | null>(null);
+  const [importError, setImportError] = useState<string | null>(null);
 
   const projection = useMapEditorStore((s) => s.doc.projection);
   const showUsStates = useMapEditorStore((s) => s.doc.display.showUsStates);
@@ -80,6 +82,10 @@ function EditorWorkspace({ mapType, onBackToMaps }: EditorWorkspaceProps) {
     },
     mapType,
   );
+
+  useEffect(() => {
+    setImportError(null);
+  }, [mapType]);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -116,11 +122,19 @@ function EditorWorkspace({ mapType, onBackToMaps }: EditorWorkspaceProps) {
         geometry={geometry}
         onOpenPrompt={() => setActiveTab('prompt')}
         onBackToMaps={onBackToMaps}
+        onImportError={setImportError}
       />
+
+      {importError && (
+        <MapImportErrorBanner
+          message={importError}
+          onDismiss={() => setImportError(null)}
+        />
+      )}
 
       <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
         {/* Left Sidebar: AI Prompt / Legend / Countries & Microstates / Map Style */}
-        <aside className="flex max-h-[46vh] w-full shrink-0 flex-col border-b border-slate-800 bg-slate-900/95 lg:max-h-none lg:w-80 lg:border-r lg:border-b-0 xl:w-96">
+        <aside className="flex max-h-[56vh] w-full shrink-0 flex-col border-b border-slate-800 bg-slate-900/95 lg:max-h-none lg:w-80 lg:border-r lg:border-b-0 xl:w-96">
           <nav className="grid grid-cols-4 gap-1 border-b border-slate-800 bg-slate-950/70 p-2">
             {TABS.map(({ id, labelKey, icon: Icon }) => (
               <button
@@ -143,7 +157,11 @@ function EditorWorkspace({ mapType, onBackToMaps }: EditorWorkspaceProps) {
             {activeTab === 'prompt' && <AiPromptPanel onSelectCountry={handleFocusRegion} />}
             {activeTab === 'legend' && <LegendPanel />}
             {activeTab === 'countries' && geometry && (
-              <CountriesPanel geometry={geometry} onFocusRegion={handleFocusRegion} />
+              <CountriesPanel
+                geometry={geometry}
+                baseMap={mapType}
+                onFocusRegion={handleFocusRegion}
+              />
             )}
             {activeTab === 'style' && <StylePanel />}
           </div>

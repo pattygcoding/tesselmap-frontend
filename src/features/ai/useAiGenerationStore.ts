@@ -17,6 +17,7 @@ import {
   US_STATE_COUNT,
   type SubdivisionFlags,
 } from '../../lib/subdivisions';
+import { europeRegionCount } from '../../geo/europe';
 import { t } from '../../i18n';
 
 export type LoadingDisplayMode = 'realtime' | 'loading_screen';
@@ -75,6 +76,8 @@ export interface AiGenerationState {
   refreshBackendStatus: () => Promise<void>;
   startGeneration: (overridePrompt?: string) => Promise<void>;
   cancelGeneration: () => void;
+  /** Clears checklist/progress/error state after importing a map file. */
+  resetGenerationState: () => void;
 }
 
 let activeAbortController: AbortController | null = null;
@@ -146,6 +149,25 @@ export const useAiGenerationStore = create<AiGenerationState>((set, get) => ({
     set({ isGenerating: false, phase: 'idle', statusMessage: t('ai.store.cancelled') });
   },
 
+  resetGenerationState: () => {
+    activeAbortController?.abort();
+    activeAbortController = null;
+    set({
+      isGenerating: false,
+      phase: 'idle',
+      statusMessage: '',
+      completed: 0,
+      total: 0,
+      startedAt: null,
+      durationMs: null,
+      lastCountry: null,
+      checklist: [],
+      checklistIndexByIso3: {},
+      error: null,
+      overlayDismissed: true,
+    });
+  },
+
   startGeneration: async (overridePrompt) => {
     const state = get();
     const promptText = (overridePrompt ?? state.prompt).trim();
@@ -157,7 +179,11 @@ export const useAiGenerationStore = create<AiGenerationState>((set, get) => ({
     const baseMap: BaseMapId = useMapEditorStore.getState().doc.baseMap;
     const flags = subdivisionFlags(state);
     const regionTotal =
-      baseMap === 'us_states' ? US_STATE_COUNT : regionTotalForScope(state.scope, flags);
+      baseMap === 'us_states'
+        ? US_STATE_COUNT
+        : baseMap === 'europe'
+          ? europeRegionCount(state.includeUkNations)
+          : regionTotalForScope(state.scope, flags);
     if (isOverAiRegionLimit(regionTotal)) {
       const message = t('ai.errors.tooManyRegions', {
         count: regionTotal,
@@ -174,7 +200,13 @@ export const useAiGenerationStore = create<AiGenerationState>((set, get) => ({
     // The new run owns the canvas: blank it before the request so the previous map cannot linger
     // while the backend connects or researches. Undo still returns to this snapshot.
     const preRunSnapshot = useMapEditorStore.getState().doc;
-    useMapEditorStore.getState().beginAiRun(baseMap === 'world' ? flags : undefined);
+    const runFlags: Partial<SubdivisionFlags> | undefined =
+      baseMap === 'world'
+        ? flags
+        : baseMap === 'europe'
+          ? { showUkNations: flags.showUkNations }
+          : undefined;
+    useMapEditorStore.getState().beginAiRun(runFlags);
 
     let receivedComplete = false;
 
@@ -198,11 +230,12 @@ export const useAiGenerationStore = create<AiGenerationState>((set, get) => ({
       await streamAiMapGeneration({
         prompt: promptText,
         baseMap,
-        scope: state.scope,
+        scope: baseMap === 'world' ? state.scope : 'countries',
         includeUsStates: baseMap === 'world' ? state.includeUsStates : false,
-        includeCanadaProvinces: state.includeCanadaProvinces,
-        includeUkNations: state.includeUkNations,
-        includeAustraliaStates: state.includeAustraliaStates,
+        includeCanadaProvinces: baseMap === 'world' ? state.includeCanadaProvinces : false,
+        includeUkNations:
+          baseMap === 'world' || baseMap === 'europe' ? state.includeUkNations : false,
+        includeAustraliaStates: baseMap === 'world' ? state.includeAustraliaStates : false,
         enableWebSearch: state.enableWebSearch,
         enableThinking: state.enableThinking,
         signal: controller.signal,

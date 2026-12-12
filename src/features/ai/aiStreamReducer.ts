@@ -31,6 +31,7 @@ export function applyAiStreamEvent(
   const mode = get().displayMode;
   const editor = useMapEditorStore.getState();
   const isUsStates = editor.doc.baseMap === 'us_states';
+  const isEurope = editor.doc.baseMap === 'europe';
 
   switch (event.type) {
     case 'init': {
@@ -67,9 +68,14 @@ export function applyAiStreamEvent(
       if (mode === 'realtime') editor.applyAiPlanLive(event.plan);
       set({
         phase: 'researching',
-        statusMessage: t(isUsStates ? 'ai.status.legendReadyUs' : 'ai.status.legendReady', {
-          count: event.plan.legend.length,
-        }),
+        statusMessage: t(
+          isUsStates
+            ? 'ai.status.legendReadyUs'
+            : isEurope
+              ? 'ai.status.legendReadyEurope'
+              : 'ai.status.legendReady',
+          { count: event.plan.legend.length },
+        ),
       });
       return false;
 
@@ -113,11 +119,18 @@ export function applyAiStreamEvent(
         completed: event.completed,
         total: event.total,
         durationMs: event.durationMs,
-        statusMessage: t(isUsStates ? 'ai.status.populatedUs' : 'ai.status.populated', {
-          completed: event.completed,
-          total: event.total,
-          model: AI_MODEL_LABEL,
-        }),
+        statusMessage: t(
+          isUsStates
+            ? 'ai.status.populatedUs'
+            : isEurope
+              ? 'ai.status.populatedEurope'
+              : 'ai.status.populated',
+          {
+            completed: event.completed,
+            total: event.total,
+            model: AI_MODEL_LABEL,
+          },
+        ),
       });
       return true;
 

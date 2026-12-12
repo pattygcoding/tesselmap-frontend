@@ -10,6 +10,8 @@ describe('app routes', () => {
     expect(parseAppRoute('#/map/world/')).toBe('world-editor');
     expect(parseAppRoute('#/map/us-states')).toBe('us-states-editor');
     expect(parseAppRoute('#/map/us-states/')).toBe('us-states-editor');
+    expect(parseAppRoute('#/map/europe')).toBe('europe-editor');
+    expect(parseAppRoute('#/map/europe/')).toBe('europe-editor');
     expect(parseAppRoute('#/unknown')).toBe('maps');
   });
 
@@ -17,5 +19,6 @@ describe('app routes', () => {
     expect(routeToHash('maps')).toBe('#/');
     expect(routeToHash('world-editor')).toBe('#/map/world');
     expect(routeToHash('us-states-editor')).toBe('#/map/us-states');
+    expect(routeToHash('europe-editor')).toBe('#/map/europe');
   });
 });

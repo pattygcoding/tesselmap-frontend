@@ -3,6 +3,7 @@ import {
   ArrowLeft,
   Download,
   Eraser,
+  FileJson,
   Loader2,
   MousePointerClick,
   Paintbrush,
@@ -13,7 +14,9 @@ import {
   Undo2,
 } from 'lucide-react';
 import { AppBrand } from '../../../components/AppBrand';
+import { MapImportButton } from '../../../components/MapImportButton';
 import type { WorldGeometryBundle } from '../../../geo/useWorldGeometry';
+import { downloadMapJson } from '../../../lib/mapFile';
 import { useAiGenerationStore } from '../../ai/useAiGenerationStore';
 import { composeExportSvg } from '../export/composeExportSvg';
 import { downloadSvgString, exportSvgAsPng, slugifyFilename } from '../export/downloadExport';
@@ -24,6 +27,7 @@ interface EditorHeaderProps {
   geometry: WorldGeometryBundle | null;
   onOpenPrompt?: () => void;
   onBackToMaps: () => void;
+  onImportError: (message: string | null) => void;
 }
 
 const TOOLS: { id: EditorTool; labelKey: MessageKey; icon: typeof Paintbrush }[] = [
@@ -32,7 +36,12 @@ const TOOLS: { id: EditorTool; labelKey: MessageKey; icon: typeof Paintbrush }[]
   { id: 'inspect', labelKey: 'editor.header.toolInspect', icon: MousePointerClick },
 ];
 
-export function EditorHeader({ geometry, onOpenPrompt, onBackToMaps }: EditorHeaderProps) {
+export function EditorHeader({
+  geometry,
+  onOpenPrompt,
+  onBackToMaps,
+  onImportError,
+}: EditorHeaderProps) {
   const [exporting, setExporting] = useState(false);
 
   const doc = useMapEditorStore((s) => s.doc);
@@ -69,6 +78,16 @@ export function EditorHeader({ geometry, onOpenPrompt, onBackToMaps }: EditorHea
       composeExportSvg({ doc, geometry, includeWatermark: true }),
       slugifyFilename(doc.title),
     );
+  };
+
+  const onSaveJson = () => {
+    const fallback =
+      doc.baseMap === 'us_states'
+        ? t('maps.usName')
+        : doc.baseMap === 'europe'
+          ? t('maps.europeName')
+          : t('maps.worldName');
+    downloadMapJson(doc, slugifyFilename(doc.title || fallback));
   };
 
   return (
@@ -150,6 +169,29 @@ export function EditorHeader({ geometry, onOpenPrompt, onBackToMaps }: EditorHea
         </button>
 
         <div className="h-5 w-px bg-slate-800" />
+
+        <button
+          type="button"
+          disabled={isGenerating}
+          onClick={onSaveJson}
+          title={t('maps.import.exportHint')}
+          aria-label={t('maps.import.exportHint')}
+          className="inline-flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs font-medium text-slate-200 hover:border-slate-500 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-300 disabled:cursor-not-allowed disabled:opacity-40"
+        >
+          <FileJson className="h-3.5 w-3.5" />
+          <span className="hidden sm:inline">{t('maps.import.export')}</span>
+        </button>
+        <MapImportButton
+          expectedBaseMap={doc.baseMap}
+          disabled={isGenerating}
+          label={t('maps.import.importShort')}
+          onImported={(imported) => {
+            useMapEditorStore.getState().importDocument(imported);
+            useAiGenerationStore.getState().resetGenerationState();
+            onImportError(null);
+          }}
+          onError={onImportError}
+        />
 
         <button
           type="button"

@@ -45,6 +45,8 @@ export interface MapEditorState {
   applyToolToRegion: (iso3: string) => void;
   endPaintStroke: () => void;
   paintRegionWithCategory: (iso3: string, categoryId: string | null) => void;
+  /** Assigns one category to many regions in a single undo step, preserving existing notes. */
+  paintRegionsWithCategory: (regionIds: readonly string[], categoryId: string) => void;
   setRegionNote: (iso3: string, note: string) => void;
   addCategory: (label?: string, color?: string) => string;
   updateCategory: (
@@ -66,6 +68,8 @@ export interface MapEditorState {
   loadDocument: (doc: CanonicalMapDocument) => void;
   /** Switches to another map type's saved draft (world vs. 50 states). */
   loadMapDocument: (baseMap: BaseMapId) => void;
+  /** Replaces the current map with an imported document and persists it to its map draft. */
+  importDocument: (doc: CanonicalMapDocument) => void;
   /** Blanks the canvas before an AI run paints into it. Undo returns to the pre-run map. */
   beginAiRun: (flags?: Partial<SubdivisionFlags>) => void;
   /** Clears the run baseline after a failure or cancellation so normal edits resume history. */
@@ -185,6 +189,24 @@ export const useMapEditorStore = create<MapEditorState>((set, get) => {
       commitDoc({ ...state.doc, regions: nextRegions }, { selectedRegionId: iso3 }, true);
     },
 
+    paintRegionsWithCategory: (regionIds, categoryId) => {
+      const state = get();
+      if (!categoryId || regionIds.length === 0) return;
+      if (!state.doc.legend.some((category) => category.id === categoryId)) return;
+
+      const nextRegions = { ...state.doc.regions };
+      let changed = false;
+      for (const regionId of regionIds) {
+        const existing = nextRegions[regionId];
+        if (existing?.categoryId === categoryId) continue;
+        nextRegions[regionId] = { categoryId, note: existing?.note ?? null };
+        changed = true;
+      }
+      // Re-applying the same category is a no-op, so it must not create an undo entry.
+      if (!changed) return;
+      commitDoc({ ...state.doc, regions: nextRegions });
+    },
+
     setRegionNote: (iso3, note) => {
       const state = get();
       const existing = state.doc.regions[iso3];
@@ -286,6 +308,21 @@ export const useMapEditorStore = create<MapEditorState>((set, get) => {
       if (state.doc.baseMap === baseMap) return;
       persistDocument(state.doc);
       const doc = loadSavedDocument(baseMap);
+      set({
+        doc,
+        past: [],
+        future: [],
+        activeTool: 'paint',
+        activeCategoryId: doc.legend[0]?.id ?? null,
+        selectedRegionId: null,
+        hoveredRegionId: null,
+        strokeSnapshot: null,
+        aiRunBaseline: null,
+      });
+    },
+
+    importDocument: (doc) => {
+      persistDocument(doc);
       set({
         doc,
         past: [],

@@ -130,6 +130,15 @@ describe('AI run blank-canvas reset', () => {
     expect(useMapEditorStore.getState().doc.legend).toEqual([]);
   });
 
+  it('blanks a Europe map while keeping its base map and microstate pins', () => {
+    resetEditor(createDefaultMapDocument('europe'));
+    useMapEditorStore.getState().beginAiRun();
+
+    expect(useMapEditorStore.getState().doc.baseMap).toBe('europe');
+    expect(useMapEditorStore.getState().doc.regions).toEqual({});
+    expect(useMapEditorStore.getState().doc.display.showMicrostates).toBe(true);
+  });
+
   it('reuses the original undo baseline when a second run starts', () => {
     const baseline = useMapEditorStore.getState().doc;
     useMapEditorStore.getState().beginAiRun();
@@ -194,5 +203,53 @@ describe('AI run blank-canvas reset', () => {
 
     useMapEditorStore.getState().undo();
     expect(useMapEditorStore.getState().doc.title).toBe('Existing map');
+  });
+
+  it('clears AI checklist, progress, and error after importing a map', () => {
+    useAiGenerationStore.setState({
+      isGenerating: true,
+      phase: 'planning',
+      statusMessage: 'Streaming',
+      completed: 3,
+      total: 10,
+      startedAt: Date.now(),
+      durationMs: 123,
+      lastCountry: {
+        iso3: 'FRA',
+        name: 'France',
+        categoryLabel: 'High',
+        color: '#123456',
+        note: null,
+      },
+      checklist: [
+        {
+          iso3: 'FRA',
+          name: 'France',
+          isSovereign: true,
+          status: 'done',
+          categoryId: 'cat_1',
+          categoryLabel: 'High',
+          color: '#123456',
+        },
+      ],
+      checklistIndexByIso3: { FRA: 0 },
+      error: 'boom',
+      overlayDismissed: false,
+    });
+
+    useAiGenerationStore.getState().resetGenerationState();
+    const state = useAiGenerationStore.getState();
+    expect(state.isGenerating).toBe(false);
+    expect(state.phase).toBe('idle');
+    expect(state.statusMessage).toBe('');
+    expect(state.completed).toBe(0);
+    expect(state.total).toBe(0);
+    expect(state.startedAt).toBeNull();
+    expect(state.durationMs).toBeNull();
+    expect(state.lastCountry).toBeNull();
+    expect(state.checklist).toEqual([]);
+    expect(state.checklistIndexByIso3).toEqual({});
+    expect(state.error).toBeNull();
+    expect(state.overlayDismissed).toBe(true);
   });
 });

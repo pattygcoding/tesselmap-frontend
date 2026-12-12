@@ -12,9 +12,23 @@ import { feature } from 'topojson-client';
 import type { GeometryCollection, Topology } from 'topojson-specification';
 import type { Feature, FeatureCollection, Geometry, Polygon } from 'geojson';
 import type { BaseMapId, ProjectionId } from '../lib/contract/mapContract';
-import { enabledSubdivisionParents, type SubdivisionFlags } from '../lib/subdivisions';
+import {
+  PARENT_ISO3_BY_SUBDIVISION,
+  enabledSubdivisionParents,
+  type SubdivisionFlags,
+} from '../lib/subdivisions';
 import type { LabelCandidate } from './labelLayout';
 import { MICROSTATES, MICROSTATE_MAP } from './microstates';
+import {
+  continentForIso3,
+  continentForMicrostateGroup,
+  type ContinentId,
+} from './continents';
+import {
+  EUROPE_MAP_FRAME,
+  EUROPE_MICROSTATE_IDS,
+  EUROPE_REGION_IDS,
+} from './europe';
 import { t } from '../i18n';
 
 export const MAP_VIEWBOX_WIDTH = 1200;
@@ -53,6 +67,8 @@ export interface WorldRegionCatalogItem {
   name: string;
   isMicrostate: boolean;
   regionGroup?: string;
+  /** Continent bucket used by the world editor's bulk color controls. */
+  continent: ContinentId | null;
 }
 
 export interface WorldGeometryBundle {
@@ -168,6 +184,28 @@ async function loadSubdivisionsFeatureCollection() {
   return subdivisionsInflightPromise;
 }
 
+export interface WorldProjectionOptions {
+  /** Fit to this lon/lat frame instead of the feature collection (regional base maps). */
+  fitFrame?: { west: number; south: number; east: number; north: number };
+  /** Clip projected shapes to the padded viewport so off-frame geography never renders. */
+  clipToViewport?: boolean;
+}
+
+function framePolygon(frame: NonNullable<WorldProjectionOptions['fitFrame']>): Polygon {
+  return {
+    type: 'Polygon',
+    coordinates: [
+      [
+        [frame.west, frame.north],
+        [frame.east, frame.north],
+        [frame.east, frame.south],
+        [frame.west, frame.south],
+        [frame.west, frame.north],
+      ],
+    ],
+  };
+}
+
 export function createWorldProjection(
   projectionId: ProjectionId,
   fc: FeatureCollection<Geometry, CountryFeatureProperties>,
@@ -175,6 +213,7 @@ export function createWorldProjection(
   height = MAP_VIEWBOX_HEIGHT,
   padding = MAP_PADDING,
   worldProjection = true,
+  options: WorldProjectionOptions = {},
 ): GeoProjection {
   let projection: GeoProjection;
   switch (projectionId) {
@@ -200,13 +239,24 @@ export function createWorldProjection(
       .center([0, 22])
       .translate([width / 2, height / 2 + 24]);
   } else {
+    const target = options.fitFrame
+      ? (framePolygon(options.fitFrame) as unknown as GeoPermissibleObjects)
+      : (fc as unknown as GeoPermissibleObjects);
     projection.fitExtent(
       [
         [padding, padding],
         [width - padding, height - padding],
       ],
-      fc as unknown as GeoPermissibleObjects,
+      target,
     );
+  }
+  if (options.clipToViewport) {
+    // Clipping keeps a regional frame honest: overseas territory polygons and the Asian
+    // part of Russia render nothing, even after panning or zooming.
+    projection.clipExtent([
+      [padding, padding],
+      [width - padding, height - padding],
+    ]);
   }
   return projection;
 }
@@ -237,11 +287,26 @@ function largestPartCentroid(
 }
 
 export interface ProjectGeometryOptions {
-  /** World maps keep a fixed Mercator framing; fitted base maps (US states) use fitExtent. */
+  /** World maps keep a fixed Mercator framing; fitted base maps (US states, Europe) use fitExtent. */
   worldProjection?: boolean;
-  /** The US states map has no microstate pins; the world map does. */
+  /** The US states map has no microstate pins; the world and Europe maps do. */
   includeMicrostates?: boolean;
+  /** Restrict microstate pins to these ISO-3 ids; regional maps drop the rest. */
+  microstateIds?: ReadonlySet<string>;
+  /** Fit the projection to this lon/lat frame instead of the feature bounds. */
+  fitFrame?: { west: number; south: number; east: number; north: number };
+  /** Clip projected shapes to the padded viewport so off-frame geography never renders. */
+  clipToViewport?: boolean;
 }
+
+/** Projection settings shared by the Europe editor and its gallery preview. */
+export const EUROPE_PROJECT_OPTIONS: ProjectGeometryOptions = {
+  worldProjection: false,
+  includeMicrostates: true,
+  microstateIds: EUROPE_MICROSTATE_IDS,
+  fitFrame: EUROPE_MAP_FRAME,
+  clipToViewport: true,
+};
 
 export function projectWorldGeometry(
   fc: FeatureCollection<Geometry, CountryFeatureProperties>,
@@ -252,7 +317,13 @@ export function projectWorldGeometry(
   padding = MAP_PADDING,
   options: ProjectGeometryOptions = {},
 ): WorldGeometryBundle {
-  const { worldProjection = true, includeMicrostates = true } = options;
+  const {
+    worldProjection = true,
+    includeMicrostates = true,
+    microstateIds,
+    fitFrame,
+    clipToViewport = false,
+  } = options;
   const projection = createWorldProjection(
     projectionId,
     fc,
@@ -260,6 +331,7 @@ export function projectWorldGeometry(
     height,
     padding,
     worldProjection,
+    { fitFrame, clipToViewport },
   );
   const pathGen = geoPath(projection);
 
@@ -275,6 +347,12 @@ export function projectWorldGeometry(
     const d = pathGen(feat as unknown as GeoPermissibleObjects) ?? '';
     if (!d) continue;
     const isMicrostate = MICROSTATE_MAP.has(iso3);
+    const parentIso3 = (feat.properties as Partial<SubdivisionFeatureProperties> | null)
+      ?.parentIso3;
+    const continent =
+      continentForIso3(parentIso3 ?? iso3) ??
+      continentForMicrostateGroup(MICROSTATE_MAP.get(iso3)?.regionGroup) ??
+      (iso3.length === 2 ? 'north-america' : null);
     countries.push({ iso3, name, d, isMicrostate });
     const label = largestPartCentroid(feat, pathGen);
     if (label) labelCandidates.push({ iso3, name, ...label });
@@ -284,6 +362,7 @@ export function projectWorldGeometry(
       name,
       isMicrostate,
       regionGroup: MICROSTATE_MAP.get(iso3)?.regionGroup,
+      continent,
     });
   }
 
@@ -304,7 +383,12 @@ export function projectWorldGeometry(
       const label = largestPartCentroid(feat, pathGen);
       if (label) labelCandidates.push({ iso3, name, ...label });
       nameByIso3.set(iso3, name);
-      catalogMap.set(iso3, { iso3, name, isMicrostate: false });
+      catalogMap.set(iso3, {
+        iso3,
+        name,
+        isMicrostate: false,
+        continent: continentForIso3(parentIso3),
+      });
       subdividedParents.add(parentIso3);
     }
     // A subdivided country no longer competes with its parts in the region list.
@@ -314,6 +398,7 @@ export function projectWorldGeometry(
   const microstatePins: ProjectedMicrostatePin[] = [];
   if (includeMicrostates) {
     for (const ms of MICROSTATES) {
+      if (microstateIds && !microstateIds.has(ms.iso3)) continue;
       const pt = projection([ms.lon, ms.lat]);
       if (!pt || Number.isNaN(pt[0]) || Number.isNaN(pt[1])) continue;
       microstatePins.push({
@@ -330,6 +415,8 @@ export function projectWorldGeometry(
           name: ms.name,
           isMicrostate: true,
           regionGroup: ms.regionGroup,
+          continent:
+            continentForIso3(ms.iso3) ?? continentForMicrostateGroup(ms.regionGroup),
         });
       }
     }
@@ -357,14 +444,19 @@ export function useWorldGeometry(
   baseMap: BaseMapId = 'world',
 ) {
   const isUsStates = baseMap === 'us_states';
+  const isEurope = baseMap === 'europe';
   const showUsStates = flags.showUsStates;
   const showCanadaProvinces = flags.showCanadaProvinces;
   const showUkNations = flags.showUkNations;
   const showAustraliaStates = flags.showAustraliaStates;
+  // Europe reuses the world topology, filtered down to European regions.
   const needsWorld = !isUsStates;
-  const needsUsStates = isUsStates || showUsStates;
+  const needsUsStates = isUsStates || (baseMap === 'world' && showUsStates);
+  // The Europe map can split the UK; the other break-up options stay world-only.
   const needsSubdivisions =
-    !isUsStates && (showCanadaProvinces || showUkNations || showAustraliaStates);
+    baseMap === 'world'
+      ? showCanadaProvinces || showUkNations || showAustraliaStates
+      : isEurope && showUkNations;
 
   const [fc, setFc] = useState<FeatureCollection<Geometry, CountryFeatureProperties> | null>(
     cachedFeatureCollection,
@@ -436,13 +528,16 @@ export function useWorldGeometry(
   }, [needsSubdivisions, subdivisionsFc, subdivisionsUnavailable]);
 
   const activeParents = useMemo(
-    () => new Set(enabledSubdivisionParents(flags)),
+    () =>
+      isEurope
+        ? new Set(showUkNations ? [PARENT_ISO3_BY_SUBDIVISION.showUkNations] : [])
+        : new Set(enabledSubdivisionParents(flags)),
     // Flags are plain booleans; depend on each so an inline object does not defeat memoization.
-    [showUsStates, showCanadaProvinces, showUkNations, showAustraliaStates],
+    [isEurope, showUsStates, showCanadaProvinces, showUkNations, showAustraliaStates],
   );
 
   const subdivisionFeatures = useMemo(() => {
-    if (isUsStates) return null;
+    if (baseMap !== 'world' && !isEurope) return null;
     const features: Feature<Geometry, SubdivisionFeatureProperties>[] = [];
     for (const source of [statesFc, subdivisionsFc]) {
       if (!source) continue;
@@ -455,7 +550,17 @@ export function useWorldGeometry(
       type: 'FeatureCollection',
       features,
     } satisfies FeatureCollection<Geometry, SubdivisionFeatureProperties>;
-  }, [isUsStates, statesFc, subdivisionsFc, activeParents]);
+  }, [baseMap, isEurope, statesFc, subdivisionsFc, activeParents]);
+
+  const europeFc = useMemo(() => {
+    if (!isEurope || !fc) return null;
+    return {
+      type: 'FeatureCollection',
+      features: fc.features.filter((feature) =>
+        EUROPE_REGION_IDS.has(String(feature.id ?? feature.properties?.iso3 ?? '')),
+      ),
+    } satisfies FeatureCollection<Geometry, CountryFeatureProperties>;
+  }, [isEurope, fc]);
 
   const geometry = useMemo(() => {
     if (isUsStates) {
@@ -471,8 +576,21 @@ export function useWorldGeometry(
           )
         : null;
     }
+    if (isEurope) {
+      return europeFc
+        ? projectWorldGeometry(
+            europeFc,
+            projectionId,
+            subdivisionFeatures,
+            MAP_VIEWBOX_WIDTH,
+            MAP_VIEWBOX_HEIGHT,
+            MAP_PADDING,
+            EUROPE_PROJECT_OPTIONS,
+          )
+        : null;
+    }
     return fc ? projectWorldGeometry(fc, projectionId, subdivisionFeatures) : null;
-  }, [isUsStates, statesFc, fc, projectionId, subdivisionFeatures]);
+  }, [isUsStates, isEurope, europeFc, statesFc, fc, projectionId, subdivisionFeatures]);
 
   const loading = isUsStates
     ? !statesFc && !statesUnavailable

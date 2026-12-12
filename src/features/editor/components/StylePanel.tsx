@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import type { LegendPosition, ProjectionId } from '../../../lib/contract/mapContract';
 import type { SubdivisionKey } from '../../../lib/subdivisions';
+import { EUROPE_MICROSTATE_IDS } from '../../../geo/europe';
+import { MICROSTATES } from '../../../geo/microstates';
 import { useMapEditorStore } from '../store/useMapEditorStore';
 import { ColorGradientPicker } from './ColorGradientPicker';
 import { t, type MessageKey } from '../../../i18n';
@@ -79,6 +81,8 @@ export function StylePanel() {
   const setProjection = useMapEditorStore((s) => s.setProjection);
   const updateDisplay = useMapEditorStore((s) => s.updateDisplay);
   const setLegendPosition = useMapEditorStore((s) => s.setLegendPosition);
+  const microstatePinCount =
+    baseMap === 'europe' ? EUROPE_MICROSTATE_IDS.size : MICROSTATES.length;
 
   return (
     <div className="space-y-4 text-xs">
@@ -160,13 +164,16 @@ export function StylePanel() {
           {t('editor.style.visibilityHeading')}
         </h2>
         {TOGGLES.filter(
-          ({ key }) => baseMap === 'world' || key !== 'showMicrostates',
+          ({ key }) => baseMap !== 'us_states' || key !== 'showMicrostates',
         ).map(({ key, labelKey }) => (
           <label key={key} className="flex cursor-pointer items-center justify-between gap-2 py-0.5">
             <span className="text-slate-300">
               {key === 'showCountryNames' && baseMap === 'us_states'
                 ? t('editor.style.toggleShowStateNames')
-                : t(labelKey)}
+                : t(
+                    labelKey,
+                    key === 'showMicrostates' ? { count: microstatePinCount } : undefined,
+                  )}
             </span>
             <input
               type="checkbox"
@@ -178,7 +185,7 @@ export function StylePanel() {
         ))}
       </section>
 
-      {baseMap === 'world' && (
+      {baseMap !== 'us_states' && (
         <section className="space-y-1.5">
           <h2 className="text-[11px] font-bold tracking-wider text-slate-400 uppercase">
             {t('editor.style.subdivisionsHeading')}
@@ -186,7 +193,9 @@ export function StylePanel() {
           <p className="text-[10px] leading-snug text-slate-500">
             {t('editor.style.subdivisionsHint')}
           </p>
-          {SUBDIVISION_TOGGLES.map(({ key, labelKey }) => (
+          {SUBDIVISION_TOGGLES.filter(
+            ({ key }) => baseMap === 'world' || key === 'showUkNations',
+          ).map(({ key, labelKey }) => (
             <label key={key} className="flex cursor-pointer items-center justify-between gap-2 py-0.5">
               <span className="text-slate-300">{t(labelKey)}</span>
               <input

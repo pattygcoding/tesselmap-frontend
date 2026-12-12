@@ -1,4 +1,4 @@
-export type BaseMapId = 'world' | 'us_states';
+export type BaseMapId = 'world' | 'us_states' | 'europe';
 
 export type ProjectionId = 'naturalEarth1' | 'equalEarth' | 'mercator' | 'albersUsa';
 

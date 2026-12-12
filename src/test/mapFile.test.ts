@@ -1,0 +1,269 @@
+import { beforeEach, describe, expect, it } from 'vitest';
+import type { CanonicalMapDocument } from '../lib/contract/mapContract';
+import {
+  createDefaultMapDocument,
+  loadSavedDocument,
+} from '../features/editor/store/mapDefaults';
+import { useMapEditorStore } from '../features/editor/store/useMapEditorStore';
+import {
+  mapDocumentToJson,
+  parseMapFileJson,
+  serializeMapDocument,
+} from '../lib/mapFile';
+
+describe('compact map file format', () => {
+  it('omits every default for a fresh map and restores them on import', () => {
+    for (const baseMap of ['world', 'us_states', 'europe'] as const) {
+      const doc = createDefaultMapDocument(baseMap);
+
+      expect(serializeMapDocument(doc)).toEqual({ tm: 1, m: baseMap });
+      expect(mapDocumentToJson(doc).length).toBeLessThan(30);
+
+      const imported = parseMapFileJson(mapDocumentToJson(doc));
+      expect(imported).toMatchObject({
+        baseMap,
+        projection: doc.projection,
+        title: doc.title,
+        subtitle: doc.subtitle,
+        caveat: null,
+        display: doc.display,
+        legend: doc.legend,
+        regions: {},
+      });
+      expect(imported.legend.map((category) => category.id)).toEqual([
+        'cat_1',
+        'cat_2',
+        'cat_3',
+      ]);
+    }
+  });
+
+  it('round-trips labels, titles, colors, projection, and region notes', () => {
+    const base = createDefaultMapDocument('world');
+    const doc: CanonicalMapDocument = {
+      ...base,
+      title: 'Custom World',
+      subtitle: 'Subtitle here',
+      caveat: 'Source: test',
+      projection: 'equalEarth',
+      display: {
+        ...base.display,
+        backgroundColor: '#112233',
+        unassignedColor: '#AABBCC',
+        borderWidth: 9,
+        showMicrostates: false,
+        legendPosition: 'top-right',
+      },
+      legend: [
+        { id: 'cat_a', label: 'Alpha', color: '#112233', description: 'First class' },
+        { id: 'cat_b', label: 'Beta', color: '#445566', description: null },
+      ],
+      regions: {
+        FRA: { categoryId: 'cat_b', note: 'French note' },
+        USA: { categoryId: 'cat_a', note: null },
+      },
+    };
+
+    const compact = serializeMapDocument(doc);
+    expect(compact).toMatchObject({
+      tm: 1,
+      m: 'world',
+      p: 'equalEarth',
+      t: 'Custom World',
+      s: 'Subtitle here',
+      c: 'Source: test',
+    });
+    expect(compact.d).toEqual({
+      bg: '#112233',
+      ua: '#AABBCC',
+      bw: 9,
+      mi: false,
+      lp: 'top-right',
+    });
+    expect(compact.l).toEqual([
+      ['Alpha', '#112233', 'First class'],
+      ['Beta', '#445566'],
+    ]);
+    expect(compact.r).toEqual({ FRA: [1, 'French note'], USA: [0] });
+    expect(JSON.stringify(compact).length).toBeLessThan(400);
+
+    const imported = parseMapFileJson(JSON.stringify(compact));
+    expect(imported.projection).toBe('equalEarth');
+    expect(imported.title).toBe('Custom World');
+    expect(imported.subtitle).toBe('Subtitle here');
+    expect(imported.caveat).toBe('Source: test');
+    expect(imported.display.unassignedColor).toBe('#AABBCC');
+    expect(imported.display.borderWidth).toBe(3);
+    expect(imported.display.showMicrostates).toBe(false);
+    expect(imported.legend).toEqual([
+      { id: 'cat_1', label: 'Alpha', color: '#112233', description: 'First class' },
+      { id: 'cat_2', label: 'Beta', color: '#445566', description: null },
+    ]);
+    expect(imported.regions.FRA).toEqual({ categoryId: 'cat_2', note: 'French note' });
+    expect(imported.regions.USA).toEqual({ categoryId: 'cat_1', note: null });
+  });
+
+  it('expands compact files, fills defaults, and remaps skipped legend entries', () => {
+    const imported = parseMapFileJson(
+      '{"tm":1,"m":"world","d":{"ua":"#abc","bw":0.25},"l":[["","#111111"],["Keep","#123456"],["Also","#654321","desc"]],"r":{"fra":[1],"USA":[2,""],"bad code":[0],"MCO":[9]}}',
+    );
+
+    expect(imported.display.unassignedColor).toBe('#AABBCC');
+    expect(imported.display.borderWidth).toBe(0.25);
+    expect(imported.display.showMicrostates).toBe(true);
+    expect(imported.legend).toEqual([
+      { id: 'cat_1', label: 'Keep', color: '#123456', description: null },
+      { id: 'cat_2', label: 'Also', color: '#654321', description: 'desc' },
+    ]);
+    expect(imported.regions).toEqual({
+      FRA: { categoryId: 'cat_1', note: null },
+      USA: { categoryId: 'cat_2', note: null },
+    });
+  });
+
+  it('supports an explicitly emptied legend', () => {
+    const imported = parseMapFileJson('{"tm":1,"m":"world","l":[],"r":{"FRA":[0]}}');
+
+    expect(imported.legend).toEqual([]);
+    expect(imported.regions).toEqual({});
+  });
+
+  it('keeps display defaults when imported colors or widths are invalid', () => {
+    const defaults = createDefaultMapDocument('world');
+    const imported = parseMapFileJson(
+      '{"tm":1,"m":"world","d":{"bg":"not-a-color","bw":"wide","lp":"middle"}}',
+    );
+
+    expect(imported.display.backgroundColor).toBe(defaults.display.backgroundColor);
+    expect(imported.display.borderWidth).toBe(defaults.display.borderWidth);
+    expect(imported.display.legendPosition).toBe(defaults.display.legendPosition);
+  });
+
+  it('parses files with a UTF-8 BOM', () => {
+    const imported = parseMapFileJson('\uFEFF{"tm":1,"m":"world","t":"BOM map"}');
+    expect(imported.title).toBe('BOM map');
+  });
+
+  it('rejects a file whose map type does not match the editor', () => {
+    expect(() => parseMapFileJson('{"tm":1,"m":"us_states"}', 'world')).toThrow(
+      /Wrong map type/,
+    );
+    expect(() => parseMapFileJson('{"tm":1,"m":"europe"}', 'world')).toThrow(/Wrong map type/);
+    expect(() =>
+      parseMapFileJson(JSON.stringify(createDefaultMapDocument('us_states')), 'world'),
+    ).toThrow(/Wrong map type/);
+
+    // The gallery has no expected type and accepts any map type.
+    expect(parseMapFileJson('{"tm":1,"m":"us_states"}').baseMap).toBe('us_states');
+    expect(parseMapFileJson('{"tm":1,"m":"europe"}').baseMap).toBe('europe');
+  });
+
+  it('forces the Albers USA projection for US files and validates world projections', () => {
+    expect(parseMapFileJson('{"tm":1,"m":"us_states","p":"mercator"}').projection).toBe(
+      'albersUsa',
+    );
+    expect(parseMapFileJson('{"tm":1,"m":"world","p":"albersUsa"}').projection).toBe(
+      'naturalEarth1',
+    );
+    expect(parseMapFileJson('{"tm":1,"m":"europe","p":"albersUsa"}').projection).toBe(
+      'naturalEarth1',
+    );
+    expect(parseMapFileJson('{"tm":1,"m":"europe","p":"equalEarth"}').projection).toBe(
+      'equalEarth',
+    );
+  });
+
+  it('reports invalid JSON, unsupported versions, and missing map types', () => {
+    expect(() => parseMapFileJson('{')).toThrow('not valid JSON');
+    expect(() => parseMapFileJson('{"tm":2,"m":"world"}')).toThrow(
+      'Unsupported map file version.',
+    );
+    expect(() => parseMapFileJson('{"tm":1}')).toThrow('missing the map type');
+    expect(() => parseMapFileJson('[]')).toThrow('missing the map type');
+  });
+
+  it('sanitizes imported titles, labels, and notes and preserves empty fields', () => {
+    const imported = parseMapFileJson(
+      '{"tm":1,"m":"world","t":"  <b>Hello</b>   world  ","l":[["A\\u0000B","#123","  <i>note</i>  "]],"r":{"FRA":[0,"<script>x</script> note"]}}',
+    );
+
+    expect(imported.title).toBe('Hello world');
+    expect(imported.legend[0]).toEqual({
+      id: 'cat_1',
+      label: 'A B',
+      color: '#112233',
+      description: 'note',
+    });
+    expect(imported.regions.FRA).toEqual({ categoryId: 'cat_1', note: 'x note' });
+
+    const empty = parseMapFileJson('{"tm":1,"m":"world","t":"","s":null}');
+    expect(empty.title).toBe('');
+    expect(empty.subtitle).toBeNull();
+  });
+
+  it('accepts a full canonical document and remaps its category IDs', () => {
+    const us = createDefaultMapDocument('us_states');
+    const full: CanonicalMapDocument = {
+      ...us,
+      projection: 'naturalEarth1',
+      title: 'Full import',
+      legend: [
+        { id: 'high', label: 'High', color: '#112233', description: 'High desc' },
+        { id: 'low', label: 'Low', color: '#445566', description: null },
+      ],
+      regions: {
+        CA: { categoryId: 'low', note: 'State note' },
+        TX: { categoryId: 'missing', note: null },
+      },
+    };
+
+    const imported = parseMapFileJson(JSON.stringify(full), 'us_states');
+    expect(imported.projection).toBe('albersUsa');
+    expect(imported.title).toBe('Full import');
+    expect(imported.legend.map((category) => category.id)).toEqual(['cat_1', 'cat_2']);
+    expect(imported.regions).toEqual({
+      CA: { categoryId: 'cat_2', note: 'State note' },
+    });
+  });
+});
+
+describe('editor import action', () => {
+  beforeEach(() => {
+    window.localStorage.clear();
+    const doc = createDefaultMapDocument();
+    useMapEditorStore.setState({
+      doc,
+      past: [],
+      future: [],
+      activeTool: 'paint',
+      activeCategoryId: doc.legend[0]?.id ?? null,
+      selectedRegionId: null,
+      hoveredRegionId: null,
+      strokeSnapshot: null,
+      aiRunBaseline: null,
+    });
+  });
+
+  it('takes over the imported map type, persists it, and clears undo history', () => {
+    useMapEditorStore.getState().paintRegionWithCategory('FRA', 'cat_1');
+    const imported = parseMapFileJson(
+      '{"tm":1,"m":"us_states","t":"Imported States","r":{"CA":[1,"West"]}}',
+    );
+
+    useMapEditorStore.getState().importDocument(imported);
+    const state = useMapEditorStore.getState();
+    expect(state.doc.baseMap).toBe('us_states');
+    expect(state.doc.title).toBe('Imported States');
+    expect(state.doc.regions.CA).toEqual({ categoryId: 'cat_2', note: 'West' });
+    expect(state.past).toEqual([]);
+    expect(state.future).toEqual([]);
+    expect(state.activeCategoryId).toBe('cat_1');
+    expect(state.selectedRegionId).toBeNull();
+    expect(state.aiRunBaseline).toBeNull();
+
+    // The imported map is saved to the US draft; the world draft is untouched.
+    expect(loadSavedDocument('us_states').title).toBe('Imported States');
+    expect(loadSavedDocument('us_states').regions.CA).toBeTruthy();
+    expect(loadSavedDocument('world').regions.FRA).toBeTruthy();
+  });
+});

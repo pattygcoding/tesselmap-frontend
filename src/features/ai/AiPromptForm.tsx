@@ -7,6 +7,7 @@ import {
   regionTotalForScope,
   US_STATE_COUNT,
 } from '../../lib/subdivisions';
+import { europeRegionCount } from '../../geo/europe';
 import { t, type MessageKey } from '../../i18n';
 
 const EXAMPLE_KEYS: MessageKey[] = [
@@ -22,12 +23,14 @@ export function AiPromptForm() {
   const regionCount =
     baseMap === 'us_states'
       ? US_STATE_COUNT
-      : regionTotalForScope(s.scope, {
-          showUsStates: s.includeUsStates,
-          showCanadaProvinces: s.includeCanadaProvinces,
-          showUkNations: s.includeUkNations,
-          showAustraliaStates: s.includeAustraliaStates,
-        });
+      : baseMap === 'europe'
+        ? europeRegionCount(s.includeUkNations)
+        : regionTotalForScope(s.scope, {
+            showUsStates: s.includeUsStates,
+            showCanadaProvinces: s.includeCanadaProvinces,
+            showUkNations: s.includeUkNations,
+            showAustraliaStates: s.includeAustraliaStates,
+          });
   const overRegionLimit = isOverAiRegionLimit(regionCount);
 
   const breakUpOptions: ReadonlyArray<{
@@ -66,6 +69,12 @@ export function AiPromptForm() {
       onChange: s.setIncludeAustraliaStates,
     },
   ];
+
+  // The Europe map only offers the UK split; the other break-ups belong to the world map.
+  const visibleBreakUpOptions =
+    baseMap === 'world'
+      ? breakUpOptions
+      : breakUpOptions.filter(({ id }) => id === 'uk-nations');
 
   const onSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -140,6 +149,10 @@ export function AiPromptForm() {
             <div className="flex items-center rounded-lg border border-slate-800 bg-slate-900 px-2 py-1 text-[11px] text-slate-300">
               {t('ai.form.scopeUsStates')}
             </div>
+          ) : baseMap === 'europe' ? (
+            <div className="flex items-center rounded-lg border border-slate-800 bg-slate-900 px-2 py-1 text-[11px] text-slate-300">
+              {t('ai.form.scopeEurope', { count: regionCount })}
+            </div>
           ) : (
             <select
               aria-label={t('ai.form.scopeAria')}
@@ -164,14 +177,14 @@ export function AiPromptForm() {
           </select>
         </div>
 
-        {baseMap === 'world' && (
+        {baseMap !== 'us_states' && (
           <fieldset className="rounded-xl border border-slate-800 bg-slate-950/80 p-2">
             <legend className="flex items-center gap-1 px-1 text-[10px] font-semibold tracking-wide text-slate-500 uppercase">
               <Flag className="h-3 w-3 text-emerald-400" />
               {t('ai.form.breakUpHeading')}
             </legend>
             <div className="grid grid-cols-2 gap-x-2 gap-y-1 text-[11px]">
-              {breakUpOptions.map(({ id, labelKey, hintKey, checked, onChange }) => (
+              {visibleBreakUpOptions.map(({ id, labelKey, hintKey, checked, onChange }) => (
                 <label key={id} className="flex cursor-pointer items-center gap-1.5 text-slate-300">
                   <input
                     type="checkbox"
@@ -221,7 +234,11 @@ export function AiPromptForm() {
             ) : (
               <>
                 <Wand2 className="h-3.5 w-3.5" />
-                {baseMap === 'us_states' ? t('ai.form.generateUsStates') : t('ai.form.generate')}
+                {baseMap === 'us_states'
+                  ? t('ai.form.generateUsStates')
+                  : baseMap === 'europe'
+                    ? t('ai.form.generateEurope')
+                    : t('ai.form.generate')}
               </>
             )}
           </button>

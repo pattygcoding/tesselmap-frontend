@@ -26,6 +26,7 @@ export const HISTORY_LIMIT = 50;
 const STORAGE_KEY_BY_BASE_MAP: Record<BaseMapId, string> = {
   world: 'tesselmap:world-draft:v1',
   us_states: 'tesselmap:us-states-draft:v1',
+  europe: 'tesselmap:europe-draft:v1',
 };
 
 export function normalizeHex(hex: string, fallback = '#2563EB'): string {
@@ -39,12 +40,25 @@ export function normalizeHex(hex: string, fallback = '#2563EB'): string {
 
 export function createDefaultMapDocument(baseMap: BaseMapId = 'world'): CanonicalMapDocument {
   const isUsStates = baseMap === 'us_states';
+  const isEurope = baseMap === 'europe';
   return {
     schemaVersion: 1,
     baseMap,
     projection: isUsStates ? 'albersUsa' : 'naturalEarth1',
-    title: t(isUsStates ? 'editor.defaults.usTitle' : 'editor.defaults.title'),
-    subtitle: t(isUsStates ? 'editor.defaults.usSubtitle' : 'editor.defaults.subtitle'),
+    title: t(
+      isUsStates
+        ? 'editor.defaults.usTitle'
+        : isEurope
+          ? 'editor.defaults.europeTitle'
+          : 'editor.defaults.title',
+    ),
+    subtitle: t(
+      isUsStates
+        ? 'editor.defaults.usSubtitle'
+        : isEurope
+          ? 'editor.defaults.europeSubtitle'
+          : 'editor.defaults.subtitle',
+    ),
     caveat: null,
     display: {
       backgroundColor: '#07130D',
@@ -137,7 +151,12 @@ export function loadSavedDocument(baseMap: BaseMapId = 'world'): CanonicalMapDoc
       ...base,
       ...parsed,
       baseMap,
-      projection: baseMap === 'us_states' ? 'albersUsa' : (parsed.projection ?? base.projection),
+      projection:
+        baseMap === 'us_states'
+          ? 'albersUsa'
+          : parsed.projection === 'albersUsa' || parsed.projection === undefined
+            ? base.projection
+            : parsed.projection,
       display,
       legend: parsed.legend.length > 0 ? parsed.legend : base.legend,
     };

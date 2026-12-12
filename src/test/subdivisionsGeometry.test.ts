@@ -77,6 +77,11 @@ describe('Subdivision geometry', () => {
     expect(bundle.catalog.some((item) => item.iso3 === 'CA')).toBe(true);
     expect(bundle.catalog.some((item) => item.iso3 === 'CA-ON')).toBe(true);
     expect(bundle.catalog.some((item) => item.iso3 === 'FRA')).toBe(true);
+    expect(bundle.catalog.find((item) => item.iso3 === 'CA')?.continent).toBe('north-america');
+    expect(bundle.catalog.find((item) => item.iso3 === 'CA-ON')?.continent).toBe(
+      'north-america',
+    );
+    expect(bundle.catalog.find((item) => item.iso3 === 'FRA')?.continent).toBe('europe');
     expect(bundle.nameByIso3.get('CA-ON')).toBe('Ontario');
     // Labels follow the same rule: subdivided parents are labelled by their parts.
     expect(bundle.labelCandidates.map((candidate) => candidate.iso3)).toEqual([
@@ -100,11 +105,61 @@ describe('Subdivision geometry', () => {
     expect(bundle.catalog.some((item) => item.iso3 === 'CAN')).toBe(true);
     expect(bundle.catalog.some((item) => item.iso3 === 'CA')).toBe(false);
     expect(bundle.catalog.some((item) => item.iso3 === 'CA-ON')).toBe(false);
+    expect(bundle.catalog.find((item) => item.iso3 === 'USA')?.continent).toBe('north-america');
+    expect(bundle.catalog.find((item) => item.iso3 === 'CAN')?.continent).toBe('north-america');
+    expect(bundle.catalog.find((item) => item.iso3 === 'FRA')?.continent).toBe('europe');
     expect(bundle.labelCandidates.map((candidate) => candidate.iso3)).toEqual([
       'USA',
       'CAN',
       'FRA',
     ]);
+  });
+
+  it('supports regional frames with clipped neighbours and a microstate allowlist', () => {
+    // Clockwise rings are small polygons for d3; the shared `square` helper is counter-clockwise
+    // and is read as the rest of the globe, which cannot exercise clipping.
+    const smallSquare = (offset: number): Geometry => ({
+      type: 'Polygon',
+      coordinates: [
+        [
+          [offset, 0],
+          [offset, 10],
+          [offset + 10, 10],
+          [offset + 10, 0],
+          [offset, 0],
+        ],
+      ],
+    });
+    const regionalWorld = worldCollection([
+      { id: 'AAA', name: 'Alpha' },
+      { id: 'BBB', name: 'Beta' },
+      { id: 'OFF', name: 'Off frame' },
+    ]);
+    regionalWorld.features = regionalWorld.features.map((entry, index) => ({
+      ...entry,
+      geometry: smallSquare(index * 20),
+    }));
+    const bundle = projectWorldGeometry(
+      regionalWorld,
+      'naturalEarth1',
+      null,
+      MAP_VIEWBOX_WIDTH,
+      MAP_VIEWBOX_HEIGHT,
+      MAP_PADDING,
+      {
+        worldProjection: false,
+        includeMicrostates: true,
+        microstateIds: new Set(['AND', 'LUX']),
+        fitFrame: { west: -10, south: -5, east: 35, north: 15 },
+        clipToViewport: true,
+      },
+    );
+
+    // The third square (lon 40-50) sits outside the frame and is clipped away entirely.
+    expect(bundle.countries.map((country) => country.iso3)).toEqual(['AAA', 'BBB']);
+    expect(bundle.catalog.some((item) => item.iso3 === 'OFF')).toBe(false);
+    expect(bundle.microstatePins.map((pin) => pin.iso3).sort()).toEqual(['AND', 'LUX']);
+    expect(bundle.countries.every((country) => country.d.length > 0)).toBe(true);
   });
 
   it('projects the US states alone as a fitted base map without world pins', () => {
@@ -123,5 +178,6 @@ describe('Subdivision geometry', () => {
     expect(bundle.subdivisions).toEqual([]);
     expect(bundle.microstatePins).toEqual([]);
     expect(bundle.labelCandidates.map((candidate) => candidate.iso3)).toEqual(['CA', 'CA-ON']);
+    expect(bundle.catalog.every((item) => item.continent === 'north-america')).toBe(true);
   });
 });

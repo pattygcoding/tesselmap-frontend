@@ -10,7 +10,7 @@
   "maps": {
     "eyebrow": "Map gallery",
     "heading": "Choose a map",
-    "subheading": "Choose the world map or the 50-state US map. More map types will appear here as they ship.",
+    "subheading": "Choose the world map, the 50-state US map, or the Europe map. More map types will appear here as they ship.",
     "previewAria": "World map preview",
     "worldName": "World map",
     "worldMeta": "197 countries · 231 with territories",
@@ -22,14 +22,35 @@
     "usDescription": "A US-only map with all 50 states, ready for AI classification or manual painting.",
     "openUsStates": "Open 50 states map",
     "previewUsAria": "50 states map preview",
+    "europeName": "Europe map",
+    "europeMeta": "52 countries & territories · ISO-3 region codes",
+    "europeDescription": "A regional map of Europe with microstate pins, from Iceland to Cyprus. Paint manually or generate with AI.",
+    "openEurope": "Open Europe map",
+    "previewEuropeAria": "Europe map preview",
     "moreTitle": "More map types on the way",
-    "moreBody": "Regional and country-level maps will join this gallery as they are built."
+    "moreBody": "Regional and country-level maps will join this gallery as they are built.",
+    "import": {
+      "import": "Import JSON",
+      "importShort": "Import",
+      "importHint": "Import a map JSON file",
+      "export": "JSON",
+      "exportHint": "Save this map as JSON",
+      "errors": {
+        "tooLarge": "That file is too large (limit {limit}).",
+        "invalidFile": "Could not read that map file.",
+        "invalidJson": "That file is not valid JSON.",
+        "unsupported": "Unsupported map file version.",
+        "invalidData": "That map file is missing the map type or required map data.",
+        "wrongType": "Wrong map type: this file is for the {actual}, but this editor is for the {expected}."
+      }
+    }
   },
   "common": {
     "add": "Add",
     "clear": "Clear",
     "stop": "Stop",
     "cancel": "Cancel",
+    "dismiss": "Dismiss",
     "ready": "Ready",
     "untitled": "Untitled",
     "unassigned": "Unassigned",
@@ -81,12 +102,14 @@
       "scopeCountries": "197 Countries",
       "scopeAllRegions": "231 Countries & Territories",
       "scopeUsStates": "50 US states",
+      "scopeEurope": "{count} European regions",
       "displayModeAria": "Loading view mode",
       "displayRealtime": "Live Map + Counter",
       "displayLoadingScreen": "Full Loading Screen",
       "generating": "Populating {completed}/{total}…",
       "generate": "Generate World Map",
       "generateUsStates": "Generate 50-State Map",
+      "generateEurope": "Generate Europe Map",
       "stopHint": "Stop generation",
       "examples": {
         "alcohol": "Map the legality of alcohol by country in 1914",
@@ -110,8 +133,10 @@
     "status": {
       "legendReady": "Legend ready ({count} indicators). Researching countries…",
       "legendReadyUs": "Legend ready ({count} indicators). Researching states…",
+      "legendReadyEurope": "Legend ready ({count} indicators). Researching European regions…",
       "populated": "Populated {completed}/{total} countries with {model}.",
       "populatedUs": "Populated {completed}/{total} states with {model}.",
+      "populatedEurope": "Populated {completed}/{total} European regions with {model}.",
       "backend": {
         "planning": "Designing map legend & researching the topic…",
         "searching": "Researching: \"{query}\"",
@@ -131,6 +156,7 @@
       "listAriaUs": "Alphabetical state list",
       "filterPlaceholder": "Filter Afghanistan, Albania...",
       "filterPlaceholderUs": "Filter California, Texas...",
+      "filterPlaceholderEurope": "Filter France, Germany...",
       "filterAll": "All",
       "filterDone": "Done",
       "filterPending": "Pending",
@@ -154,6 +180,8 @@
       "subtitle": "Click any country or microstate pin to color it",
       "usTitle": "Untitled US Map",
       "usSubtitle": "Click any state to color it",
+      "europeTitle": "Untitled Europe Map",
+      "europeSubtitle": "Click any country or microstate pin to color it",
       "categoryA": "Category A",
       "categoryB": "Category B",
       "categoryC": "Category C",
@@ -191,7 +219,7 @@
       "legendPositionTopLeft": "Top Left",
       "legendPositionTopRight": "Top Right",
       "visibilityHeading": "Visibility",
-      "toggleShowMicrostates": "Show microstate pins (43)",
+      "toggleShowMicrostates": "Show microstate pins ({count})",
       "toggleShowCountryNames": "Show country names",
       "toggleShowStateNames": "Show state names",
       "subdivisionsHeading": "Break Up Countries",
@@ -238,6 +266,14 @@
       "svValue": "{saturation}% saturation, {brightness}% brightness, {hex}",
       "hueValue": "{hue} degrees, {hex}"
     },
+    "continents": {
+      "africa": "Africa",
+      "asia": "Asia",
+      "europe": "Europe",
+      "northAmerica": "North America",
+      "oceania": "Oceania",
+      "southAmerica": "South America"
+    },
     "countries": {
       "searchPlaceholder": "Search region, microstate, or code...",
       "filterAll": "All ({count})",
@@ -247,7 +283,14 @@
       "paintHint": "Click to paint with active category",
       "microstateAria": "Microstate",
       "zoomHint": "Zoom to microstate on map",
-      "empty": "No matching regions found."
+      "empty": "No matching regions found.",
+      "bulkHeading": "Bulk color",
+      "bulkSelectAll": "Select all",
+      "bulkScopeAria": "Bulk color scope",
+      "bulkApplyAll": "Color all {count}",
+      "bulkApplyContinent": "Color all {count} in {continent}",
+      "bulkApplyHint": "Color {count} regions with {label}",
+      "bulkNoCategory": "Add a legend category before bulk coloring."
     },
     "inspector": {
       "subheading": "Assign category & hover note",

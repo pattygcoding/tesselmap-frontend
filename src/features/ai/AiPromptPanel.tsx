@@ -88,6 +88,7 @@ export function AiPromptPanel({ onSelectCountry }: AiPromptPanelProps) {
         completed={completed}
         total={total}
         isUsStates={baseMap === 'us_states'}
+        isEurope={baseMap === 'europe'}
         onSelectCountry={onSelectCountry}
       />
     </div>

@@ -35,7 +35,7 @@
 
 ### Flow A: Auth + Prompt-to-Map Generation
 1. User authenticates in React via Firebase Auth (Google or Email/Password) and acquires a Firebase ID Token (`user.getIdToken()`).
-2. User chooses a base map (`world` or `us_states`), enters a natural-language prompt (e.g., *"Map the legality of alcohol by country in 1914"*), and calls `POST /api/ai/generate-map` with `Authorization: Bearer <idToken>`.
+2. User chooses a base map (`world`, `us_states`, or `europe`), enters a natural-language prompt (e.g., *"Map the legality of alcohol by country in 1914"*), and calls `POST /api/ai/generate-map` with `Authorization: Bearer <idToken>`.
 3. `FirebaseAuthGuard` verifies the JWT signature, expiry, and audience via Firebase Admin `auth.verifyIdToken(token)`.
 4. `AiService` enforces rate limits and executes a **Firestore transaction** that atomically decrements `users/{uid}.creditsBalance` by `1` (or rejects with `402 Payment Required`), recording a pending `aiGenerations/{genId}` entry and `creditLedger` debit.
 5. `AiService` calls the LLM with strict JSON Schema Structured Outputs, requesting canonical region IDs only, a map-level `caveat` for historical/border mismatches, and concise per-region `note` context.
@@ -70,7 +70,7 @@
 ## 2. Canonical Map JSON Contract
 
 Full schema, field validation rules, LLM wire format, and the 1914 alcohol legality reference payload live in [`docs/CANONICAL_CONTRACT.md`](./CANONICAL_CONTRACT.md). Key highlights:
-- `schemaVersion: 1`, `baseMap: "world" | "us_states"`, `projection`, `title`, `subtitle`, `caveat`, `display` toggles/colors, `legend[]` (`id`, `label`, `color`, `description`), `regions` keyed by canonical region ID (`ISO-3`, `USPS` for US states, or `ISO 3166-2` for Canadian/UK/Australian subdivisions) with `{ categoryId, note }`, and optional `aiMetadata`.
+- `schemaVersion: 1`, `baseMap: "world" | "us_states" | "europe"`, `projection`, `title`, `subtitle`, `caveat`, `display` toggles/colors, `legend[]` (`id`, `label`, `color`, `description`), `regions` keyed by canonical region ID (`ISO-3`, `USPS` for US states, or `ISO 3166-2` for Canadian/UK/Australian subdivisions) with `{ categoryId, note }`, and optional `aiMetadata`.
 - Zero geometry ever crosses the API; region colors derive dynamically from `legend[].color` via `categoryId`.
 
 ---
@@ -117,6 +117,7 @@ src/
 - **Separate Geometry from Painting State:** D3-geo `d` path strings are memoized once per `(baseMap, projection, viewport)`. Painting a region never recalculates geometry—it only updates one `<path fill>`.
 - **Fine-Grained Subscriptions:** Wrap each `<RegionPath id={id} />` in `React.memo` subscribed only to its own `regions[id]` and matching legend color. Clicking 1 country re-renders **1 SVG path**, not 195.
 - **Drag-to-Paint Coalescing:** Pointer-drag updates a live draft during `pointermove` and pushes **one** undo snapshot on `pointerup` so sweeping across 15 states is 1 undo step.
+- **World Bulk Coloring:** The Regions tab offers a **Select all** or single-continent scope and applies the active legend category to that entire scope in one `paintRegionsWithCategory` commit, which also preserves existing region notes and records one undo entry. Continent membership lives in `src/geo/continents.ts` for every world country/microstate; subdivision shapes inherit their parent country's continent by `parentIso3`.
 - **Bounded History Ring (cap 50):** Tracks `paintRegions`, `clearRegions`, `upsertLegendCategory`, `deleteLegendCategory`, `updateMetadata`, and `applyAiGeneration` (`Ctrl/Cmd+Z`, `Ctrl/Cmd+Shift+Z`).
 
 ### TopoJSON Sourcing, D3-geo Projections & Export
@@ -124,6 +125,10 @@ src/
   - `world-110m-iso3.json` (~55 KB gz): Natural Earth 110m normalized at build time so every feature has canonical `ISO-3` `id` (fixing Natural Earth `-99` quirks for France `FRA`, Norway `NOR`, Kosovo `XKX`) with Antarctica omitted by default.
   - `us-states-10m-usps.json` (~25 KB gz): US Census `us-atlas` 10m mapped from FIPS to USPS 2-letter `id` (`CA`, `TX`, `DC`, …) while preserving `properties.fips` & `properties.name`.
   - `subdivisions-50m-iso3166.json`: Canada (13 provinces and territories) and Australia (8 states and mainland territories) from Natural Earth 50m admin-1 (public domain), plus the UK's 4 constituent countries from geoBoundaries ADM1 (CC BY 4.0, https://www.geoboundaries.org). Features use ISO 3166-2 ids (`CA-ON`, `GB-SCT`, `AU-NSW`) and `properties.parentIso3`, so the canvas can hide a country while drawing its parts. Regenerate with `npm run build:subdivisions-topo`.
+
+### Local JSON Save & Import
+- The editor header exports a compact `.tesselmap.json` (`src/lib/mapFile.ts`). It stores map type, authored text, non-default display settings, legend labels/colors/descriptions, and region assignments/notes; default values, geometry, category IDs, and AI metadata are omitted. Legend references are saved as indices and expanded on import.
+- The gallery (`#/`) and both editors expose an import control. The importer fills map-type defaults, sanitizes/clamps text and colors, remaps categories, handles full `CanonicalMapDocument` v1 files, and rejects an editor import whose `baseMap` differs from the open map. The gallery routes an imported file to its matching editor. Files are limited to 2 MB and errors surface inline. See [`MAP_FILE_FORMAT.md`](./MAP_FILE_FORMAT.md).
 
 ---
 
@@ -198,5 +203,5 @@ Full checklists and environment matrices live in [`docs/DEPLOYMENT_AND_SECRETS.m
 4. **Public Snapshot Storage:** Confirm **Cloudflare R2** (`maps.tesselmap.com`, $0 egress) vs. **Firebase Storage + Cloud CDN**.
 5. **World Base Map Defaults:** Omit Antarctica by default (with optional toggle) and expose `TWN`, `XKX`, `PSE`, `ESH` as distinct selectable polygons in `world-v1`?
 
-- **Projections & Zoom:** `geoNaturalEarth1()` default for `world` (+ optional `geoEqualEarth` / clamped `geoMercator`); `geoAlbersUsa()` for `us_states` (built-in Alaska/Hawaii insets); `d3-zoom` on an inner `<g>` with `vector-effect="non-scaling-stroke"`.
+- **Projections & Zoom:** `geoNaturalEarth1()` default for `world` and `europe` (+ optional `geoEqualEarth` / clamped `geoMercator`); the Europe map fits a lon/lat frame (`-25..60`, `33..72`) and clips the world topology down to European regions; `geoAlbersUsa()` for `us_states` (built-in Alaska/Hawaii insets); `d3-zoom` on an inner `<g>` with `vector-effect="non-scaling-stroke"`.
 - **Export & Conditional Watermarking:** Do **not** use `html2canvas`. Build a pure standalone `<svg viewBox="0 0 1600 960">` (`composeExportSvg`) containing background, title/subtitle, fitted paths, vector legend, optional caveat footer, and (when `tier !== 'pro'`) a subtle bottom-right `made with tesselmap.com` pill. Pro downloads raw SVG or watermark-free `2x`/`3x` PNG via offscreen `<canvas>`; Free downloads watermarked `2x` PNG.

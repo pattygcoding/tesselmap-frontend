@@ -17,6 +17,7 @@ interface AiCountryChecklistProps {
   completed: number;
   total: number;
   isUsStates?: boolean;
+  isEurope?: boolean;
   onSelectCountry?: (iso3: string) => void;
 }
 
@@ -25,6 +26,7 @@ export function AiCountryChecklist({
   completed,
   total,
   isUsStates = false,
+  isEurope = false,
   onSelectCountry,
 }: AiCountryChecklistProps) {
   const [filter, setFilter] = useState('');
@@ -68,7 +70,9 @@ export function AiCountryChecklist({
             placeholder={t(
               isUsStates
                 ? 'ai.checklist.filterPlaceholderUs'
-                : 'ai.checklist.filterPlaceholder',
+                : isEurope
+                  ? 'ai.checklist.filterPlaceholderEurope'
+                  : 'ai.checklist.filterPlaceholder',
             )}
             className="w-full rounded-lg border border-slate-800 bg-slate-950 py-1 pr-2 pl-7 text-[11px] text-slate-100 placeholder:text-slate-500 focus:border-emerald-400 focus:outline-none"
           />

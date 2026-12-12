@@ -1,7 +1,9 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { ArrowRight, Globe2, Layers } from 'lucide-react';
 import { AppBrand } from '../../components/AppBrand';
 import { AppFooter } from '../../components/AppFooter';
+import { MapImportButton } from '../../components/MapImportButton';
+import { MapImportErrorBanner } from '../../components/MapImportErrorBanner';
 import {
   MAP_VIEWBOX_HEIGHT,
   MAP_VIEWBOX_WIDTH,
@@ -9,11 +11,15 @@ import {
 } from '../../geo/useWorldGeometry';
 import type { BaseMapId } from '../../lib/contract/mapContract';
 import { NO_SUBDIVISIONS } from '../../lib/subdivisions';
+import { useAiGenerationStore } from '../ai/useAiGenerationStore';
+import { useMapEditorStore } from '../editor/store/useMapEditorStore';
 import { t } from '../../i18n';
 
 interface MapGalleryPageProps {
   onOpenWorldMap: () => void;
   onOpenUsStatesMap: () => void;
+  onOpenEuropeMap: () => void;
+  onMapImported: (baseMap: BaseMapId) => void;
 }
 
 function MapPreview({ baseMap, ariaLabel }: { baseMap: BaseMapId; ariaLabel: string }) {
@@ -83,12 +89,37 @@ function MapTypeCard({ preview, name, meta, description, actionLabel, onOpen }: 
   );
 }
 
-export function MapGalleryPage({ onOpenWorldMap, onOpenUsStatesMap }: MapGalleryPageProps) {
+export function MapGalleryPage({
+  onOpenWorldMap,
+  onOpenUsStatesMap,
+  onOpenEuropeMap,
+  onMapImported,
+}: MapGalleryPageProps) {
+  const [importError, setImportError] = useState<string | null>(null);
+  const isGenerating = useAiGenerationStore((s) => s.isGenerating);
+
   return (
     <div className="flex h-dvh flex-col overflow-hidden bg-slate-950 text-slate-100">
-      <header className="shrink-0 border-b border-slate-800 px-4 py-2.5">
+      <header className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-slate-800 px-4 py-2.5">
         <AppBrand subtitle={t('app.tagline')} />
+        <MapImportButton
+          disabled={isGenerating}
+          onError={setImportError}
+          onImported={(doc) => {
+            useMapEditorStore.getState().importDocument(doc);
+            useAiGenerationStore.getState().resetGenerationState();
+            setImportError(null);
+            onMapImported(doc.baseMap);
+          }}
+        />
       </header>
+
+      {importError && (
+        <MapImportErrorBanner
+          message={importError}
+          onDismiss={() => setImportError(null)}
+        />
+      )}
 
       <main className="min-h-0 flex-1 overflow-y-auto">
         <div className="mx-auto w-full max-w-5xl px-4 py-8 sm:py-10">
@@ -100,7 +131,7 @@ export function MapGalleryPage({ onOpenWorldMap, onOpenUsStatesMap }: MapGallery
             <p className="text-sm leading-relaxed text-slate-400">{t('maps.subheading')}</p>
           </div>
 
-          <div className="mt-6 grid gap-4 sm:grid-cols-2">
+          <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <MapTypeCard
               preview={<MapPreview baseMap="world" ariaLabel={t('maps.previewAria')} />}
               name={t('maps.worldName')}
@@ -117,8 +148,16 @@ export function MapGalleryPage({ onOpenWorldMap, onOpenUsStatesMap }: MapGallery
               actionLabel={t('maps.openUsStates')}
               onOpen={onOpenUsStatesMap}
             />
+            <MapTypeCard
+              preview={<MapPreview baseMap="europe" ariaLabel={t('maps.previewEuropeAria')} />}
+              name={t('maps.europeName')}
+              meta={t('maps.europeMeta')}
+              description={t('maps.europeDescription')}
+              actionLabel={t('maps.openEurope')}
+              onOpen={onOpenEuropeMap}
+            />
 
-            <aside className="flex items-center gap-3 rounded-2xl border border-dashed border-slate-800 p-4 sm:col-span-2">
+            <aside className="flex items-center gap-3 rounded-2xl border border-dashed border-slate-800 p-4 sm:col-span-2 lg:col-span-3">
               <Layers className="h-5 w-5 shrink-0 text-slate-500" />
               <div>
                 <h2 className="text-sm font-semibold text-slate-200">{t('maps.moreTitle')}</h2>

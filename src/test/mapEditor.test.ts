@@ -198,4 +198,31 @@ describe('TesselMap world editor store & microstates', () => {
     expect(withNames).toContain('>France</text>');
     expect(withNames).toContain('paint-order="stroke"');
   });
+
+  it('bulk-colors many regions with one undo step and preserves existing notes', () => {
+    useMapEditorStore.getState().paintRegionWithCategory('FRA', 'cat_2');
+    useMapEditorStore.getState().setRegionNote('FRA', 'Existing note');
+    useMapEditorStore.getState().paintRegionWithCategory('ESP', 'cat_2');
+    const historyBefore = useMapEditorStore.getState().past.length;
+
+    useMapEditorStore.getState().paintRegionsWithCategory(['FRA', 'DEU', 'ITA'], 'cat_1');
+    const after = useMapEditorStore.getState();
+    expect(after.doc.regions.FRA).toEqual({ categoryId: 'cat_1', note: 'Existing note' });
+    expect(after.doc.regions.DEU).toEqual({ categoryId: 'cat_1', note: null });
+    expect(after.doc.regions.ITA).toEqual({ categoryId: 'cat_1', note: null });
+    expect(after.doc.regions.ESP).toEqual({ categoryId: 'cat_2', note: null });
+    expect(after.past).toHaveLength(historyBefore + 1);
+
+    // Re-applying the same category is a no-op and does not create another undo entry.
+    const historyAfterBulk = after.past.length;
+    useMapEditorStore.getState().paintRegionsWithCategory(['FRA', 'DEU'], 'cat_1');
+    expect(useMapEditorStore.getState().past).toHaveLength(historyAfterBulk);
+
+    useMapEditorStore.getState().undo();
+    const undone = useMapEditorStore.getState().doc;
+    expect(undone.regions.FRA).toEqual({ categoryId: 'cat_2', note: 'Existing note' });
+    expect(undone.regions.DEU).toBeUndefined();
+    expect(undone.regions.ITA).toBeUndefined();
+    expect(undone.regions.ESP).toEqual({ categoryId: 'cat_2', note: null });
+  });
 });

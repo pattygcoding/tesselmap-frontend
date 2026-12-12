@@ -10,7 +10,11 @@
 
 **TesselMap** is a web-based choropleth map builder (similar to MapChart) where users auto-populate a canonical world map — optionally broken up into US states, Canadian provinces, UK nations, or Australian states — using natural-language prompts (for example, *"Map the legality of alcohol by country in 1914"*), then click regions to manually refine colors, edit legend labels, attach contextual notes, and export high-resolution PNG/SVG images.
 
-The app opens on a map gallery (`#/`) with cards for the World Map and a 50-state US map. The editors live at `#/map/world` and `#/map/us-states`; each map type keeps its own draft in `localStorage`. The 50-state map uses an **Albers USA composite projection**, with Alaska and Hawaii inset at the bottom-left instead of stretched across a world projection. Hash routing keeps deep links, reloads, and browser back/forward navigation working on static hosting.
+The app opens on a map gallery (`#/`) with cards for the World Map, a 50-state US map, and a Europe map. The editors live at `#/map/world`, `#/map/us-states`, and `#/map/europe`; each map type keeps its own draft in `localStorage`. The 50-state map uses an **Albers USA composite projection**, with Alaska and Hawaii inset at the bottom-left instead of stretched across a world projection. The Europe map reuses the world topology, keeps the 51-country Europe bucket plus Cyprus, and crops Russia at 60°E. Hash routing keeps deep links, reloads, and browser back/forward navigation working on static hosting.
+
+Maps can be saved as compact `.tesselmap.json` files from the editor and imported from either the gallery or an editor. A file carries its map type, title/subtitle/caveat, display colors/toggles, legend labels/descriptions/colors, and per-region assignments/notes. The importer expands defaults and category IDs, sanitizes text/colors, and refuses a mismatched map type in an editor (the gallery accepts either and opens the right map). See [`docs/MAP_FILE_FORMAT.md`](./docs/MAP_FILE_FORMAT.md).
+
+The world editor also supports bulk painting from the **Regions** tab: choose **Select all** or one of six continents, then apply the active legend category to the whole scope in one undoable step. Continent metadata covers every canonical world shape and microstate; when a country is broken into states, provinces, or nations, its subdivisions inherit that country's continent. See [`src/geo/continents.ts`](./src/geo/continents.ts).
 
 This is the **public frontend repository** (`tesselmap-frontend`). The API, LLM orchestration, and Paddle webhook backend lives in the private companion repository (`pattygcoding/tesselmap-backend`).
 
@@ -42,7 +46,8 @@ Start here before writing any code:
 | Document | Contents |
 | :--- | :--- |
 | [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md) | Complete full-stack architecture: system flows, frontend/backend design, Firestore security, viral-traffic protection, phased roadmap, risks & open questions |
-| [`docs/CANONICAL_CONTRACT.md`](./docs/CANONICAL_CONTRACT.md) | Shared canonical map JSON contract (`schemaVersion: 1`), base map registry (`world`, `us_states`), validation invariants, and the 1914 alcohol legality reference example |
+| [`docs/CANONICAL_CONTRACT.md`](./docs/CANONICAL_CONTRACT.md) | Shared canonical map JSON contract (`schemaVersion: 1`), base map registry (`world`, `us_states`, `europe`), validation invariants, and the 1914 alcohol legality reference example |
+| [`docs/MAP_FILE_FORMAT.md`](./docs/MAP_FILE_FORMAT.md) | Compact `.tesselmap.json` save/export format, short display keys, default omission, and importer normalization/map-type rules |
 | [`docs/DEPLOYMENT_AND_SECRETS.md`](./docs/DEPLOYMENT_AND_SECRETS.md) | Frontend hosting decision (Firebase Hosting vs. Render Static Sites vs. GitHub Pages beta), Infisical secret injection, Render backend config, and Paddle integration checklist |
 | [`docs/UI_QUALITY_SPEC.md`](./docs/UI_QUALITY_SPEC.md) | Normative UI contract: banned "vibe-coded" patterns, design tokens, states, accessibility, localization, verification matrix, and the review checklist agents must satisfy |
 
@@ -71,7 +76,7 @@ Start here before writing any code:
 
 ## Roadmap Summary
 
-1. **Phase 1 — Core Map Canvas + LLM Auto-Population:** Bundled TopoJSON (`world`, `us_states`), D3-geo canvas with zoom/pan/tooltips, NestJS `AiModule` with strict JSON schema validation + canonical region allowlist enforcement.
+1. **Phase 1 — Core Map Canvas + LLM Auto-Population:** Bundled TopoJSON (`world`, `us_states`, `europe`), D3-geo canvas with zoom/pan/tooltips, NestJS `AiModule` with strict JSON schema validation + canonical region allowlist enforcement.
 2. **Phase 2 — Manual Editing, Export, Auth & Firestore Persistence:** Click/drag painting, legend editor, undo/redo, PNG/SVG export, Firebase Auth login, save/load/delete user maps in Firestore.
 3. **Phase 3 — Paddle Billing, Watermarking & Viral-Safe Public Sharing:** Paddle checkout overlay + verified idempotent webhooks, credit ledger & Pro entitlements, conditional watermark enforcement, immutable CDN-hosted public map snapshots at `/m/:slug`.
 

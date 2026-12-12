@@ -37,6 +37,20 @@ describe('map types and per-map drafts', () => {
     expect(doc.legend).toHaveLength(3);
   });
 
+  it('creates a Europe default document with fitted projection and microstate pins', () => {
+    const doc = createDefaultMapDocument('europe');
+
+    expect(doc.baseMap).toBe('europe');
+    expect(doc.projection).toBe('naturalEarth1');
+    expect(doc.title).toBe('Untitled Europe Map');
+    expect(doc.subtitle).toBe('Click any country or microstate pin to color it');
+    expect(doc.display.showMicrostates).toBe(true);
+    expect(doc.display.showCountryNames).toBe(false);
+    expect(doc.display.legendPosition).toBe('bottom-left');
+    expect(doc.display.showUsStates).toBe(false);
+    expect(doc.legend).toHaveLength(3);
+  });
+
   it('keeps the base map when the canvas is blanked for an AI run', () => {
     const us = createDefaultMapDocument('us_states');
     const blank = createBlankMapDocument(us, { showUsStates: true });
@@ -65,6 +79,17 @@ describe('map types and per-map drafts', () => {
     expect(useMapEditorStore.getState().doc.baseMap).toBe('world');
     expect(useMapEditorStore.getState().doc.regions.FRA).toBeTruthy();
     expect(useMapEditorStore.getState().doc.regions.CA).toBeUndefined();
+  });
+
+  it('keeps a separate draft for the Europe map', () => {
+    useMapEditorStore.getState().loadMapDocument('europe');
+    expect(useMapEditorStore.getState().doc.baseMap).toBe('europe');
+    useMapEditorStore.getState().paintRegionWithCategory('FRA', 'cat_3');
+
+    expect(loadSavedDocument('europe').regions.FRA?.categoryId).toBe('cat_3');
+    // Painting France on the Europe map never touches the world or US drafts.
+    expect(loadSavedDocument('world').regions.FRA).toBeUndefined();
+    expect(loadSavedDocument('us_states').regions.FRA).toBeUndefined();
   });
 
   it('does not load a draft saved for a different base map', () => {
