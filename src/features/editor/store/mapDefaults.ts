@@ -1,4 +1,4 @@
-import type { CanonicalMapDocument } from '../../../lib/contract/mapContract';
+import type { BaseMapId, CanonicalMapDocument } from '../../../lib/contract/mapContract';
 import {
   SUBDIVISION_KEYS,
   type SubdivisionFlags,
@@ -21,7 +21,12 @@ export const PRESET_PALETTE = [
 ];
 
 export const HISTORY_LIMIT = 50;
-const STORAGE_KEY = 'tesselmap:world-draft:v1';
+
+/** Each base map keeps its own draft so switching map types never overwrites the other. */
+const STORAGE_KEY_BY_BASE_MAP: Record<BaseMapId, string> = {
+  world: 'tesselmap:world-draft:v1',
+  us_states: 'tesselmap:us-states-draft:v1',
+};
 
 export function normalizeHex(hex: string, fallback = '#2563EB'): string {
   const clean = hex.trim().toUpperCase();
@@ -32,13 +37,14 @@ export function normalizeHex(hex: string, fallback = '#2563EB'): string {
   return fallback;
 }
 
-export function createDefaultMapDocument(): CanonicalMapDocument {
+export function createDefaultMapDocument(baseMap: BaseMapId = 'world'): CanonicalMapDocument {
+  const isUsStates = baseMap === 'us_states';
   return {
     schemaVersion: 1,
-    baseMap: 'world',
-    projection: 'naturalEarth1',
-    title: t('editor.defaults.title'),
-    subtitle: t('editor.defaults.subtitle'),
+    baseMap,
+    projection: isUsStates ? 'albersUsa' : 'naturalEarth1',
+    title: t(isUsStates ? 'editor.defaults.usTitle' : 'editor.defaults.title'),
+    subtitle: t(isUsStates ? 'editor.defaults.usSubtitle' : 'editor.defaults.subtitle'),
     caveat: null,
     display: {
       backgroundColor: '#07130D',
@@ -49,13 +55,13 @@ export function createDefaultMapDocument(): CanonicalMapDocument {
       showSubtitle: true,
       showLegend: true,
       showCaveat: true,
-      showMicrostates: true,
-      showCountryNames: false,
+      showMicrostates: !isUsStates,
+      showCountryNames: isUsStates,
       showUsStates: false,
       showCanadaProvinces: false,
       showUkNations: false,
       showAustraliaStates: false,
-      legendPosition: 'bottom-left',
+      legendPosition: isUsStates ? 'bottom-right' : 'bottom-left',
     },
     legend: [
       { id: 'cat_1', label: t('editor.defaults.categoryA'), color: '#2563EB', description: null },
@@ -75,7 +81,8 @@ export function createBlankMapDocument(
   base?: CanonicalMapDocument,
   flags?: Partial<SubdivisionFlags>,
 ): CanonicalMapDocument {
-  const fallback = createDefaultMapDocument();
+  const baseMap: BaseMapId = base?.baseMap ?? 'world';
+  const fallback = createDefaultMapDocument(baseMap);
   const display: CanonicalMapDocument['display'] = {
     ...(base?.display ?? fallback.display),
     showTitle: true,
@@ -91,7 +98,7 @@ export function createBlankMapDocument(
   }
   return {
     schemaVersion: 1,
-    baseMap: 'world',
+    baseMap,
     projection: base?.projection ?? fallback.projection,
     title: '',
     subtitle: null,
@@ -102,16 +109,21 @@ export function createBlankMapDocument(
   };
 }
 
-export function loadSavedDocument(): CanonicalMapDocument {
+export function loadSavedDocument(baseMap: BaseMapId = 'world'): CanonicalMapDocument {
   try {
-    if (typeof window === 'undefined') return createDefaultMapDocument();
-    const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (!raw) return createDefaultMapDocument();
+    if (typeof window === 'undefined') return createDefaultMapDocument(baseMap);
+    const raw = window.localStorage.getItem(STORAGE_KEY_BY_BASE_MAP[baseMap]);
+    if (!raw) return createDefaultMapDocument(baseMap);
     const parsed = JSON.parse(raw) as Partial<CanonicalMapDocument>;
-    if (parsed.schemaVersion !== 1 || !Array.isArray(parsed.legend) || !parsed.regions) {
-      return createDefaultMapDocument();
+    if (
+      parsed.schemaVersion !== 1 ||
+      !Array.isArray(parsed.legend) ||
+      !parsed.regions ||
+      (parsed.baseMap && parsed.baseMap !== baseMap)
+    ) {
+      return createDefaultMapDocument(baseMap);
     }
-    const base = createDefaultMapDocument();
+    const base = createDefaultMapDocument(baseMap);
     const display = { ...base.display, ...(parsed.display ?? {}) };
     // Maps saved under the old blue-black default adopt the green-tinted default. Custom
     // ocean colors are preserved.
@@ -124,18 +136,20 @@ export function loadSavedDocument(): CanonicalMapDocument {
     return {
       ...base,
       ...parsed,
+      baseMap,
+      projection: baseMap === 'us_states' ? 'albersUsa' : (parsed.projection ?? base.projection),
       display,
       legend: parsed.legend.length > 0 ? parsed.legend : base.legend,
     };
   } catch {
-    return createDefaultMapDocument();
+    return createDefaultMapDocument(baseMap);
   }
 }
 
 export function persistDocument(doc: CanonicalMapDocument): void {
   try {
     if (typeof window !== 'undefined') {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(doc));
+      window.localStorage.setItem(STORAGE_KEY_BY_BASE_MAP[doc.baseMap], JSON.stringify(doc));
     }
   } catch {
     // Ignore storage quota errors

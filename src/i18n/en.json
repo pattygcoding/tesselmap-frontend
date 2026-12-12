@@ -1,10 +1,29 @@
 {
   "app": {
     "name": "TesselMap",
-    "title": "TesselMap — Interactive World Choropleth Builder",
-    "description": "Build interactive world choropleth maps: color countries and microcountries, customize legends, add region notes, and export high-resolution PNG and SVG.",
+    "title": "TesselMap — Interactive Choropleth Map Builder",
+    "description": "Build interactive choropleth maps: color countries or US states, customize legends, add region notes, and export high-resolution PNG and SVG.",
     "betaBadge": "World Beta",
+    "tagline": "Choropleth map builder",
     "versionLabel": "alpha {version}"
+  },
+  "maps": {
+    "eyebrow": "Map gallery",
+    "heading": "Choose a map",
+    "subheading": "Choose the world map or the 50-state US map. More map types will appear here as they ship.",
+    "previewAria": "World map preview",
+    "worldName": "World map",
+    "worldMeta": "197 countries · 231 with territories",
+    "worldDescription": "Color countries and microstates, break up the US, Canada, the UK, or Australia, and export high-resolution PNG or SVG.",
+    "available": "Available",
+    "openWorld": "Open world map",
+    "usName": "50 states",
+    "usMeta": "50 states · USPS region codes",
+    "usDescription": "A US-only map with all 50 states, ready for AI classification or manual painting.",
+    "openUsStates": "Open 50 states map",
+    "previewUsAria": "50 states map preview",
+    "moreTitle": "More map types on the way",
+    "moreBody": "Regional and country-level maps will join this gallery as they are built."
   },
   "common": {
     "add": "Add",
@@ -18,14 +37,14 @@
     "svg": "SVG",
     "exporting": "Exporting…",
     "waiting": "waiting…",
-    "loadingGeometry": "Loading world map geometry…",
+    "loadingGeometry": "Loading map geometry…",
     "countOfTotal": "{completed}/{total}",
     "percentWithSeconds": "{pct}% · {seconds}s"
   },
   "tabs": {
     "prompt": "AI Prompt",
     "legend": "Legend",
-    "countries": "Countries",
+    "countries": "Regions",
     "style": "Style"
   },
   "ai": {
@@ -45,9 +64,9 @@
       "backendOffline": "Backend API offline on port {port}. Start {command}.",
       "apiKeyHint": "Add your AI provider API key to {path} and restart the backend.",
       "webResearch": "Web research",
-      "webResearchHint": "One web-research pass while the legend is designed. Country batches reuse that research, which keeps each map cheap.",
+      "webResearchHint": "One web-research pass while the legend is designed. Region batches reuse that research, which keeps each map cheap.",
       "reasoning": "Reasoning",
-      "reasoningHint": "Reasoning while the legend is designed. Per-country classification runs without reasoning to avoid billed thinking tokens.",
+      "reasoningHint": "Reasoning while the legend is designed. Per-region classification runs without reasoning to avoid billed thinking tokens.",
       "usStates": "US states",
       "usStatesHint": "Populate the 50 US states instead of the single United States shape. The state lines replace the country polygon, and the prompt asks the model for each state separately.",
       "canadaProvinces": "Canada",
@@ -57,14 +76,17 @@
       "australiaStates": "Australia",
       "australiaStatesHint": "Populate Australia's 6 states and 2 mainland territories instead of the single country shape.",
       "breakUpHeading": "Break up countries",
+      "regionBudget": "Regions to generate: {count} of {limit}",
       "scopeAria": "Country coverage scope",
       "scopeCountries": "197 Countries",
       "scopeAllRegions": "231 Countries & Territories",
+      "scopeUsStates": "50 US states",
       "displayModeAria": "Loading view mode",
       "displayRealtime": "Live Map + Counter",
       "displayLoadingScreen": "Full Loading Screen",
       "generating": "Populating {completed}/{total}…",
       "generate": "Generate World Map",
+      "generateUsStates": "Generate 50-State Map",
       "stopHint": "Stop generation",
       "examples": {
         "alcohol": "Map the legality of alcohol by country in 1914",
@@ -87,7 +109,9 @@
     },
     "status": {
       "legendReady": "Legend ready ({count} indicators). Researching countries…",
+      "legendReadyUs": "Legend ready ({count} indicators). Researching states…",
       "populated": "Populated {completed}/{total} countries with {model}.",
+      "populatedUs": "Populated {completed}/{total} states with {model}.",
       "backend": {
         "planning": "Designing map legend & researching the topic…",
         "searching": "Researching: \"{query}\"",
@@ -98,16 +122,20 @@
       }
     },
     "errors": {
-      "missingApiKey": "AI provider API key is not configured. Add your provider API key to tesselmap-backend/.env and restart the backend."
+      "missingApiKey": "AI provider API key is not configured. Add your provider API key to tesselmap-backend/.env and restart the backend.",
+      "tooManyRegions": "AI generation is disabled above {limit} regions. This map has {count}. Turn off a break-up option or switch to the Countries scope."
     },
     "checklist": {
       "heading": "Coverage Checklist",
       "listAria": "Alphabetical country population list",
+      "listAriaUs": "Alphabetical state list",
       "filterPlaceholder": "Filter Afghanistan, Albania...",
+      "filterPlaceholderUs": "Filter California, Texas...",
       "filterAll": "All",
       "filterDone": "Done",
       "filterPending": "Pending",
-      "empty": "No matching countries."
+      "empty": "No matching countries.",
+      "emptyUs": "No matching states."
     },
     "loading": {
       "mapReady": "Map ready · {completed}/{total} countries populated",
@@ -124,6 +152,8 @@
     "defaults": {
       "title": "Untitled World Map",
       "subtitle": "Click any country or microstate pin to color it",
+      "usTitle": "Untitled US Map",
+      "usSubtitle": "Click any state to color it",
       "categoryA": "Category A",
       "categoryB": "Category B",
       "categoryC": "Category C",
@@ -131,6 +161,7 @@
     },
     "header": {
       "paintedCount": "{count} labeled · Drag ocean to pan, scroll to zoom",
+      "backToMaps": "Back to map gallery",
       "toolPaint": "Paint",
       "toolErase": "Erase",
       "toolInspect": "Inspect",
@@ -138,7 +169,7 @@
       "aiProgress": "AI {completed}/{total}",
       "undoHint": "Undo (Ctrl+Z)",
       "redoHint": "Redo (Ctrl+Y)",
-      "clearHint": "Clear all country colors",
+      "clearHint": "Clear all region colors",
       "resetHint": "Reset map"
     },
     "style": {
@@ -153,14 +184,16 @@
       "projectionNaturalEarth1": "Natural Earth (Default)",
       "projectionEqualEarth": "Equal Earth (Area-Accurate)",
       "projectionMercator": "Mercator",
+      "projectionAlbersUsa": "Albers USA (Composite)",
       "legendPosition": "Legend Position",
       "legendPositionBottomLeft": "Bottom Left",
       "legendPositionBottomRight": "Bottom Right",
       "legendPositionTopLeft": "Top Left",
       "legendPositionTopRight": "Top Right",
-      "visibilityHeading": "Visibility & Microstates",
+      "visibilityHeading": "Visibility",
       "toggleShowMicrostates": "Show microstate pins (43)",
       "toggleShowCountryNames": "Show country names",
+      "toggleShowStateNames": "Show state names",
       "subdivisionsHeading": "Break Up Countries",
       "subdivisionsHint": "Replace a country with its states, provinces, or nations. Each part becomes its own paintable region.",
       "toggleShowUsStates": "United States (50 states)",
@@ -181,7 +214,7 @@
     },
     "legend": {
       "heading": "Legend Categories",
-      "subheading": "Pick a brush color & label countries",
+      "subheading": "Pick a brush color & label regions",
       "emptyPrefix": "No categories yet. Click ",
       "emptyAction": "Add",
       "emptySuffix": " to create your first legend entry.",
@@ -214,7 +247,7 @@
       "paintHint": "Click to paint with active category",
       "microstateAria": "Microstate",
       "zoomHint": "Zoom to microstate on map",
-      "empty": "No matching countries found."
+      "empty": "No matching regions found."
     },
     "inspector": {
       "subheading": "Assign category & hover note",
@@ -227,7 +260,7 @@
       "legendHint": "Click to select brush"
     },
     "map": {
-      "canvasAria": "Interactive world choropleth map",
+      "canvasAria": "Interactive choropleth map",
       "zoomIn": "Zoom in",
       "zoomOut": "Zoom out",
       "resetView": "Reset zoom & pan"

@@ -16,6 +16,7 @@ interface AiCountryChecklistProps {
   items: AiCountryChecklistItem[];
   completed: number;
   total: number;
+  isUsStates?: boolean;
   onSelectCountry?: (iso3: string) => void;
 }
 
@@ -23,6 +24,7 @@ export function AiCountryChecklist({
   items,
   completed,
   total,
+  isUsStates = false,
   onSelectCountry,
 }: AiCountryChecklistProps) {
   const [filter, setFilter] = useState('');
@@ -63,7 +65,11 @@ export function AiCountryChecklist({
             type="search"
             value={filter}
             onChange={(e) => setFilter(e.target.value)}
-            placeholder={t('ai.checklist.filterPlaceholder')}
+            placeholder={t(
+              isUsStates
+                ? 'ai.checklist.filterPlaceholderUs'
+                : 'ai.checklist.filterPlaceholder',
+            )}
             className="w-full rounded-lg border border-slate-800 bg-slate-950 py-1 pr-2 pl-7 text-[11px] text-slate-100 placeholder:text-slate-500 focus:border-emerald-400 focus:outline-none"
           />
         </div>
@@ -87,7 +93,7 @@ export function AiCountryChecklist({
 
       <ul
         className="min-h-0 flex-1 space-y-1 overflow-y-auto pr-1 font-mono text-[11px]"
-        aria-label={t('ai.checklist.listAria')}
+        aria-label={t(isUsStates ? 'ai.checklist.listAriaUs' : 'ai.checklist.listAria')}
       >
         {visible.map((item) => (
           <li key={item.iso3}>
@@ -132,7 +138,7 @@ export function AiCountryChecklist({
         ))}
         {visible.length === 0 && (
           <li className="py-4 text-center font-sans text-xs text-slate-500">
-            {t('ai.checklist.empty')}
+            {t(isUsStates ? 'ai.checklist.emptyUs' : 'ai.checklist.empty')}
           </li>
         )}
       </ul>

@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import {
+  ArrowLeft,
   Download,
   Eraser,
-  Globe2,
   Loader2,
   MousePointerClick,
   Paintbrush,
@@ -12,6 +12,7 @@ import {
   Trash2,
   Undo2,
 } from 'lucide-react';
+import { AppBrand } from '../../../components/AppBrand';
 import type { WorldGeometryBundle } from '../../../geo/useWorldGeometry';
 import { useAiGenerationStore } from '../../ai/useAiGenerationStore';
 import { composeExportSvg } from '../export/composeExportSvg';
@@ -22,6 +23,7 @@ import { t, type MessageKey } from '../../../i18n';
 interface EditorHeaderProps {
   geometry: WorldGeometryBundle | null;
   onOpenPrompt?: () => void;
+  onBackToMaps: () => void;
 }
 
 const TOOLS: { id: EditorTool; labelKey: MessageKey; icon: typeof Paintbrush }[] = [
@@ -30,7 +32,7 @@ const TOOLS: { id: EditorTool; labelKey: MessageKey; icon: typeof Paintbrush }[]
   { id: 'inspect', labelKey: 'editor.header.toolInspect', icon: MousePointerClick },
 ];
 
-export function EditorHeader({ geometry, onOpenPrompt }: EditorHeaderProps) {
+export function EditorHeader({ geometry, onOpenPrompt, onBackToMaps }: EditorHeaderProps) {
   const [exporting, setExporting] = useState(false);
 
   const doc = useMapEditorStore((s) => s.doc);
@@ -72,20 +74,16 @@ export function EditorHeader({ geometry, onOpenPrompt }: EditorHeaderProps) {
   return (
     <header className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 bg-slate-950 px-4 py-2.5">
       <div className="flex items-center gap-2.5">
-        <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-emerald-400 to-green-500 text-slate-950">
-          <Globe2 className="h-4 w-4" />
-        </div>
-        <div>
-          <div className="flex items-center gap-2">
-            <span className="text-sm font-bold tracking-tight text-white">{t('app.name')}</span>
-            <span className="rounded-full border border-emerald-400/30 bg-emerald-400/10 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-300">
-              {t('app.betaBadge')}
-            </span>
-          </div>
-          <p className="text-[11px] text-slate-400">
-            {t('editor.header.paintedCount', { count: paintedCount })}
-          </p>
-        </div>
+        <button
+          type="button"
+          onClick={onBackToMaps}
+          aria-label={t('editor.header.backToMaps')}
+          title={t('editor.header.backToMaps')}
+          className="rounded-lg border border-slate-800 bg-slate-900 p-1.5 text-slate-300 transition hover:border-slate-700 hover:bg-slate-800 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-300"
+        >
+          <ArrowLeft className="h-4 w-4" />
+        </button>
+        <AppBrand subtitle={t('editor.header.paintedCount', { count: paintedCount })} />
       </div>
 
       <div className="flex flex-wrap items-center gap-2">

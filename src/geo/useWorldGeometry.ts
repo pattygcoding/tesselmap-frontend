@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
+  geoAlbersUsa,
   geoEqualEarth,
   geoMercator,
   geoNaturalEarth1,
@@ -10,7 +11,7 @@ import {
 import { feature } from 'topojson-client';
 import type { GeometryCollection, Topology } from 'topojson-specification';
 import type { Feature, FeatureCollection, Geometry, Polygon } from 'geojson';
-import type { ProjectionId } from '../lib/contract/mapContract';
+import type { BaseMapId, ProjectionId } from '../lib/contract/mapContract';
 import { enabledSubdivisionParents, type SubdivisionFlags } from '../lib/subdivisions';
 import type { LabelCandidate } from './labelLayout';
 import { MICROSTATES, MICROSTATE_MAP } from './microstates';
@@ -18,7 +19,7 @@ import { t } from '../i18n';
 
 export const MAP_VIEWBOX_WIDTH = 1200;
 export const MAP_VIEWBOX_HEIGHT = 640;
-const MAP_PADDING = 20;
+export const MAP_PADDING = 20;
 
 export interface CountryFeatureProperties {
   iso3: string;
@@ -173,9 +174,13 @@ export function createWorldProjection(
   width = MAP_VIEWBOX_WIDTH,
   height = MAP_VIEWBOX_HEIGHT,
   padding = MAP_PADDING,
+  worldProjection = true,
 ): GeoProjection {
   let projection: GeoProjection;
   switch (projectionId) {
+    case 'albersUsa':
+      projection = geoAlbersUsa();
+      break;
     case 'equalEarth':
       projection = geoEqualEarth();
       break;
@@ -188,7 +193,7 @@ export function createWorldProjection(
       break;
   }
 
-  if (projectionId === 'mercator') {
+  if (projectionId === 'mercator' && worldProjection) {
     const scale = (width - padding * 2) / (2 * Math.PI);
     projection
       .scale(scale)
@@ -231,6 +236,13 @@ function largestPartCentroid(
   return best;
 }
 
+export interface ProjectGeometryOptions {
+  /** World maps keep a fixed Mercator framing; fitted base maps (US states) use fitExtent. */
+  worldProjection?: boolean;
+  /** The US states map has no microstate pins; the world map does. */
+  includeMicrostates?: boolean;
+}
+
 export function projectWorldGeometry(
   fc: FeatureCollection<Geometry, CountryFeatureProperties>,
   projectionId: ProjectionId,
@@ -238,8 +250,17 @@ export function projectWorldGeometry(
   width = MAP_VIEWBOX_WIDTH,
   height = MAP_VIEWBOX_HEIGHT,
   padding = MAP_PADDING,
+  options: ProjectGeometryOptions = {},
 ): WorldGeometryBundle {
-  const projection = createWorldProjection(projectionId, fc, width, height, padding);
+  const { worldProjection = true, includeMicrostates = true } = options;
+  const projection = createWorldProjection(
+    projectionId,
+    fc,
+    width,
+    height,
+    padding,
+    worldProjection,
+  );
   const pathGen = geoPath(projection);
 
   const countries: ProjectedCountry[] = [];
@@ -291,24 +312,26 @@ export function projectWorldGeometry(
   }
 
   const microstatePins: ProjectedMicrostatePin[] = [];
-  for (const ms of MICROSTATES) {
-    const pt = projection([ms.lon, ms.lat]);
-    if (!pt || Number.isNaN(pt[0]) || Number.isNaN(pt[1])) continue;
-    microstatePins.push({
-      iso3: ms.iso3,
-      name: ms.name,
-      x: pt[0],
-      y: pt[1],
-      regionGroup: ms.regionGroup,
-    });
-    if (!nameByIso3.has(ms.iso3)) nameByIso3.set(ms.iso3, ms.name);
-    if (!catalogMap.has(ms.iso3)) {
-      catalogMap.set(ms.iso3, {
+  if (includeMicrostates) {
+    for (const ms of MICROSTATES) {
+      const pt = projection([ms.lon, ms.lat]);
+      if (!pt || Number.isNaN(pt[0]) || Number.isNaN(pt[1])) continue;
+      microstatePins.push({
         iso3: ms.iso3,
         name: ms.name,
-        isMicrostate: true,
+        x: pt[0],
+        y: pt[1],
         regionGroup: ms.regionGroup,
       });
+      if (!nameByIso3.has(ms.iso3)) nameByIso3.set(ms.iso3, ms.name);
+      if (!catalogMap.has(ms.iso3)) {
+        catalogMap.set(ms.iso3, {
+          iso3: ms.iso3,
+          name: ms.name,
+          isMicrostate: true,
+          regionGroup: ms.regionGroup,
+        });
+      }
     }
   }
 
@@ -328,13 +351,20 @@ export function projectWorldGeometry(
   };
 }
 
-export function useWorldGeometry(projectionId: ProjectionId, flags: SubdivisionFlags) {
+export function useWorldGeometry(
+  projectionId: ProjectionId,
+  flags: SubdivisionFlags,
+  baseMap: BaseMapId = 'world',
+) {
+  const isUsStates = baseMap === 'us_states';
   const showUsStates = flags.showUsStates;
   const showCanadaProvinces = flags.showCanadaProvinces;
   const showUkNations = flags.showUkNations;
   const showAustraliaStates = flags.showAustraliaStates;
-  const needsUsStates = showUsStates;
-  const needsSubdivisions = showCanadaProvinces || showUkNations || showAustraliaStates;
+  const needsWorld = !isUsStates;
+  const needsUsStates = isUsStates || showUsStates;
+  const needsSubdivisions =
+    !isUsStates && (showCanadaProvinces || showUkNations || showAustraliaStates);
 
   const [fc, setFc] = useState<FeatureCollection<Geometry, CountryFeatureProperties> | null>(
     cachedFeatureCollection,
@@ -346,12 +376,13 @@ export function useWorldGeometry(projectionId: ProjectionId, flags: SubdivisionF
     FeatureCollection<Geometry, SubdivisionFeatureProperties> | null
   >(cachedSubdivisionsFeatureCollection);
   const [error, setError] = useState<string | null>(null);
+  const [statesError, setStatesError] = useState<string | null>(null);
   const [statesUnavailable, setStatesUnavailable] = useState(false);
   const [subdivisionsUnavailable, setSubdivisionsUnavailable] = useState(false);
 
   useEffect(() => {
     let active = true;
-    if (fc) return;
+    if (!needsWorld || fc) return;
     loadWorldFeatureCollection()
       .then((loaded) => {
         if (active) setFc(loaded);
@@ -362,7 +393,7 @@ export function useWorldGeometry(projectionId: ProjectionId, flags: SubdivisionF
     return () => {
       active = false;
     };
-  }, [fc]);
+  }, [needsWorld, fc]);
 
   useEffect(() => {
     let active = true;
@@ -371,14 +402,22 @@ export function useWorldGeometry(projectionId: ProjectionId, flags: SubdivisionF
       .then((loaded) => {
         if (active) setStatesFc(loaded);
       })
-      .catch(() => {
-        // A missing state topology must not break the world map; the USA polygon is used instead.
-        if (active) setStatesUnavailable(true);
+      .catch((err: unknown) => {
+        // A missing state topology falls back to the USA polygon on world maps; on the
+        // US-only map it is a hard error because there is nothing else to draw.
+        if (active) {
+          setStatesUnavailable(true);
+          if (isUsStates) {
+            setStatesError(
+              err instanceof Error ? err.message : t('editor.geometry.loadFailed'),
+            );
+          }
+        }
       });
     return () => {
       active = false;
     };
-  }, [needsUsStates, statesFc, statesUnavailable]);
+  }, [needsUsStates, statesFc, statesUnavailable, isUsStates]);
 
   useEffect(() => {
     let active = true;
@@ -403,6 +442,7 @@ export function useWorldGeometry(projectionId: ProjectionId, flags: SubdivisionF
   );
 
   const subdivisionFeatures = useMemo(() => {
+    if (isUsStates) return null;
     const features: Feature<Geometry, SubdivisionFeatureProperties>[] = [];
     for (const source of [statesFc, subdivisionsFc]) {
       if (!source) continue;
@@ -415,16 +455,34 @@ export function useWorldGeometry(projectionId: ProjectionId, flags: SubdivisionF
       type: 'FeatureCollection',
       features,
     } satisfies FeatureCollection<Geometry, SubdivisionFeatureProperties>;
-  }, [statesFc, subdivisionsFc, activeParents]);
+  }, [isUsStates, statesFc, subdivisionsFc, activeParents]);
 
-  const geometry = useMemo(
-    () => (fc ? projectWorldGeometry(fc, projectionId, subdivisionFeatures) : null),
-    [fc, projectionId, subdivisionFeatures],
-  );
+  const geometry = useMemo(() => {
+    if (isUsStates) {
+      return statesFc
+        ? projectWorldGeometry(
+            statesFc,
+            'albersUsa',
+            null,
+            MAP_VIEWBOX_WIDTH,
+            MAP_VIEWBOX_HEIGHT,
+            MAP_PADDING,
+            { worldProjection: false, includeMicrostates: false },
+          )
+        : null;
+    }
+    return fc ? projectWorldGeometry(fc, projectionId, subdivisionFeatures) : null;
+  }, [isUsStates, statesFc, fc, projectionId, subdivisionFeatures]);
 
-  const loading =
-    !geometry ||
-    (needsUsStates && !statesFc && !statesUnavailable) ||
-    (needsSubdivisions && !subdivisionsFc && !subdivisionsUnavailable);
-  return { geometry, featureCollection: fc, loading, error };
+  const loading = isUsStates
+    ? !statesFc && !statesUnavailable
+    : !geometry ||
+      (needsUsStates && !statesFc && !statesUnavailable) ||
+      (needsSubdivisions && !subdivisionsFc && !subdivisionsUnavailable);
+  return {
+    geometry,
+    featureCollection: isUsStates ? null : fc,
+    loading,
+    error: isUsStates ? statesError : error,
+  };
 }

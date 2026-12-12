@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { Sparkles } from 'lucide-react';
 import { useAiGenerationStore } from './useAiGenerationStore';
+import { useMapEditorStore } from '../editor/store/useMapEditorStore';
 import { AiPromptForm } from './AiPromptForm';
 import { AiCountryChecklist } from './AiCountryChecklist';
 import { t } from '../../i18n';
@@ -21,6 +22,7 @@ export function AiPromptPanel({ onSelectCountry }: AiPromptPanelProps) {
   const checklist = useAiGenerationStore((s) => s.checklist);
   const error = useAiGenerationStore((s) => s.error);
   const refreshBackendStatus = useAiGenerationStore((s) => s.refreshBackendStatus);
+  const baseMap = useMapEditorStore((s) => s.doc.baseMap);
 
   useEffect(() => {
     void refreshBackendStatus();
@@ -85,6 +87,7 @@ export function AiPromptPanel({ onSelectCountry }: AiPromptPanelProps) {
         items={checklist}
         completed={completed}
         total={total}
+        isUsStates={baseMap === 'us_states'}
         onSelectCountry={onSelectCountry}
       />
     </div>

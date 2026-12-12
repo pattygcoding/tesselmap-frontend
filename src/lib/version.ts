@@ -9,4 +9,4 @@
  * Bump this constant with every shipped change (same convention as the Takeoff Engine footer).
  * The channel word ("alpha") is UI copy and lives in `en.json` under `app.versionLabel`.
  */
-export const APP_VERSION = 'v26.1212.3';
+export const APP_VERSION = 'v26.1212.7';

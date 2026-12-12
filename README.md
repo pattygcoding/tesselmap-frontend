@@ -10,6 +10,8 @@
 
 **TesselMap** is a web-based choropleth map builder (similar to MapChart) where users auto-populate a canonical world map — optionally broken up into US states, Canadian provinces, UK nations, or Australian states — using natural-language prompts (for example, *"Map the legality of alcohol by country in 1914"*), then click regions to manually refine colors, edit legend labels, attach contextual notes, and export high-resolution PNG/SVG images.
 
+The app opens on a map gallery (`#/`) with cards for the World Map and a 50-state US map. The editors live at `#/map/world` and `#/map/us-states`; each map type keeps its own draft in `localStorage`. The 50-state map uses an **Albers USA composite projection**, with Alaska and Hawaii inset at the bottom-left instead of stretched across a world projection. Hash routing keeps deep links, reloads, and browser back/forward navigation working on static hosting.
+
 This is the **public frontend repository** (`tesselmap-frontend`). The API, LLM orchestration, and Paddle webhook backend lives in the private companion repository (`pattygcoding/tesselmap-backend`).
 
 ---
@@ -48,7 +50,7 @@ Start here before writing any code:
 
 ## Core Product Pillars
 
-1. **Prompt-to-Map Auto-Population** — Natural-language prompts map canonical region IDs (`ISO-3` for countries, `USPS` 2-letter codes for US states, `ISO 3166-2` for Canadian provinces, UK nations, and Australian states) to legend categories, hex colors, and per-region hover notes. The LLM never generates geometry.
+1. **Prompt-to-Map Auto-Population** — Natural-language prompts map canonical region IDs (`ISO-3` for countries, `USPS` 2-letter codes for US states, `ISO 3166-2` for Canadian provinces, UK nations, and Australian states) to legend categories, hex colors, and per-region hover notes. The LLM never generates geometry. AI runs are hard-capped at **500 regions**: above that the Generate button is disabled (and the backend rejects the request), because classifying hundreds of tiny shapes is unreliable and expensive.
 2. **Historical & Ambiguous Prompt Support** — Built-in map-level `caveat` banner + per-region `note` metadata explain modern-border vs. historical-entity mismatches (e.g., 1914 Russian/Ottoman/Austro-Hungarian Empires mapped onto modern ISO-3 borders) without hallucinating invalid region IDs.
 3. **Hybrid Click-to-Paint Manual Editing** — Instant local click/drag painting, legend CRUD, title/subtitle/caveat toggles, and command-based undo/redo with zero server round-trips during painting. Legend colors and canvas colors (background, unassigned areas, borders) use the same in-app gradient picker (saturation/brightness field + hue strip + hex entry) with a "recent colors" row persisted in `localStorage`. An optional **Show country names** layer labels regions with collision-aware placement: names stay a constant screen size, split apart as the map zooms, skip overlapping regions, and carry into PNG/SVG exports. Optional **Break up countries** modes replace the United States (50 states, `us-states-10m-usps.json`), Canada (13 provinces and territories), the United Kingdom (4 nations), and/or Australia (8 states and territories) with their own paintable shapes from `subdivisions-50m-iso3166.json`, and the AI classifies each part separately.
 4. **Tiered High-Resolution Export** — Client-side SVG serialization and high-DPI PNG rasterization (`2x`/`3x`) with a subtle `made with tesselmap.com` watermark on the Free tier and watermark-free PNG + clean SVG on Pro.

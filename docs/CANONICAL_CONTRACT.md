@@ -21,7 +21,7 @@ Because the frontend and backend live in separate repositories, this contract is
 | `baseMap` | Canonical Region ID Scheme | Canonical Count | Examples | TopoJSON Source Basis |
 | :--- | :--- | :--- | :--- | :--- |
 | `world` | **ISO 3166-1 alpha-3** (`^[A-Z]{3}$`) + explicit territory exceptions (`XKX` Kosovo, `TWN` Taiwan, `PSE` Palestine) normalized at build time | ~177–195 polygons (exact allowlist pinned in `world-v1` registry) | `USA`, `FRA`, `RUS`, `TUR`, `POL`, `BRA` | Natural Earth 110m (50m optional later), pre-processed so every feature `id` is ISO-3 uppercase |
-| `us_states` | **USPS 2-letter postal code** (`^[A-Z]{2}$`) with deterministic FIPS mapping table (`01`–`56`) | 51 (`50` states + `DC`) | `CA`, `TX`, `NY`, `FL`, `DC` | US Census Cartographic Boundary (`us-atlas` `states-10m.json`), pre-processed with `id: "CA"` and `properties.fips: "06"` |
+| `us_states` | **USPS 2-letter postal code** (`^[A-Z]{2}$`) with deterministic FIPS mapping table (`01`–`56`) | 50 (`50` states; DC and territories excluded) | `CA`, `TX`, `NY`, `FL`, `AK` | US Census Cartographic Boundary (`us-atlas` `states-10m.json`), filtered to the 50 states and pre-processed with `id: "CA"` |
 
 > **Why USPS codes over raw FIPS strings for `us_states`?** LLMs have near-100% accuracy on USPS 2-letter state codes (`NY`, `FL`, `CA`) and occasionally confuse leading-zero FIPS codes (`06` vs `6`). The backend uses USPS codes as the canonical key and maintains a deterministic FIPS-to-USPS normalizer during LLM sanitization.
 
@@ -124,7 +124,7 @@ Because the frontend and backend live in separate repositories, this contract is
 | :--- | :--- | :--- | :--- |
 | `schemaVersion` | `1` (literal integer) | Yes | Must equal `1` for MVP |
 | `baseMap` | `"world" \| "us_states"` | Yes | Enum validated against pinned map registry |
-| `projection` | `"naturalEarth1" \| "mercator" \| "equalEarth" \| "albersUsa"` | Yes | `albersUsa` for `us_states`; `naturalEarth1` default for `world` |
+| `projection` | `"naturalEarth1" \| "mercator" \| "equalEarth" \| "albersUsa"` | Yes | `naturalEarth1` default for world maps; `albersUsa` for the 50-state map (Alaska/Hawaii insets) |
 | `title` | `string` | Yes | `1..120` chars, trimmed plain text (no raw HTML) |
 | `subtitle` | `string \| null` | No | `0..200` chars |
 | `caveat` | `string \| null` | No | `0..500` chars; populated for historical, disputed, or estimated prompts |

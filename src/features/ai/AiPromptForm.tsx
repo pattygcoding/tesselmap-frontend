@@ -1,5 +1,12 @@
 import { AlertTriangle, Brain, Flag, Globe2, Loader2, Square, Wand2 } from 'lucide-react';
 import { useAiGenerationStore } from './useAiGenerationStore';
+import { useMapEditorStore } from '../editor/store/useMapEditorStore';
+import {
+  AI_REGION_LIMIT,
+  isOverAiRegionLimit,
+  regionTotalForScope,
+  US_STATE_COUNT,
+} from '../../lib/subdivisions';
 import { t, type MessageKey } from '../../i18n';
 
 const EXAMPLE_KEYS: MessageKey[] = [
@@ -10,6 +17,18 @@ const EXAMPLE_KEYS: MessageKey[] = [
 ];
 export function AiPromptForm() {
   const s = useAiGenerationStore();
+  const baseMap = useMapEditorStore((state) => state.doc.baseMap);
+
+  const regionCount =
+    baseMap === 'us_states'
+      ? US_STATE_COUNT
+      : regionTotalForScope(s.scope, {
+          showUsStates: s.includeUsStates,
+          showCanadaProvinces: s.includeCanadaProvinces,
+          showUkNations: s.includeUkNations,
+          showAustraliaStates: s.includeAustraliaStates,
+        });
+  const overRegionLimit = isOverAiRegionLimit(regionCount);
 
   const breakUpOptions: ReadonlyArray<{
     id: string;
@@ -117,16 +136,22 @@ export function AiPromptForm() {
             <span title={t('ai.form.reasoningHint')}>{t('ai.form.reasoning')}</span>
           </label>
 
-          <select
-            aria-label={t('ai.form.scopeAria')}
-            value={s.scope}
-            disabled={s.isGenerating}
-            onChange={(e) => s.setScope(e.target.value as 'countries' | 'all_regions')}
-            className="rounded-lg border border-slate-800 bg-slate-900 px-2 py-1 text-[11px] text-slate-200 focus:border-emerald-400 focus:outline-none"
-          >
-            <option value="countries">{t('ai.form.scopeCountries')}</option>
-            <option value="all_regions">{t('ai.form.scopeAllRegions')}</option>
-          </select>
+          {baseMap === 'us_states' ? (
+            <div className="flex items-center rounded-lg border border-slate-800 bg-slate-900 px-2 py-1 text-[11px] text-slate-300">
+              {t('ai.form.scopeUsStates')}
+            </div>
+          ) : (
+            <select
+              aria-label={t('ai.form.scopeAria')}
+              value={s.scope}
+              disabled={s.isGenerating}
+              onChange={(e) => s.setScope(e.target.value as 'countries' | 'all_regions')}
+              className="rounded-lg border border-slate-800 bg-slate-900 px-2 py-1 text-[11px] text-slate-200 focus:border-emerald-400 focus:outline-none"
+            >
+              <option value="countries">{t('ai.form.scopeCountries')}</option>
+              <option value="all_regions">{t('ai.form.scopeAllRegions')}</option>
+            </select>
+          )}
 
           <select
             aria-label={t('ai.form.displayModeAria')}
@@ -139,31 +164,53 @@ export function AiPromptForm() {
           </select>
         </div>
 
-        <fieldset className="rounded-xl border border-slate-800 bg-slate-950/80 p-2">
-          <legend className="flex items-center gap-1 px-1 text-[10px] font-semibold tracking-wide text-slate-500 uppercase">
-            <Flag className="h-3 w-3 text-emerald-400" />
-            {t('ai.form.breakUpHeading')}
-          </legend>
-          <div className="grid grid-cols-2 gap-x-2 gap-y-1 text-[11px]">
-            {breakUpOptions.map(({ id, labelKey, hintKey, checked, onChange }) => (
-              <label key={id} className="flex cursor-pointer items-center gap-1.5 text-slate-300">
-                <input
-                  type="checkbox"
-                  checked={checked}
-                  disabled={s.isGenerating}
-                  onChange={(e) => onChange(e.target.checked)}
-                  className="h-3.5 w-3.5 accent-emerald-500"
-                />
-                <span title={t(hintKey)}>{t(labelKey)}</span>
-              </label>
-            ))}
+        {baseMap === 'world' && (
+          <fieldset className="rounded-xl border border-slate-800 bg-slate-950/80 p-2">
+            <legend className="flex items-center gap-1 px-1 text-[10px] font-semibold tracking-wide text-slate-500 uppercase">
+              <Flag className="h-3 w-3 text-emerald-400" />
+              {t('ai.form.breakUpHeading')}
+            </legend>
+            <div className="grid grid-cols-2 gap-x-2 gap-y-1 text-[11px]">
+              {breakUpOptions.map(({ id, labelKey, hintKey, checked, onChange }) => (
+                <label key={id} className="flex cursor-pointer items-center gap-1.5 text-slate-300">
+                  <input
+                    type="checkbox"
+                    checked={checked}
+                    disabled={s.isGenerating}
+                    onChange={(e) => onChange(e.target.checked)}
+                    className="h-3.5 w-3.5 accent-emerald-500"
+                  />
+                  <span title={t(hintKey)}>{t(labelKey)}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        )}
+
+        <p
+          className={`text-[10px] ${overRegionLimit ? 'font-semibold text-amber-300' : 'text-slate-500'}`}
+        >
+          {t('ai.form.regionBudget', { count: regionCount, limit: AI_REGION_LIMIT })}
+        </p>
+
+        {overRegionLimit && (
+          <div
+            role="alert"
+            className="flex items-start gap-2 rounded-lg border border-amber-500/40 bg-amber-500/10 p-2.5 text-[11px] text-amber-200"
+          >
+            <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-400" />
+            <span>
+              {t('ai.errors.tooManyRegions', { count: regionCount, limit: AI_REGION_LIMIT })}
+            </span>
           </div>
-        </fieldset>
+        )}
 
         <div className="flex gap-2">
           <button
             type="submit"
-            disabled={s.isGenerating || s.prompt.trim().length < 3}
+            disabled={
+              s.isGenerating || s.prompt.trim().length < 3 || overRegionLimit
+            }
             className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-emerald-500 to-green-500 px-3 py-2 text-xs font-bold text-slate-950 shadow-md transition hover:brightness-110 disabled:opacity-45"
           >
             {s.isGenerating ? (
@@ -174,7 +221,7 @@ export function AiPromptForm() {
             ) : (
               <>
                 <Wand2 className="h-3.5 w-3.5" />
-                {t('ai.form.generate')}
+                {baseMap === 'us_states' ? t('ai.form.generateUsStates') : t('ai.form.generate')}
               </>
             )}
           </button>

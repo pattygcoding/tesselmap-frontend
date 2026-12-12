@@ -34,6 +34,21 @@ export const REGION_DELTA_BY_SUBDIVISION: Record<SubdivisionKey, number> = {
   showAustraliaStates: 7,
 };
 
+/** The 50-state map has exactly this many AI regions. */
+export const US_STATE_COUNT = 50;
+
+/**
+ * Hard cap on the number of regions an AI run may color. Above this, generation is
+ * disabled (client + server) because classifying hundreds of tiny shapes is unreliable
+ * and expensive. Current maps top out at 302 regions, so the cap leaves headroom for
+ * future maps (e.g. counties).
+ */
+export const AI_REGION_LIMIT = 500;
+
+export function isOverAiRegionLimit(regionCount: number): boolean {
+  return regionCount > AI_REGION_LIMIT;
+}
+
 export const NO_SUBDIVISIONS: SubdivisionFlags = {
   showUsStates: false,
   showCanadaProvinces: false,

@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
+import type { CanonicalMapDocument } from '../lib/contract/mapContract';
 import { createDefaultMapDocument } from '../features/editor/store/mapDefaults';
 import { useMapEditorStore } from '../features/editor/store/useMapEditorStore';
 import { useAiGenerationStore } from '../features/ai/useAiGenerationStore';
@@ -18,7 +19,7 @@ function paintedDocument() {
   };
 }
 
-function resetEditor(doc = paintedDocument()) {
+function resetEditor(doc: CanonicalMapDocument = paintedDocument()) {
   useMapEditorStore.setState({
     doc,
     past: [],
@@ -118,6 +119,15 @@ describe('AI run blank-canvas reset', () => {
     ).toBe(204);
     expect(regionTotalForScope('countries', all)).toBe(268);
     expect(regionTotalForScope('all_regions', all)).toBe(302);
+  });
+
+  it('blanks a 50-state map while keeping its base map', () => {
+    resetEditor(createDefaultMapDocument('us_states'));
+    useMapEditorStore.getState().beginAiRun();
+
+    expect(useMapEditorStore.getState().doc.baseMap).toBe('us_states');
+    expect(useMapEditorStore.getState().doc.regions).toEqual({});
+    expect(useMapEditorStore.getState().doc.legend).toEqual([]);
   });
 
   it('reuses the original undo baseline when a second run starts', () => {

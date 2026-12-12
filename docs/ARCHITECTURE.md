@@ -70,7 +70,7 @@
 ## 2. Canonical Map JSON Contract
 
 Full schema, field validation rules, LLM wire format, and the 1914 alcohol legality reference payload live in [`docs/CANONICAL_CONTRACT.md`](./CANONICAL_CONTRACT.md). Key highlights:
-- `schemaVersion: 1`, `baseMap: "world"`, `projection`, `title`, `subtitle`, `caveat`, `display` toggles/colors, `legend[]` (`id`, `label`, `color`, `description`), `regions` keyed by canonical region ID (`ISO-3`, `USPS` for US states, or `ISO 3166-2` for Canadian/UK/Australian subdivisions) with `{ categoryId, note }`, and optional `aiMetadata`.
+- `schemaVersion: 1`, `baseMap: "world" | "us_states"`, `projection`, `title`, `subtitle`, `caveat`, `display` toggles/colors, `legend[]` (`id`, `label`, `color`, `description`), `regions` keyed by canonical region ID (`ISO-3`, `USPS` for US states, or `ISO 3166-2` for Canadian/UK/Australian subdivisions) with `{ categoryId, note }`, and optional `aiMetadata`.
 - Zero geometry ever crosses the API; region colors derive dynamically from `legend[].color` via `categoryId`.
 
 ---

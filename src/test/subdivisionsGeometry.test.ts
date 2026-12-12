@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import type { FeatureCollection, Geometry } from 'geojson';
 import {
+  MAP_PADDING,
+  MAP_VIEWBOX_HEIGHT,
+  MAP_VIEWBOX_WIDTH,
   projectWorldGeometry,
   type CountryFeatureProperties,
   type SubdivisionFeatureProperties,
@@ -102,5 +105,23 @@ describe('Subdivision geometry', () => {
       'CAN',
       'FRA',
     ]);
+  });
+
+  it('projects the US states alone as a fitted base map without world pins', () => {
+    const bundle = projectWorldGeometry(
+      subdivisions,
+      'naturalEarth1',
+      null,
+      MAP_VIEWBOX_WIDTH,
+      MAP_VIEWBOX_HEIGHT,
+      MAP_PADDING,
+      { worldProjection: false, includeMicrostates: false },
+    );
+
+    expect(bundle.countries.map((country) => country.iso3)).toEqual(['CA', 'CA-ON']);
+    expect(bundle.countries.every((country) => country.d.length > 0)).toBe(true);
+    expect(bundle.subdivisions).toEqual([]);
+    expect(bundle.microstatePins).toEqual([]);
+    expect(bundle.labelCandidates.map((candidate) => candidate.iso3)).toEqual(['CA', 'CA-ON']);
   });
 });

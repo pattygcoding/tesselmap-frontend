@@ -1,6 +1,6 @@
-export type BaseMapId = 'world';
+export type BaseMapId = 'world' | 'us_states';
 
-export type ProjectionId = 'naturalEarth1' | 'equalEarth' | 'mercator';
+export type ProjectionId = 'naturalEarth1' | 'equalEarth' | 'mercator' | 'albersUsa';
 
 export type LegendPosition =
   | 'bottom-left'

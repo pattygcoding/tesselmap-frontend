@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import type {
+  BaseMapId,
   CanonicalMapDocument,
   LegendCategory,
   LegendPosition,
@@ -63,6 +64,8 @@ export interface MapEditorState {
   clearAllRegions: () => void;
   resetMap: () => void;
   loadDocument: (doc: CanonicalMapDocument) => void;
+  /** Switches to another map type's saved draft (world vs. 50 states). */
+  loadMapDocument: (baseMap: BaseMapId) => void;
   /** Blanks the canvas before an AI run paints into it. Undo returns to the pre-run map. */
   beginAiRun: (flags?: Partial<SubdivisionFlags>) => void;
   /** Clears the run baseline after a failure or cancellation so normal edits resume history. */
@@ -270,12 +273,31 @@ export const useMapEditorStore = create<MapEditorState>((set, get) => {
     },
 
     resetMap: () => {
-      const fresh = createDefaultMapDocument();
+      const baseMap = get().doc.baseMap;
+      const fresh = createDefaultMapDocument(baseMap);
       commitDoc(fresh, { activeCategoryId: fresh.legend[0]?.id ?? null, selectedRegionId: null });
     },
 
     loadDocument: (doc) =>
       commitDoc(doc, { activeCategoryId: doc.legend[0]?.id ?? null, selectedRegionId: null }),
+
+    loadMapDocument: (baseMap) => {
+      const state = get();
+      if (state.doc.baseMap === baseMap) return;
+      persistDocument(state.doc);
+      const doc = loadSavedDocument(baseMap);
+      set({
+        doc,
+        past: [],
+        future: [],
+        activeTool: 'paint',
+        activeCategoryId: doc.legend[0]?.id ?? null,
+        selectedRegionId: null,
+        hoveredRegionId: null,
+        strokeSnapshot: null,
+        aiRunBaseline: null,
+      });
+    },
 
     beginAiRun: (flags) => {
       const state = get();
@@ -339,7 +361,8 @@ export const useMapEditorStore = create<MapEditorState>((set, get) => {
       const state = get();
       const mergedDoc: CanonicalMapDocument = {
         ...finalDoc,
-        projection: state.doc.projection,
+        projection:
+          finalDoc.baseMap === 'us_states' ? 'albersUsa' : state.doc.projection,
         display: {
           ...state.doc.display,
           showTitle: true,

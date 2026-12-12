@@ -1,5 +1,5 @@
-import type { CanonicalMapDocument, LegendCategory } from '../../lib/contract/mapContract';
-import { t } from '../../i18n';
+import type { BaseMapId, CanonicalMapDocument, LegendCategory } from '../../lib/contract/mapContract';
+import { t, type MessageKey } from '../../i18n';
 
 export type CoverageScope = 'countries' | 'all_regions';
 
@@ -115,6 +115,7 @@ export function parseSseFrame(frame: string): MapStreamEvent | null {
 
 export async function streamAiMapGeneration(params: {
   prompt: string;
+  baseMap: BaseMapId;
   scope: CoverageScope;
   includeUsStates: boolean;
   includeCanadaProvinces: boolean;
@@ -130,6 +131,7 @@ export async function streamAiMapGeneration(params: {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       prompt: params.prompt,
+      baseMap: params.baseMap,
       scope: params.scope,
       includeUsStates: params.includeUsStates,
       includeCanadaProvinces: params.includeCanadaProvinces,
@@ -145,9 +147,18 @@ export async function streamAiMapGeneration(params: {
     const bodyText = await res.text().catch(() => '');
     let message = t('ai.stream.requestFailed', { status: res.status });
     try {
-      const parsed = JSON.parse(bodyText) as { message?: string | string[] };
-      if (typeof parsed.message === 'string') message = parsed.message;
-      else if (Array.isArray(parsed.message)) message = parsed.message.join('; ');
+      const parsed = JSON.parse(bodyText) as {
+        message?: string | string[];
+        messageKey?: string;
+        messageParams?: Record<string, string | number>;
+      };
+      if (parsed.messageKey) {
+        message = t(parsed.messageKey as MessageKey, parsed.messageParams);
+      } else if (typeof parsed.message === 'string') {
+        message = parsed.message;
+      } else if (Array.isArray(parsed.message)) {
+        message = parsed.message.join('; ');
+      }
     } catch {
       if (bodyText) message = bodyText.slice(0, 220);
     }

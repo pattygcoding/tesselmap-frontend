@@ -71,6 +71,7 @@ const INPUT_CLS =
 
 export function StylePanel() {
   const doc = useMapEditorStore((s) => s.doc);
+  const baseMap = doc.baseMap;
   const [openColorKey, setOpenColorKey] = useState<DisplayColorKey | null>(null);
   const setTitle = useMapEditorStore((s) => s.setTitle);
   const setSubtitle = useMapEditorStore((s) => s.setSubtitle);
@@ -115,20 +116,29 @@ export function StylePanel() {
         <h2 className="text-[11px] font-bold tracking-wider text-slate-400 uppercase">
           {t('editor.style.layoutHeading')}
         </h2>
-        <label className="block space-y-1">
-          <span className="text-slate-300">{t('editor.style.projection')}</span>
-          <select
-            value={doc.projection}
-            onChange={(e) => setProjection(e.target.value as ProjectionId)}
-            className={INPUT_CLS}
-          >
-            {PROJECTIONS.map((p) => (
-              <option key={p.id} value={p.id}>
-                {t(p.labelKey)}
-              </option>
-            ))}
-          </select>
-        </label>
+        {baseMap === 'us_states' ? (
+          <div className="block space-y-1">
+            <span className="text-slate-300">{t('editor.style.projection')}</span>
+            <div className={`${INPUT_CLS} flex items-center text-slate-300`}>
+              {t('editor.style.projectionAlbersUsa')}
+            </div>
+          </div>
+        ) : (
+          <label className="block space-y-1">
+            <span className="text-slate-300">{t('editor.style.projection')}</span>
+            <select
+              value={doc.projection}
+              onChange={(e) => setProjection(e.target.value as ProjectionId)}
+              className={INPUT_CLS}
+            >
+              {PROJECTIONS.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {t(p.labelKey)}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
         <label className="block space-y-1">
           <span className="text-slate-300">{t('editor.style.legendPosition')}</span>
           <select
@@ -149,9 +159,15 @@ export function StylePanel() {
         <h2 className="text-[11px] font-bold tracking-wider text-slate-400 uppercase">
           {t('editor.style.visibilityHeading')}
         </h2>
-        {TOGGLES.map(({ key, labelKey }) => (
+        {TOGGLES.filter(
+          ({ key }) => baseMap === 'world' || key !== 'showMicrostates',
+        ).map(({ key, labelKey }) => (
           <label key={key} className="flex cursor-pointer items-center justify-between gap-2 py-0.5">
-            <span className="text-slate-300">{t(labelKey)}</span>
+            <span className="text-slate-300">
+              {key === 'showCountryNames' && baseMap === 'us_states'
+                ? t('editor.style.toggleShowStateNames')
+                : t(labelKey)}
+            </span>
             <input
               type="checkbox"
               checked={doc.display[key]}
@@ -162,25 +178,27 @@ export function StylePanel() {
         ))}
       </section>
 
-      <section className="space-y-1.5">
-        <h2 className="text-[11px] font-bold tracking-wider text-slate-400 uppercase">
-          {t('editor.style.subdivisionsHeading')}
-        </h2>
-        <p className="text-[10px] leading-snug text-slate-500">
-          {t('editor.style.subdivisionsHint')}
-        </p>
-        {SUBDIVISION_TOGGLES.map(({ key, labelKey }) => (
-          <label key={key} className="flex cursor-pointer items-center justify-between gap-2 py-0.5">
-            <span className="text-slate-300">{t(labelKey)}</span>
-            <input
-              type="checkbox"
-              checked={doc.display[key]}
-              onChange={(e) => updateDisplay({ [key]: e.target.checked })}
-              className="h-4 w-4 rounded border-slate-700 bg-slate-900 accent-emerald-500"
-            />
-          </label>
-        ))}
-      </section>
+      {baseMap === 'world' && (
+        <section className="space-y-1.5">
+          <h2 className="text-[11px] font-bold tracking-wider text-slate-400 uppercase">
+            {t('editor.style.subdivisionsHeading')}
+          </h2>
+          <p className="text-[10px] leading-snug text-slate-500">
+            {t('editor.style.subdivisionsHint')}
+          </p>
+          {SUBDIVISION_TOGGLES.map(({ key, labelKey }) => (
+            <label key={key} className="flex cursor-pointer items-center justify-between gap-2 py-0.5">
+              <span className="text-slate-300">{t(labelKey)}</span>
+              <input
+                type="checkbox"
+                checked={doc.display[key]}
+                onChange={(e) => updateDisplay({ [key]: e.target.checked })}
+                className="h-4 w-4 rounded border-slate-700 bg-slate-900 accent-emerald-500"
+              />
+            </label>
+          ))}
+        </section>
+      )}
 
       <section className="space-y-2">
         <h2 className="text-[11px] font-bold tracking-wider text-slate-400 uppercase">

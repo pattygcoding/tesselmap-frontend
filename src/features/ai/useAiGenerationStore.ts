@@ -9,7 +9,14 @@ import {
 } from './aiStreamClient';
 import { applyAiStreamEvent } from './aiStreamReducer';
 import { AI_MODEL_LABEL } from './aiBranding';
-import { regionTotalForScope, type SubdivisionFlags } from '../../lib/subdivisions';
+import type { BaseMapId } from '../../lib/contract/mapContract';
+import {
+  AI_REGION_LIMIT,
+  isOverAiRegionLimit,
+  regionTotalForScope,
+  US_STATE_COUNT,
+  type SubdivisionFlags,
+} from '../../lib/subdivisions';
 import { t } from '../../i18n';
 
 export type LoadingDisplayMode = 'realtime' | 'loading_screen';
@@ -147,6 +154,19 @@ export const useAiGenerationStore = create<AiGenerationState>((set, get) => ({
       return;
     }
 
+    const baseMap: BaseMapId = useMapEditorStore.getState().doc.baseMap;
+    const flags = subdivisionFlags(state);
+    const regionTotal =
+      baseMap === 'us_states' ? US_STATE_COUNT : regionTotalForScope(state.scope, flags);
+    if (isOverAiRegionLimit(regionTotal)) {
+      const message = t('ai.errors.tooManyRegions', {
+        count: regionTotal,
+        limit: AI_REGION_LIMIT,
+      });
+      set({ error: message, statusMessage: message, phase: 'error' });
+      return;
+    }
+
     activeAbortController?.abort();
     const controller = new AbortController();
     activeAbortController = controller;
@@ -154,8 +174,7 @@ export const useAiGenerationStore = create<AiGenerationState>((set, get) => ({
     // The new run owns the canvas: blank it before the request so the previous map cannot linger
     // while the backend connects or researches. Undo still returns to this snapshot.
     const preRunSnapshot = useMapEditorStore.getState().doc;
-    const flags = subdivisionFlags(state);
-    useMapEditorStore.getState().beginAiRun(flags);
+    useMapEditorStore.getState().beginAiRun(baseMap === 'world' ? flags : undefined);
 
     let receivedComplete = false;
 
@@ -165,7 +184,7 @@ export const useAiGenerationStore = create<AiGenerationState>((set, get) => ({
       phase: 'planning',
       statusMessage: t('ai.store.connecting', { model: AI_MODEL_LABEL }),
       completed: 0,
-      total: regionTotalForScope(state.scope, flags),
+      total: regionTotal,
       startedAt: Date.now(),
       durationMs: null,
       lastCountry: null,
@@ -178,8 +197,9 @@ export const useAiGenerationStore = create<AiGenerationState>((set, get) => ({
     try {
       await streamAiMapGeneration({
         prompt: promptText,
+        baseMap,
         scope: state.scope,
-        includeUsStates: state.includeUsStates,
+        includeUsStates: baseMap === 'world' ? state.includeUsStates : false,
         includeCanadaProvinces: state.includeCanadaProvinces,
         includeUkNations: state.includeUkNations,
         includeAustraliaStates: state.includeAustraliaStates,
