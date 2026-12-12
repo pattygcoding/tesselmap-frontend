@@ -1,0 +1,118 @@
+# Deployment, Hosting, Secrets & Billing Runbook
+
+This document captures the hosting strategy, Infisical secrets workflow, Render deployment configuration, and Paddle Billing integration checklist across `tesselmap-frontend` and `tesselmap-backend`.
+
+---
+
+## 1. Frontend Hosting Recommendation: Render Static Sites vs. Firebase Hosting (vs. GitHub Pages Beta)
+
+### Current Pre-Alpha / Beta Hosting
+- **`https://beta.pattygcoding.com`** points via DNS `CNAME` to `pattygcoding.github.io`, publishing the Hello World placeholder directly from `tesselmap-frontend` via GitHub Actions → GitHub Pages.
+- Ideal for zero-cost pre-alpha previews on your existing domain.
+
+### Production Recommendation: **Firebase Hosting** (Preferred over Render Static Sites)
+
+| Criterion | **Firebase Hosting** (Recommended) | **Render Static Sites** |
+| :--- | :--- | :--- |
+| **Global CDN & Rollbacks** | Global CDN with instant atomic rollbacks & preview channels | Global CDN (Cloudflare), solid static performance |
+| **Firebase Auth Synergy** | **Key advantage:** Hosting on the same domain or using `/__/auth/*` eliminates third-party cookie / Safari ITP issues during Google OAuth redirects/popups | Requires custom auth domain DNS workaround or third-party auth domain |
+| **SPA Rewrites & Headers** | Native `firebase.json` rewrites (`** -> /index.html`) and fine-grained `Cache-Control` per path (`immutable` for `/assets/*` & `/topo/*`, `no-cache` for `index.html`) | Supports redirect/rewrite and header rules |
+| **PR Previews** | First-class preview channels via `FirebaseExtended/action-hosting-deploy` | Built-in PR previews |
+| **Operational Footprint** | Already running Firebase Auth + Firestore — keeps frontend, auth domain, and DB in one Firebase project | Consolidates frontend + backend under Render |
+
+**Verdict:**
+- **Now (Planning / Beta):** Keep `beta.pattygcoding.com` on GitHub Pages while building Phase 1.
+- **Production (`tesselmap.com`):** Use **Firebase Hosting** for `tesselmap-frontend` and **Render Web Service** (`api.tesselmap.com`) for `tesselmap-backend`.
+- **Viral Public Map Snapshots (`maps.tesselmap.com`):** Store immutable published map JSON files on **Cloudflare R2** behind a custom CDN domain (**$0 egress fees** even at 1M+ Reddit views).
+
+---
+
+## 2. Environment Variables Matrix
+
+### A. Frontend (`tesselmap-frontend`) — Build-Time Public Variables (`VITE_*`)
+> Never store private keys, Firebase Admin JSON, LLM API keys, or Paddle webhook secrets in `tesselmap-frontend`. Every `VITE_*` variable is bundled into client JS.
+
+| Variable | Example / Format | Purpose |
+| :--- | :--- | :--- |
+| `VITE_API_BASE_URL` | `https://api.tesselmap.com` | NestJS backend origin |
+| `VITE_PUBLIC_MAPS_CDN_URL` | `https://maps.tesselmap.com` | CDN base URL for viral-safe public map JSON snapshots |
+| `VITE_FIREBASE_API_KEY` | `AIza...` | Firebase Web SDK key (HTTP-referrer restricted in GCP) |
+| `VITE_FIREBASE_AUTH_DOMAIN` | `tesselmap.com` | Firebase Auth domain |
+| `VITE_FIREBASE_PROJECT_ID` | `tesselmap-prod` | Firebase project ID |
+| `VITE_FIREBASE_APP_ID` | `1:...:web:...` | Firebase Web App ID |
+| `VITE_PADDLE_ENV` | `sandbox` \| `production` | Paddle.js environment |
+| `VITE_PADDLE_CLIENT_TOKEN` | `test_...` / `live_...` | Paddle.js client-side token |
+| `VITE_PADDLE_PRICE_PRO_MONTHLY` | `pri_...` | Pro monthly subscription Price ID |
+| `VITE_PADDLE_PRICE_PRO_ANNUAL` | `pri_...` | Pro annual subscription Price ID |
+| `VITE_PADDLE_PRICE_CREDITS_PACK` | `pri_...` | Optional one-time credit pack Price ID |
+| `VITE_APP_ENV` | `development` \| `staging` \| `production` | Diagnostics & feature flags |
+
+### B. Backend (`tesselmap-backend`) — Runtime Server Variables (Infisical-Injected)
+
+| Variable | Secret? | Purpose |
+| :--- | :---: | :--- |
+| `NODE_ENV`, `PORT`, `CORS_ALLOWED_ORIGINS` | No | Server runtime & strict origin allowlist |
+| `FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL` | Partial | Firebase Admin project identity |
+| `FIREBASE_PRIVATE_KEY` | **Yes** | Firebase Admin PEM key |
+| `LLM_PROVIDER`, `LLM_MODEL`, `LLM_TIMEOUT_MS`, `LLM_MAX_OUTPUT_TOKENS` | No | LLM provider config & token caps |
+| `LLM_API_KEY` | **Yes** | LLM API key |
+| `PADDLE_ENV`, `PADDLE_PRICE_PRO_MONTHLY`, `PADDLE_PRICE_PRO_ANNUAL`, `PADDLE_PRICE_CREDITS_PACK` | No | Paddle product/price mapping |
+| `PADDLE_API_KEY`, `PADDLE_WEBHOOK_SECRET` | **Yes** | Paddle server API & HMAC webhook signing secret |
+| `R2_ACCOUNT_ID`, `R2_BUCKET_NAME`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `PUBLIC_MAPS_CDN_URL` | **Yes** | Cloudflare R2 public snapshot publishing |
+| `FREE_SIGNUP_CREDITS`, `PRO_MONTHLY_CREDITS`, `RATE_LIMIT_AI_PER_MINUTE`, `RATE_LIMIT_AI_PER_DAY_FREE` | No | Quota & abuse guardrails |
+
+
+---
+
+## 3. Infisical Integration Workflow
+
+### Project & Folder Layout
+Create one Infisical project (`tesselmap`) with three environments (`dev`, `staging`, `prod`) and two secret paths per environment:
+- `/frontend` — `VITE_*` build-time configs
+- `/backend` — all NestJS server secrets
+
+### Local Development (Zero `.env` Files on Disk)
+1. Authenticate once locally: `infisical login`.
+2. Commit non-secret `.infisical.json` workspace metadata in each repo.
+3. Run services with injected secrets:
+   - Backend: `infisical run --env=dev --path=/backend -- npm run start:dev`
+   - Frontend: `infisical run --env=dev --path=/frontend -- npm run dev`
+
+### Production Injection on Render (`tesselmap-backend`)
+- **Option A (Recommended) — Infisical Native Render Sync:** Connect Infisical `prod:/backend` directly to the Render Web Service. Secrets sync automatically into Render's encrypted env store with full Infisical audit logs and zero runtime dependency on Infisical API availability during cold starts.
+- **Option B — Machine Identity at Boot:** Store only `INFISICAL_CLIENT_ID`, `INFISICAL_CLIENT_SECRET`, and `INFISICAL_PROJECT_ID` in Render and start via `infisical run -- node dist/main.js`.
+
+### Frontend CI/CD (GitHub Actions)
+Use a read-only Infisical Machine Identity scoped to `prod:/frontend` via `Infisical/secrets-action` so `VITE_*` build values stay single-sourced in Infisical.
+
+---
+
+## 4. Render Backend Checklist (`tesselmap-backend`)
+
+- [ ] Provision a **Render Web Service** connected to private repo `pattygcoding/tesselmap-backend`.
+- [ ] Place Render in the same region as Firestore (`us-east` / `us-central`).
+- [ ] Use **Starter (`$7/mo`, always-on)** in production so Paddle webhooks and AI generation never time out on free-tier 50s spin-ups.
+- [ ] Build command: `npm ci && npm run build`; Start command: `node dist/main.js`; Health check: `GET /healthz`.
+- [ ] Custom domain: `api.tesselmap.com` (Render-managed TLS).
+- [ ] Boot NestJS with `{ rawBody: true }` (required for Paddle HMAC verification) and `app.set('trust proxy', 1)` (required for accurate IP rate limiting behind Render's proxy).
+
+---
+
+## 5. Paddle Billing Integration Checklist
+
+### Webhook Signature Verification (`POST /api/billing/webhooks/paddle`)
+1. Decorate handler `@Public()` (no Firebase JWT).
+2. Parse `Paddle-Signature` header (`ts=<unix_seconds>;h1=<hex_hmac_sha256>`).
+3. Reject if `|now - ts| > 300` seconds (replay protection).
+4. Compute `HMAC-SHA256(PADDLE_WEBHOOK_SECRET, "${ts}:${rawBodyString}")`.
+5. Compare using `crypto.timingSafeEqual`; return `401` on mismatch.
+
+### Idempotency & Ordering
+1. Extract Paddle `event_id` (`evt_...`) and `occurred_at`.
+2. Inside one **Firestore transaction**:
+   - Check `paddleWebhookEvents/{event_id}`. If already `processed`, return `200 OK` (no-op).
+   - Resolve user via `custom_data.firebaseUid` (attached at Paddle.js checkout open) or fallback by `paddleCustomerId`.
+   - For subscription state events, compare `occurred_at` vs. `user.subscriptionLastEventAt` so out-of-order events never revert newer state.
+   - Apply entitlement mutation (`subscription.activated`/`updated` → `tier: 'pro'`; `transaction.completed` → increment `creditsBalance` + append `creditLedger`; `subscription.canceled` → retain Pro until `currentPeriodEnd`, then downgrade).
+   - Record `paddleWebhookEvents/{event_id}` in the **same transaction**.
+3. Return `200 OK` within 5 seconds.

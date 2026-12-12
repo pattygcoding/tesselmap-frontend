@@ -1,0 +1,68 @@
+# TesselMap
+
+[![Preview](https://img.shields.io/badge/Beta_Preview-beta.pattygcoding.com-38BDF8)](https://beta.pattygcoding.com)
+[![Status](https://img.shields.io/badge/Phase-Architecture_%26_Planning-818CF8)](#current-status)
+[![React](https://img.shields.io/badge/React-TypeScript_%2B_Vite-61DAFB?logo=react&logoColor=black)](https://react.dev/)
+[![D3-geo](https://img.shields.io/badge/D3--geo-TopoJSON-F9A03C?logo=d3dotjs&logoColor=white)](https://d3js.org/)
+[![Firebase](https://img.shields.io/badge/Firebase-Auth_%26_Firestore-FFCA28?logo=firebase&logoColor=black)](https://firebase.google.com/)
+[![Paddle](https://img.shields.io/badge/Paddle-Billing-FFD836?logo=paddle&logoColor=black)](https://www.paddle.com/)
+[![Infisical](https://img.shields.io/badge/Infisical-Secrets-10B981?logo=infisical&logoColor=white)](https://infisical.com/)
+
+**TesselMap** is a web-based choropleth map builder (similar to MapChart) where users auto-populate canonical world or US state maps using natural-language prompts (for example, *"Map the legality of alcohol by country in 1914"*), then click regions to manually refine colors, edit legend labels, attach contextual notes, and export high-resolution PNG/SVG images.
+
+This is the **public frontend repository** (`tesselmap-frontend`). The API, LLM orchestration, and Paddle webhook backend lives in the private companion repository (`pattygcoding/tesselmap-backend`).
+
+---
+
+## Current Status
+
+- **Phase:** Architecture & Planning (no application code scaffolded yet).
+- **Live Hello World Deployment:** [`https://beta.pattygcoding.com`](https://beta.pattygcoding.com) (automatically deployed via GitHub Actions → GitHub Pages from `index.html` + `CNAME`).
+- **Companion Backend Repo:** `pattygcoding/tesselmap-backend` *(private)*.
+
+---
+
+## Architecture & Planning Documentation
+
+Start here before writing any code:
+
+| Document | Contents |
+| :--- | :--- |
+| [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md) | Complete full-stack architecture: system flows, frontend/backend design, Firestore security, viral-traffic protection, phased roadmap, risks & open questions |
+| [`docs/CANONICAL_CONTRACT.md`](./docs/CANONICAL_CONTRACT.md) | Shared canonical map JSON contract (`schemaVersion: 1`), base map registry (`world`, `us_states`), validation invariants, and the 1914 alcohol legality reference example |
+| [`docs/DEPLOYMENT_AND_SECRETS.md`](./docs/DEPLOYMENT_AND_SECRETS.md) | Frontend hosting decision (Firebase Hosting vs. Render Static Sites vs. GitHub Pages beta), Infisical secret injection, Render backend config, and Paddle integration checklist |
+
+---
+
+## Core Product Pillars
+
+1. **Prompt-to-Map Auto-Population** — Natural-language prompts map canonical region IDs (`ISO-3` for countries, `USPS` 2-letter codes for US states) to legend categories, hex colors, and per-region hover notes. The LLM never generates geometry.
+2. **Historical & Ambiguous Prompt Support** — Built-in map-level `caveat` banner + per-region `note` metadata explain modern-border vs. historical-entity mismatches (e.g., 1914 Russian/Ottoman/Austro-Hungarian Empires mapped onto modern ISO-3 borders) without hallucinating invalid region IDs.
+3. **Hybrid Click-to-Paint Manual Editing** — Instant local click/drag painting, legend CRUD, title/subtitle/caveat toggles, and command-based undo/redo with zero server round-trips during painting.
+4. **Tiered High-Resolution Export** — Client-side SVG serialization and high-DPI PNG rasterization (`2x`/`3x`) with a subtle `made with tesselmap.com` watermark on the Free tier and watermark-free PNG + clean SVG on Pro.
+5. **Viral-Traffic-Safe Public Sharing** — Published maps are written as immutable versioned JSON snapshots to CDN-backed object storage (Cloudflare R2 / Firebase Storage + CDN) so viral Reddit/social spikes never hit Firestore.
+
+---
+
+## Planned Tech Stack
+
+- **Frontend (`tesselmap-frontend`):** React, TypeScript, Vite, D3-geo, `topojson-client`, Zustand (+ Zundo/custom history ring), Tailwind CSS
+- **Backend (`tesselmap-backend`):** NestJS, TypeScript, strict `class-validator` / Zod pipelines, Firebase Admin SDK
+- **Auth & Persistence:** Firebase Authentication (Email/Google) + Cloud Firestore
+- **Secrets:** Infisical (CLI for local dev; native Infisical Render integration / Machine Identity in production)
+- **Billing:** Paddle Billing (Merchant of Record — Pro subscriptions and/or one-time AI credit packs via verified webhooks)
+- **Hosting:** Render Web Service for `tesselmap-backend`; GitHub Pages (`beta.pattygcoding.com`) for pre-alpha placeholder, transitioning to Firebase Hosting (recommended) or Cloudflare Pages / Render Static Sites for production
+
+---
+
+## Roadmap Summary
+
+1. **Phase 1 — Core Map Canvas + LLM Auto-Population:** Bundled TopoJSON (`world`, `us_states`), D3-geo canvas with zoom/pan/tooltips, NestJS `AiModule` with strict JSON schema validation + canonical region allowlist enforcement.
+2. **Phase 2 — Manual Editing, Export, Auth & Firestore Persistence:** Click/drag painting, legend editor, undo/redo, PNG/SVG export, Firebase Auth login, save/load/delete user maps in Firestore.
+3. **Phase 3 — Paddle Billing, Watermarking & Viral-Safe Public Sharing:** Paddle checkout overlay + verified idempotent webhooks, credit ledger & Pro entitlements, conditional watermark enforcement, immutable CDN-hosted public map snapshots at `/m/:slug`.
+
+---
+
+## Deploying the Beta Placeholder
+
+Pushes to `main` trigger [`.github/workflows/deploy.yml`](./.github/workflows/deploy.yml), which packages `index.html`, `404.html`, `CNAME`, and `.nojekyll` and publishes to GitHub Pages at **`https://beta.pattygcoding.com`**.

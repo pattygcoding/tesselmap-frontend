@@ -1,0 +1,14 @@
+# Dependencies & build output (future Vite/React app)
+node_modules/
+dist/
+_site/
+
+# Local environment & secrets (managed via Infisical)
+.env
+.env.*
+!.env.example
+
+# Editor & OS files
+.DS_Store
+Thumbs.db
+*.log
