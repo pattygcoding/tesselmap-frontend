@@ -46,6 +46,7 @@ Because the frontend and backend live in separate repositories, this contract is
     "showSubtitle": true,
     "showLegend": true,
     "showCaveat": true,
+    "showCountryNames": false,
     "legendPosition": "bottom-left"
   },
   "legend": [
@@ -132,6 +133,7 @@ Because the frontend and backend live in separate repositories, this contract is
 | `display.borderColor` | `#RRGGBB` | Yes | Uppercase 6-digit hex |
 | `display.borderWidth` | `number` | Yes | `0..3` (SVG user units) |
 | `display.showTitle` / `showSubtitle` / `showLegend` / `showCaveat` | `boolean` | Yes | Controls canvas & export rendering |
+| `display.showCountryNames` | `boolean` | No (default `false`) | Collision-aware region name labels on the canvas and in exports |
 | `display.legendPosition` | `"bottom-left" \| "bottom-right" \| "top-left" \| "top-right" \| "bottom-center"` | Yes | Anchor for legend card in canvas & export |
 | `legend` | `LegendCategory[]` | Yes | `1..12` categories from AI; up to `24` during manual editing |
 | `legend[].id` | `string` | Yes | `^[a-z0-9_-]{1,40}$`, unique within `legend[]` |

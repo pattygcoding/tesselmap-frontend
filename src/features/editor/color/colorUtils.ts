@@ -71,3 +71,13 @@ export function hsvToHex({ h, s, v }: HsvColor): string {
 export function isHexColor(value: string): boolean {
   return /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i.test(value.trim());
 }
+
+/** Perceptual brightness check used to pick readable text over a region fill. */
+export function isDarkHex(hex: string): boolean {
+  const clean = hex.replace('#', '');
+  if (clean.length !== 6) return true;
+  const r = parseInt(clean.slice(0, 2), 16);
+  const g = parseInt(clean.slice(2, 4), 16);
+  const b = parseInt(clean.slice(4, 6), 16);
+  return 0.299 * r + 0.587 * g + 0.114 * b < 140;
+}

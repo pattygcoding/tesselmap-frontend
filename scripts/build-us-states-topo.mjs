@@ -37,7 +37,7 @@ for (const geometry of topo.objects.states.geometries) {
   geometries.push({
     ...geometry,
     id: code,
-    properties: { iso3: code, name },
+    properties: { iso3: code, name, parentIso3: 'USA' },
   });
 }
 

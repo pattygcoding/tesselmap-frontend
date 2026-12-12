@@ -1,5 +1,8 @@
+import { useState } from 'react';
 import type { LegendPosition, ProjectionId } from '../../../lib/contract/mapContract';
+import type { SubdivisionKey } from '../../../lib/subdivisions';
 import { useMapEditorStore } from '../store/useMapEditorStore';
+import { ColorGradientPicker } from './ColorGradientPicker';
 import { t, type MessageKey } from '../../../i18n';
 
 const PROJECTIONS: { id: ProjectionId; labelKey: MessageKey }[] = [
@@ -17,7 +20,7 @@ const LEGEND_POSITIONS: { id: LegendPosition; labelKey: MessageKey }[] = [
 
 type DisplayToggleKey =
   | 'showMicrostates'
-  | 'showUsStates'
+  | 'showCountryNames'
   | 'showLegend'
   | 'showTitle'
   | 'showSubtitle'
@@ -25,19 +28,42 @@ type DisplayToggleKey =
 
 type DisplayColorKey = 'backgroundColor' | 'unassignedColor' | 'borderColor';
 
+const SUBDIVISION_TOGGLES: ReadonlyArray<{ key: SubdivisionKey; labelKey: MessageKey }> = [
+  { key: 'showUsStates', labelKey: 'editor.style.toggleShowUsStates' },
+  { key: 'showCanadaProvinces', labelKey: 'editor.style.toggleShowCanadaProvinces' },
+  { key: 'showUkNations', labelKey: 'editor.style.toggleShowUkNations' },
+  { key: 'showAustraliaStates', labelKey: 'editor.style.toggleShowAustraliaStates' },
+];
+
 const TOGGLES: ReadonlyArray<{ key: DisplayToggleKey; labelKey: MessageKey }> = [
   { key: 'showMicrostates', labelKey: 'editor.style.toggleShowMicrostates' },
-  { key: 'showUsStates', labelKey: 'editor.style.toggleShowUsStates' },
+  { key: 'showCountryNames', labelKey: 'editor.style.toggleShowCountryNames' },
   { key: 'showLegend', labelKey: 'editor.style.toggleShowLegend' },
   { key: 'showTitle', labelKey: 'editor.style.toggleShowTitle' },
   { key: 'showSubtitle', labelKey: 'editor.style.toggleShowSubtitle' },
   { key: 'showCaveat', labelKey: 'editor.style.toggleShowCaveat' },
 ];
 
-const COLORS: ReadonlyArray<{ key: DisplayColorKey; labelKey: MessageKey }> = [
-  { key: 'backgroundColor', labelKey: 'editor.style.colorOcean' },
-  { key: 'unassignedColor', labelKey: 'editor.style.colorUnassigned' },
-  { key: 'borderColor', labelKey: 'editor.style.colorBorders' },
+const COLORS: ReadonlyArray<{
+  key: DisplayColorKey;
+  labelKey: MessageKey;
+  ariaKey: MessageKey;
+}> = [
+  {
+    key: 'backgroundColor',
+    labelKey: 'editor.style.colorOcean',
+    ariaKey: 'editor.style.colorBackgroundAria',
+  },
+  {
+    key: 'unassignedColor',
+    labelKey: 'editor.style.colorUnassigned',
+    ariaKey: 'editor.style.colorUnassignedAria',
+  },
+  {
+    key: 'borderColor',
+    labelKey: 'editor.style.colorBorders',
+    ariaKey: 'editor.style.colorBordersAria',
+  },
 ];
 
 const INPUT_CLS =
@@ -45,6 +71,7 @@ const INPUT_CLS =
 
 export function StylePanel() {
   const doc = useMapEditorStore((s) => s.doc);
+  const [openColorKey, setOpenColorKey] = useState<DisplayColorKey | null>(null);
   const setTitle = useMapEditorStore((s) => s.setTitle);
   const setSubtitle = useMapEditorStore((s) => s.setSubtitle);
   const setCaveat = useMapEditorStore((s) => s.setCaveat);
@@ -135,26 +162,62 @@ export function StylePanel() {
         ))}
       </section>
 
+      <section className="space-y-1.5">
+        <h2 className="text-[11px] font-bold tracking-wider text-slate-400 uppercase">
+          {t('editor.style.subdivisionsHeading')}
+        </h2>
+        <p className="text-[10px] leading-snug text-slate-500">
+          {t('editor.style.subdivisionsHint')}
+        </p>
+        {SUBDIVISION_TOGGLES.map(({ key, labelKey }) => (
+          <label key={key} className="flex cursor-pointer items-center justify-between gap-2 py-0.5">
+            <span className="text-slate-300">{t(labelKey)}</span>
+            <input
+              type="checkbox"
+              checked={doc.display[key]}
+              onChange={(e) => updateDisplay({ [key]: e.target.checked })}
+              className="h-4 w-4 rounded border-slate-700 bg-slate-900 accent-emerald-500"
+            />
+          </label>
+        ))}
+      </section>
+
       <section className="space-y-2">
         <h2 className="text-[11px] font-bold tracking-wider text-slate-400 uppercase">
           {t('editor.style.colorsHeading')}
         </h2>
         <div className="grid grid-cols-3 gap-2">
-          {COLORS.map(({ key, labelKey }) => (
-            <label
+          {COLORS.map(({ key, labelKey, ariaKey }) => (
+            <button
               key={key}
-              className="flex cursor-pointer flex-col items-center gap-1 rounded-lg border border-slate-800 bg-slate-950 p-2"
+              type="button"
+              onClick={() => setOpenColorKey((prev) => (prev === key ? null : key))}
+              aria-expanded={openColorKey === key}
+              aria-label={t(ariaKey)}
+              title={t(ariaKey)}
+              className={`flex cursor-pointer flex-col items-center gap-1 rounded-lg border p-2 transition ${
+                openColorKey === key
+                  ? 'border-emerald-400/60 bg-emerald-500/10'
+                  : 'border-slate-800 bg-slate-950 hover:border-slate-700'
+              }`}
             >
-              <input
-                type="color"
-                value={doc.display[key]}
-                onChange={(e) => updateDisplay({ [key]: e.target.value.toUpperCase() })}
-                className="h-6 w-full cursor-pointer rounded border-0 bg-transparent"
+              <span
+                className="h-6 w-full rounded ring-1 ring-white/15"
+                style={{ backgroundColor: doc.display[key] }}
               />
               <span className="text-[10px] text-slate-400">{t(labelKey)}</span>
-            </label>
+            </button>
           ))}
         </div>
+
+        {openColorKey && (
+          <ColorGradientPicker
+            key={openColorKey}
+            value={doc.display[openColorKey]}
+            onChange={(color) => updateDisplay({ [openColorKey]: color })}
+            onClose={() => setOpenColorKey(null)}
+          />
+        )}
       </section>
     </div>
   );

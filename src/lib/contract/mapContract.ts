@@ -30,8 +30,16 @@ export interface MapDisplaySettings {
   showLegend: boolean;
   showCaveat: boolean;
   showMicrostates: boolean;
+  /** Draw readable region names on the map (and in exports). */
+  showCountryNames: boolean;
   /** Draw the 50 US state polygons instead of the single United States country shape. */
   showUsStates: boolean;
+  /** Draw Canada's 13 provinces and territories instead of the single country shape. */
+  showCanadaProvinces: boolean;
+  /** Draw England, Scotland, Wales, and Northern Ireland instead of the UK shape. */
+  showUkNations: boolean;
+  /** Draw Australia's 6 states and 2 mainland territories instead of the country shape. */
+  showAustraliaStates: boolean;
   legendPosition: LegendPosition;
 }
 

@@ -3,6 +3,7 @@ import { createDefaultMapDocument } from '../features/editor/store/mapDefaults';
 import { useMapEditorStore } from '../features/editor/store/useMapEditorStore';
 import { useAiGenerationStore } from '../features/ai/useAiGenerationStore';
 import { applyAiStreamEvent } from '../features/ai/aiStreamReducer';
+import { NO_SUBDIVISIONS, regionTotalForScope } from '../lib/subdivisions';
 
 function paintedDocument() {
   const doc = createDefaultMapDocument();
@@ -50,6 +51,7 @@ describe('AI run blank-canvas reset', () => {
     expect(blank.projection).toBe(baseline.projection);
     expect(blank.display.backgroundColor).toBe(baseline.display.backgroundColor);
     expect(blank.display.legendPosition).toBe(baseline.display.legendPosition);
+    expect(blank.display.showCountryNames).toBe(baseline.display.showCountryNames);
     expect(blank.display.showSubtitle).toBe(false);
     expect(blank.display.showCaveat).toBe(false);
     expect(useMapEditorStore.getState().past).toHaveLength(1);
@@ -73,13 +75,16 @@ describe('AI run blank-canvas reset', () => {
     expect(Object.keys(useMapEditorStore.getState().doc.regions)).toHaveLength(2);
   });
 
-  it('carries the US-states flag through the blank canvas and the generated document', () => {
-    useMapEditorStore.getState().beginAiRun(true);
+  it('carries subdivision flags through the blank canvas and the generated document', () => {
+    useMapEditorStore.getState().beginAiRun({ showUsStates: true, showCanadaProvinces: true });
     expect(useMapEditorStore.getState().doc.display.showUsStates).toBe(true);
+    expect(useMapEditorStore.getState().doc.display.showCanadaProvinces).toBe(true);
+    expect(useMapEditorStore.getState().doc.display.showUkNations).toBe(false);
 
     // A restarted run without an explicit option keeps the current mode.
     useMapEditorStore.getState().beginAiRun();
     expect(useMapEditorStore.getState().doc.display.showUsStates).toBe(true);
+    expect(useMapEditorStore.getState().doc.display.showCanadaProvinces).toBe(true);
 
     const generated = {
       ...createDefaultMapDocument(),
@@ -88,6 +93,31 @@ describe('AI run blank-canvas reset', () => {
     };
     useMapEditorStore.getState().finalizeAiDocument(generated, null);
     expect(useMapEditorStore.getState().doc.display.showUsStates).toBe(true);
+    expect(useMapEditorStore.getState().doc.display.showCanadaProvinces).toBe(true);
+  });
+
+  it('carries all four break-up flags and estimates the region total before init', () => {
+    const all = {
+      showUsStates: true,
+      showCanadaProvinces: true,
+      showUkNations: true,
+      showAustraliaStates: true,
+    };
+    useMapEditorStore.getState().beginAiRun(all);
+    expect(useMapEditorStore.getState().doc.display).toMatchObject(all);
+
+    expect(regionTotalForScope('countries', NO_SUBDIVISIONS)).toBe(197);
+    expect(regionTotalForScope('all_regions', NO_SUBDIVISIONS)).toBe(231);
+    expect(regionTotalForScope('countries', { ...NO_SUBDIVISIONS, showUsStates: true })).toBe(246);
+    expect(regionTotalForScope('countries', { ...NO_SUBDIVISIONS, showCanadaProvinces: true })).toBe(
+      209,
+    );
+    expect(regionTotalForScope('countries', { ...NO_SUBDIVISIONS, showUkNations: true })).toBe(200);
+    expect(
+      regionTotalForScope('countries', { ...NO_SUBDIVISIONS, showAustraliaStates: true }),
+    ).toBe(204);
+    expect(regionTotalForScope('countries', all)).toBe(268);
+    expect(regionTotalForScope('all_regions', all)).toBe(302);
   });
 
   it('reuses the original undo baseline when a second run starts', () => {

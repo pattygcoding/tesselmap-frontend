@@ -11,7 +11,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "build:topo": "node scripts/build-world-topo.mjs",
-    "build:us-states-topo": "node scripts/build-us-states-topo.mjs"
+    "build:us-states-topo": "node scripts/build-us-states-topo.mjs",
+    "build:subdivisions-topo": "node scripts/build-subdivisions-topo.mjs"
   },
   "dependencies": {
     "d3-geo": "^3.1.1",
@@ -37,6 +38,7 @@
     "@vitejs/plugin-react": "^4.5.0",
     "jsdom": "^26.1.0",
     "tailwindcss": "^4.1.7",
+    "topojson-server": "^3.0.1",
     "typescript": "^5.8.3",
     "us-atlas": "^3.0.1",
     "vite": "^6.3.5",

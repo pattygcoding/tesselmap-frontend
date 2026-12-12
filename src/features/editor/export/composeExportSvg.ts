@@ -4,6 +4,8 @@ import {
   MAP_VIEWBOX_WIDTH,
   type WorldGeometryBundle,
 } from '../../../geo/useWorldGeometry';
+import { layoutLabels } from '../../../geo/labelLayout';
+import { isDarkHex } from '../../editor/color/colorUtils';
 import { t } from '../../../i18n';
 
 export const EXPORT_WIDTH = 1600;
@@ -16,15 +18,6 @@ function escapeXml(text: string): string {
     .replaceAll('>', '&gt;')
     .replaceAll('"', '&quot;')
     .replaceAll("'", '&apos;');
-}
-
-function isDarkHex(hex: string): boolean {
-  const clean = hex.replace('#', '');
-  if (clean.length !== 6) return true;
-  const r = parseInt(clean.slice(0, 2), 16);
-  const g = parseInt(clean.slice(2, 4), 16);
-  const b = parseInt(clean.slice(4, 6), 16);
-  return 0.299 * r + 0.587 * g + 0.114 * b < 140;
 }
 
 export interface ComposeExportOptions {
@@ -58,28 +51,48 @@ export function composeExportSvg({
   const ox = (EXPORT_WIDTH - MAP_VIEWBOX_WIDTH * scale) / 2;
   const oy = headerH + (EXPORT_HEIGHT - headerH - footerH - MAP_VIEWBOX_HEIGHT * scale) / 2;
 
-  const drawUsStates = doc.display.showUsStates && geometry.states.length > 0;
+  const brokenParents = new Set(
+    geometry.subdivisions
+      .map((subdivision) => subdivision.parentIso3)
+      .filter((parentIso3): parentIso3 is string => Boolean(parentIso3)),
+  );
   const fillFor = (regionId: string) => {
     const assigned = regions[regionId];
     return assigned ? (colorByCat.get(assigned.categoryId) ?? display.unassignedColor) : display.unassignedColor;
   };
 
   const countryPaths = geometry.countries
-    .filter((c) => !(drawUsStates && c.iso3 === 'USA'))
+    .filter((c) => !brokenParents.has(c.iso3))
     .map(
       (c) =>
         `<path d="${c.d}" fill="${fillFor(c.iso3)}" stroke="${display.borderColor}" stroke-width="${display.borderWidth}" stroke-linejoin="round" />`,
     )
     .join('\n');
 
-  const statePaths = drawUsStates
-    ? geometry.states
-        .map(
-          (s) =>
-            `<path d="${s.d}" fill="${fillFor(s.iso3)}" stroke="${display.borderColor}" stroke-width="${display.borderWidth}" stroke-linejoin="round" />`,
-        )
-        .join('\n')
-    : '';
+  const subdivisionPaths = geometry.subdivisions
+    .map(
+      (s) =>
+        `<path d="${s.d}" fill="${fillFor(s.iso3)}" stroke="${display.borderColor}" stroke-width="${display.borderWidth}" stroke-linejoin="round" />`,
+    )
+    .join('\n');
+
+  const labelLayout = display.showCountryNames
+    ? layoutLabels(geometry.labelCandidates, {
+        transform: { x: 0, y: 0, k: 1 },
+        width: MAP_VIEWBOX_WIDTH,
+        height: MAP_VIEWBOX_HEIGHT,
+        fontSize: 8.5,
+        minScreenArea: 90,
+      })
+    : [];
+  const labelsSvg = labelLayout
+    .map((label) => {
+      const dark = isDarkHex(fillFor(label.iso3));
+      const textFill = dark ? '#FFFFFF' : '#0F172A';
+      const halo = dark ? 'rgba(2, 6, 23, 0.85)' : 'rgba(255, 255, 255, 0.9)';
+      return `<text x="${label.x.toFixed(2)}" y="${label.y.toFixed(2)}" text-anchor="middle" dominant-baseline="central" font-size="${label.fontSize}" font-weight="600" fill="${textFill}" stroke="${halo}" stroke-width="1.7" paint-order="stroke" stroke-linejoin="round">${escapeXml(label.name)}</text>`;
+    })
+    .join('\n');
 
   const microPins = display.showMicrostates
     ? geometry.microstatePins
@@ -147,7 +160,8 @@ ${titleSvg}
 ${subtitleSvg}
 <g transform="translate(${ox.toFixed(2)}, ${oy.toFixed(2)}) scale(${scale.toFixed(5)})">
 <g id="countries">${countryPaths}</g>
-${drawUsStates ? `<g id="us-states">${statePaths}</g>` : ''}
+${brokenParents.size > 0 ? `<g id="subdivisions">${subdivisionPaths}</g>` : ''}
+${labelsSvg ? `<g id="country-labels">${labelsSvg}</g>` : ''}
 <g id="microstates">${microPins}</g>
 </g>
 ${legendSvg}

@@ -48,8 +48,15 @@
       "webResearchHint": "One web-research pass while the legend is designed. Country batches reuse that research, which keeps each map cheap.",
       "reasoning": "Reasoning",
       "reasoningHint": "Reasoning while the legend is designed. Per-country classification runs without reasoning to avoid billed thinking tokens.",
-      "usStates": "Break up US states",
+      "usStates": "US states",
       "usStatesHint": "Populate the 50 US states instead of the single United States shape. The state lines replace the country polygon, and the prompt asks the model for each state separately.",
+      "canadaProvinces": "Canada",
+      "canadaProvincesHint": "Populate Canada's 13 provinces and territories instead of the single country shape.",
+      "ukNations": "UK",
+      "ukNationsHint": "Populate England, Scotland, Wales, and Northern Ireland instead of the single UK shape.",
+      "australiaStates": "Australia",
+      "australiaStatesHint": "Populate Australia's 6 states and 2 mainland territories instead of the single country shape.",
+      "breakUpHeading": "Break up countries",
       "scopeAria": "Country coverage scope",
       "scopeCountries": "197 Countries",
       "scopeAllRegions": "231 Countries & Territories",
@@ -153,15 +160,24 @@
       "legendPositionTopRight": "Top Right",
       "visibilityHeading": "Visibility & Microstates",
       "toggleShowMicrostates": "Show microstate pins (43)",
-      "toggleShowUsStates": "Show US states",
+      "toggleShowCountryNames": "Show country names",
+      "subdivisionsHeading": "Break Up Countries",
+      "subdivisionsHint": "Replace a country with its states, provinces, or nations. Each part becomes its own paintable region.",
+      "toggleShowUsStates": "United States (50 states)",
+      "toggleShowCanadaProvinces": "Canada (13 provinces & territories)",
+      "toggleShowUkNations": "United Kingdom (4 nations)",
+      "toggleShowAustraliaStates": "Australia (8 states & territories)",
       "toggleShowLegend": "Show legend on map",
       "toggleShowTitle": "Show title",
       "toggleShowSubtitle": "Show subtitle",
       "toggleShowCaveat": "Show footnote / caveat",
       "colorsHeading": "Canvas Colors",
-      "colorOcean": "Ocean",
+      "colorOcean": "Background",
       "colorUnassigned": "Unassigned",
-      "colorBorders": "Borders"
+      "colorBorders": "Borders",
+      "colorBackgroundAria": "Choose background color",
+      "colorUnassignedAria": "Choose unassigned-area color",
+      "colorBordersAria": "Choose border color"
     },
     "legend": {
       "heading": "Legend Categories",
@@ -190,7 +206,7 @@
       "hueValue": "{hue} degrees, {hex}"
     },
     "countries": {
-      "searchPlaceholder": "Search country, microstate, or ISO-3...",
+      "searchPlaceholder": "Search region, microstate, or code...",
       "filterAll": "All ({count})",
       "filterMicrostates": "Micro ({count})",
       "filterPainted": "Labeled ({count})",
@@ -225,6 +241,7 @@
     "geometry": {
       "topoFailed": "Failed to load world TopoJSON ({status})",
       "statesFailed": "Failed to load US state boundaries ({status})",
+      "subdivisionsFailed": "Failed to load subdivision boundaries ({status})",
       "loadFailed": "Failed to load map data"
     }
   }

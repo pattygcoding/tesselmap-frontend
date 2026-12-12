@@ -1,4 +1,8 @@
 import type { CanonicalMapDocument } from '../../../lib/contract/mapContract';
+import {
+  SUBDIVISION_KEYS,
+  type SubdivisionFlags,
+} from '../../../lib/subdivisions';
 import { t } from '../../../i18n';
 
 export const PRESET_PALETTE = [
@@ -46,7 +50,11 @@ export function createDefaultMapDocument(): CanonicalMapDocument {
       showLegend: true,
       showCaveat: true,
       showMicrostates: true,
+      showCountryNames: false,
       showUsStates: false,
+      showCanadaProvinces: false,
+      showUkNations: false,
+      showAustraliaStates: false,
       legendPosition: 'bottom-left',
     },
     legend: [
@@ -65,9 +73,22 @@ export function createDefaultMapDocument(): CanonicalMapDocument {
  */
 export function createBlankMapDocument(
   base?: CanonicalMapDocument,
-  showUsStates?: boolean,
+  flags?: Partial<SubdivisionFlags>,
 ): CanonicalMapDocument {
   const fallback = createDefaultMapDocument();
+  const display: CanonicalMapDocument['display'] = {
+    ...(base?.display ?? fallback.display),
+    showTitle: true,
+    showSubtitle: false,
+    showLegend: true,
+    showCaveat: false,
+  };
+  if (flags) {
+    for (const key of SUBDIVISION_KEYS) {
+      const value = flags[key];
+      if (value !== undefined) display[key] = value;
+    }
+  }
   return {
     schemaVersion: 1,
     baseMap: 'world',
@@ -75,14 +96,7 @@ export function createBlankMapDocument(
     title: '',
     subtitle: null,
     caveat: null,
-    display: {
-      ...(base?.display ?? fallback.display),
-      showTitle: true,
-      showSubtitle: false,
-      showLegend: true,
-      showCaveat: false,
-      showUsStates: showUsStates ?? base?.display.showUsStates ?? fallback.display.showUsStates,
-    },
+    display,
     legend: [],
     regions: {},
   };

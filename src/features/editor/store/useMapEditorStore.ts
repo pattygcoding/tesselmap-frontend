@@ -6,6 +6,7 @@ import type {
   MapDisplaySettings,
   ProjectionId,
 } from '../../../lib/contract/mapContract';
+import type { SubdivisionFlags } from '../../../lib/subdivisions';
 import {
   HISTORY_LIMIT,
   createBlankMapDocument,
@@ -63,7 +64,7 @@ export interface MapEditorState {
   resetMap: () => void;
   loadDocument: (doc: CanonicalMapDocument) => void;
   /** Blanks the canvas before an AI run paints into it. Undo returns to the pre-run map. */
-  beginAiRun: (showUsStates?: boolean) => void;
+  beginAiRun: (flags?: Partial<SubdivisionFlags>) => void;
   /** Clears the run baseline after a failure or cancellation so normal edits resume history. */
   endAiRun: () => void;
   applyAiPlanLive: (plan: {
@@ -276,9 +277,9 @@ export const useMapEditorStore = create<MapEditorState>((set, get) => {
     loadDocument: (doc) =>
       commitDoc(doc, { activeCategoryId: doc.legend[0]?.id ?? null, selectedRegionId: null }),
 
-    beginAiRun: (showUsStates) => {
+    beginAiRun: (flags) => {
       const state = get();
-      const blank = createBlankMapDocument(state.doc, showUsStates);
+      const blank = createBlankMapDocument(state.doc, flags);
       persistDocument(blank);
       set({
         doc: blank,

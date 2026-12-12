@@ -9,6 +9,7 @@ import {
 } from './aiStreamClient';
 import { applyAiStreamEvent } from './aiStreamReducer';
 import { AI_MODEL_LABEL } from './aiBranding';
+import { regionTotalForScope, type SubdivisionFlags } from '../../lib/subdivisions';
 import { t } from '../../i18n';
 
 export type LoadingDisplayMode = 'realtime' | 'loading_screen';
@@ -27,6 +28,9 @@ export interface AiGenerationState {
   enableWebSearch: boolean;
   enableThinking: boolean;
   includeUsStates: boolean;
+  includeCanadaProvinces: boolean;
+  includeUkNations: boolean;
+  includeAustraliaStates: boolean;
   displayMode: LoadingDisplayMode;
   backendStatus: AiBackendStatus | null;
   backendReachable: boolean;
@@ -56,6 +60,9 @@ export interface AiGenerationState {
   setEnableWebSearch: (enabled: boolean) => void;
   setEnableThinking: (enabled: boolean) => void;
   setIncludeUsStates: (enabled: boolean) => void;
+  setIncludeCanadaProvinces: (enabled: boolean) => void;
+  setIncludeUkNations: (enabled: boolean) => void;
+  setIncludeAustraliaStates: (enabled: boolean) => void;
   setDisplayMode: (mode: LoadingDisplayMode) => void;
   dismissOverlay: () => void;
   refreshBackendStatus: () => Promise<void>;
@@ -65,12 +72,24 @@ export interface AiGenerationState {
 
 let activeAbortController: AbortController | null = null;
 
+function subdivisionFlags(state: AiGenerationState): SubdivisionFlags {
+  return {
+    showUsStates: state.includeUsStates,
+    showCanadaProvinces: state.includeCanadaProvinces,
+    showUkNations: state.includeUkNations,
+    showAustraliaStates: state.includeAustraliaStates,
+  };
+}
+
 export const useAiGenerationStore = create<AiGenerationState>((set, get) => ({
   prompt: t('ai.form.examples.alcohol'),
   scope: 'countries',
   enableWebSearch: true,
   enableThinking: true,
   includeUsStates: false,
+  includeCanadaProvinces: false,
+  includeUkNations: false,
+  includeAustraliaStates: false,
   displayMode: 'realtime',
   backendStatus: null,
   backendReachable: true,
@@ -89,10 +108,13 @@ export const useAiGenerationStore = create<AiGenerationState>((set, get) => ({
   overlayDismissed: false,
 
   setPrompt: (prompt) => set({ prompt }),
-  setScope: (scope) => set({ scope, total: scope === 'all_regions' ? 231 : 197 }),
+  setScope: (scope) => set({ scope, total: regionTotalForScope(scope, subdivisionFlags(get())) }),
   setEnableWebSearch: (enableWebSearch) => set({ enableWebSearch }),
   setEnableThinking: (enableThinking) => set({ enableThinking }),
   setIncludeUsStates: (includeUsStates) => set({ includeUsStates }),
+  setIncludeCanadaProvinces: (includeCanadaProvinces) => set({ includeCanadaProvinces }),
+  setIncludeUkNations: (includeUkNations) => set({ includeUkNations }),
+  setIncludeAustraliaStates: (includeAustraliaStates) => set({ includeAustraliaStates }),
   setDisplayMode: (displayMode) => set({ displayMode }),
   dismissOverlay: () => set({ overlayDismissed: true }),
 
@@ -132,7 +154,8 @@ export const useAiGenerationStore = create<AiGenerationState>((set, get) => ({
     // The new run owns the canvas: blank it before the request so the previous map cannot linger
     // while the backend connects or researches. Undo still returns to this snapshot.
     const preRunSnapshot = useMapEditorStore.getState().doc;
-    useMapEditorStore.getState().beginAiRun(state.includeUsStates);
+    const flags = subdivisionFlags(state);
+    useMapEditorStore.getState().beginAiRun(flags);
 
     let receivedComplete = false;
 
@@ -142,7 +165,7 @@ export const useAiGenerationStore = create<AiGenerationState>((set, get) => ({
       phase: 'planning',
       statusMessage: t('ai.store.connecting', { model: AI_MODEL_LABEL }),
       completed: 0,
-      total: state.scope === 'all_regions' ? 231 : 197,
+      total: regionTotalForScope(state.scope, flags),
       startedAt: Date.now(),
       durationMs: null,
       lastCountry: null,
@@ -157,6 +180,9 @@ export const useAiGenerationStore = create<AiGenerationState>((set, get) => ({
         prompt: promptText,
         scope: state.scope,
         includeUsStates: state.includeUsStates,
+        includeCanadaProvinces: state.includeCanadaProvinces,
+        includeUkNations: state.includeUkNations,
+        includeAustraliaStates: state.includeAustraliaStates,
         enableWebSearch: state.enableWebSearch,
         enableThinking: state.enableThinking,
         signal: controller.signal,

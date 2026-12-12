@@ -70,7 +70,7 @@
 ## 2. Canonical Map JSON Contract
 
 Full schema, field validation rules, LLM wire format, and the 1914 alcohol legality reference payload live in [`docs/CANONICAL_CONTRACT.md`](./CANONICAL_CONTRACT.md). Key highlights:
-- `schemaVersion: 1`, `baseMap: "world" | "us_states"`, `projection`, `title`, `subtitle`, `caveat`, `display` toggles/colors, `legend[]` (`id`, `label`, `color`, `description`), `regions` keyed by canonical region ID (`ISO-3` / `USPS`) with `{ categoryId, note }`, and optional `aiMetadata`.
+- `schemaVersion: 1`, `baseMap: "world"`, `projection`, `title`, `subtitle`, `caveat`, `display` toggles/colors, `legend[]` (`id`, `label`, `color`, `description`), `regions` keyed by canonical region ID (`ISO-3`, `USPS` for US states, or `ISO 3166-2` for Canadian/UK/Australian subdivisions) with `{ categoryId, note }`, and optional `aiMetadata`.
 - Zero geometry ever crosses the API; region colors derive dynamically from `legend[].color` via `categoryId`.
 
 ---
@@ -103,7 +103,7 @@ src/
 │   ├── public-viewer/              # Zero-auth /m/:slug viewer fetching from R2 CDN + "Remix" CTA
 │   └── billing/                    # Paddle.js loader, pricing modal, checkout trigger, portal link
 ├── geo/
-│   ├── topo/                       # Pre-processed static TopoJSON (world-110m-iso3.json, us-states-10m-usps.json)
+│   ├── topo/                       # Pre-processed static TopoJSON (world-50m-iso3.json, us-states-10m-usps.json, subdivisions-50m-iso3166.json)
 │   ├── mapRegistry.ts              # Base map metadata, default projections, region names, canonical ID sets
 │   └── useBaseMapGeometry.ts       # Lazy-loads TopoJSON, converts via topojson-client, memoizes paths
 ├── lib/
@@ -123,6 +123,7 @@ src/
 - **TopoJSON Normalization:**
   - `world-110m-iso3.json` (~55 KB gz): Natural Earth 110m normalized at build time so every feature has canonical `ISO-3` `id` (fixing Natural Earth `-99` quirks for France `FRA`, Norway `NOR`, Kosovo `XKX`) with Antarctica omitted by default.
   - `us-states-10m-usps.json` (~25 KB gz): US Census `us-atlas` 10m mapped from FIPS to USPS 2-letter `id` (`CA`, `TX`, `DC`, …) while preserving `properties.fips` & `properties.name`.
+  - `subdivisions-50m-iso3166.json`: Canada (13 provinces and territories) and Australia (8 states and mainland territories) from Natural Earth 50m admin-1 (public domain), plus the UK's 4 constituent countries from geoBoundaries ADM1 (CC BY 4.0, https://www.geoboundaries.org). Features use ISO 3166-2 ids (`CA-ON`, `GB-SCT`, `AU-NSW`) and `properties.parentIso3`, so the canvas can hide a country while drawing its parts. Regenerate with `npm run build:subdivisions-topo`.
 
 ---
 
@@ -130,7 +131,7 @@ src/
 
 Full NestJS details live in `tesselmap-backend/docs/ARCHITECTURE.md`:
 - **Modules:** `FirebaseModule` (global Admin SDK), `AuthModule` (global `FirebaseAuthGuard` + `@Public()` + `@CurrentUser()`), `UsersModule` (idempotent bootstrap & profile/credits), `AiModule` (atomic credit reservation + refund-on-fail + strict JSON Schema LLM call + allowlist/hex/text validator), `MapsModule` (owned CRUD + tier caps), `PublishingModule` (PII-stripped R2 snapshot publisher), `BillingModule` (raw-body HMAC-SHA256 Paddle webhooks + idempotent transaction guard), and `HealthModule`.
-- **LLM Validation:** Enforces pinned canonical allowlists (`world` ISO-3, `us_states` USPS), normalizes ISO-2/FIPS fallbacks, validates `#RRGGBB` colors, strips invalid/hallucinated region IDs (`SUN`, `OTT`, etc.), and refunds credits automatically if `validRegionsCount === 0` or the upstream provider fails.
+- **LLM Validation:** Enforces pinned canonical allowlists (`world` ISO-3, `us_states` USPS, subdivisions ISO 3166-2), normalizes ISO-2/FIPS fallbacks, validates `#RRGGBB` colors, strips invalid/hallucinated region IDs (`SUN`, `OTT`, etc.), and refunds credits automatically if `validRegionsCount === 0` or the upstream provider fails.
 
 ---
 

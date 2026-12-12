@@ -28,10 +28,18 @@ export function App() {
 
   const projection = useMapEditorStore((s) => s.doc.projection);
   const showUsStates = useMapEditorStore((s) => s.doc.display.showUsStates);
+  const showCanadaProvinces = useMapEditorStore((s) => s.doc.display.showCanadaProvinces);
+  const showUkNations = useMapEditorStore((s) => s.doc.display.showUkNations);
+  const showAustraliaStates = useMapEditorStore((s) => s.doc.display.showAustraliaStates);
   const undo = useMapEditorStore((s) => s.undo);
   const redo = useMapEditorStore((s) => s.redo);
 
-  const { geometry, loading, error } = useWorldGeometry(projection, showUsStates);
+  const { geometry, loading, error } = useWorldGeometry(projection, {
+    showUsStates,
+    showCanadaProvinces,
+    showUkNations,
+    showAustraliaStates,
+  });
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {

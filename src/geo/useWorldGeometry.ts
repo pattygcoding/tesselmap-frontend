@@ -9,8 +9,10 @@ import {
 } from 'd3-geo';
 import { feature } from 'topojson-client';
 import type { GeometryCollection, Topology } from 'topojson-specification';
-import type { Feature, FeatureCollection, Geometry } from 'geojson';
+import type { Feature, FeatureCollection, Geometry, Polygon } from 'geojson';
 import type { ProjectionId } from '../lib/contract/mapContract';
+import { enabledSubdivisionParents, type SubdivisionFlags } from '../lib/subdivisions';
+import type { LabelCandidate } from './labelLayout';
 import { MICROSTATES, MICROSTATE_MAP } from './microstates';
 import { t } from '../i18n';
 
@@ -23,11 +25,18 @@ export interface CountryFeatureProperties {
   name: string;
 }
 
+/** A feature in one of the subdivision topologies; `parentIso3` names the replaced country. */
+export interface SubdivisionFeatureProperties extends CountryFeatureProperties {
+  parentIso3: string;
+}
+
 export interface ProjectedCountry {
   iso3: string;
   name: string;
   d: string;
   isMicrostate: boolean;
+  /** Set on subdivision shapes: ISO-3 of the country this shape replaces. */
+  parentIso3?: string;
 }
 
 export interface ProjectedMicrostatePin {
@@ -47,9 +56,11 @@ export interface WorldRegionCatalogItem {
 
 export interface WorldGeometryBundle {
   countries: ProjectedCountry[];
-  /** US state polygons, present only when `includeUsStates` is enabled and loaded. */
-  states: ProjectedCountry[];
+  /** Subdivision polygons for every "break up" flag that is enabled and loaded. */
+  subdivisions: ProjectedCountry[];
   microstatePins: ProjectedMicrostatePin[];
+  /** Candidate label anchors; collision placement happens at render time per zoom level. */
+  labelCandidates: LabelCandidate[];
   catalog: WorldRegionCatalogItem[];
   nameByIso3: Map<string, string>;
 }
@@ -59,14 +70,26 @@ type WorldTopology = Topology<{
 }>;
 
 type UsStatesTopology = Topology<{
-  states: GeometryCollection<CountryFeatureProperties>;
+  states: GeometryCollection<SubdivisionFeatureProperties>;
+}>;
+
+type SubdivisionsTopology = Topology<{
+  subdivisions: GeometryCollection<SubdivisionFeatureProperties>;
 }>;
 
 let cachedFeatureCollection: FeatureCollection<Geometry, CountryFeatureProperties> | null = null;
 let inflightPromise: Promise<FeatureCollection<Geometry, CountryFeatureProperties>> | null = null;
-let cachedStatesFeatureCollection: FeatureCollection<Geometry, CountryFeatureProperties> | null = null;
-let statesInflightPromise: Promise<FeatureCollection<Geometry, CountryFeatureProperties>> | null =
+let cachedStatesFeatureCollection: FeatureCollection<Geometry, SubdivisionFeatureProperties> | null =
   null;
+let statesInflightPromise: Promise<FeatureCollection<Geometry, SubdivisionFeatureProperties>> | null =
+  null;
+let cachedSubdivisionsFeatureCollection: FeatureCollection<
+  Geometry,
+  SubdivisionFeatureProperties
+> | null = null;
+let subdivisionsInflightPromise: Promise<
+  FeatureCollection<Geometry, SubdivisionFeatureProperties>
+> | null = null;
 
 async function loadWorldFeatureCollection() {
   if (cachedFeatureCollection) return cachedFeatureCollection;
@@ -105,7 +128,7 @@ async function loadUsStatesFeatureCollection() {
       .then((topo) => {
         const fc = feature(topo, topo.objects.states) as unknown as FeatureCollection<
           Geometry,
-          CountryFeatureProperties
+          SubdivisionFeatureProperties
         >;
         cachedStatesFeatureCollection = fc;
         return fc;
@@ -116,6 +139,32 @@ async function loadUsStatesFeatureCollection() {
       });
   }
   return statesInflightPromise;
+}
+
+async function loadSubdivisionsFeatureCollection() {
+  if (cachedSubdivisionsFeatureCollection) return cachedSubdivisionsFeatureCollection;
+  if (!subdivisionsInflightPromise) {
+    const topoUrl = `${import.meta.env.BASE_URL}topo/subdivisions-50m-iso3166.json`;
+    subdivisionsInflightPromise = fetch(topoUrl)
+      .then((res) => {
+        if (!res.ok)
+          throw new Error(t('editor.geometry.subdivisionsFailed', { status: res.status }));
+        return res.json() as Promise<SubdivisionsTopology>;
+      })
+      .then((topo) => {
+        const fc = feature(topo, topo.objects.subdivisions) as unknown as FeatureCollection<
+          Geometry,
+          SubdivisionFeatureProperties
+        >;
+        cachedSubdivisionsFeatureCollection = fc;
+        return fc;
+      })
+      .catch((err) => {
+        subdivisionsInflightPromise = null;
+        throw err;
+      });
+  }
+  return subdivisionsInflightPromise;
 }
 
 export function createWorldProjection(
@@ -157,10 +206,35 @@ export function createWorldProjection(
   return projection;
 }
 
+/** Centroid and projected area of a feature's largest polygon part; labels land on the main landmass. */
+function largestPartCentroid(
+  feature: Feature<Geometry>,
+  pathGen: ReturnType<typeof geoPath>,
+): { x: number; y: number; area: number } | null {
+  const geometry = feature.geometry;
+  if (!geometry) return null;
+  const polygons: Polygon[] =
+    geometry.type === 'Polygon'
+      ? [geometry]
+      : geometry.type === 'MultiPolygon'
+        ? geometry.coordinates.map((coordinates) => ({ type: 'Polygon', coordinates }))
+        : [];
+
+  let best: { x: number; y: number; area: number } | null = null;
+  for (const polygon of polygons) {
+    const shapelike = polygon as unknown as GeoPermissibleObjects;
+    const area = Math.abs(pathGen.area(shapelike));
+    if (best && area <= best.area) continue;
+    const [x, y] = pathGen.centroid(shapelike);
+    if (Number.isFinite(x) && Number.isFinite(y)) best = { x, y, area };
+  }
+  return best;
+}
+
 export function projectWorldGeometry(
   fc: FeatureCollection<Geometry, CountryFeatureProperties>,
   projectionId: ProjectionId,
-  statesFc?: FeatureCollection<Geometry, CountryFeatureProperties> | null,
+  subdivisionsFc?: FeatureCollection<Geometry, SubdivisionFeatureProperties> | null,
   width = MAP_VIEWBOX_WIDTH,
   height = MAP_VIEWBOX_HEIGHT,
   padding = MAP_PADDING,
@@ -169,6 +243,7 @@ export function projectWorldGeometry(
   const pathGen = geoPath(projection);
 
   const countries: ProjectedCountry[] = [];
+  const labelCandidates: LabelCandidate[] = [];
   const nameByIso3 = new Map<string, string>();
   const catalogMap = new Map<string, WorldRegionCatalogItem>();
 
@@ -180,6 +255,8 @@ export function projectWorldGeometry(
     if (!d) continue;
     const isMicrostate = MICROSTATE_MAP.has(iso3);
     countries.push({ iso3, name, d, isMicrostate });
+    const label = largestPartCentroid(feat, pathGen);
+    if (label) labelCandidates.push({ iso3, name, ...label });
     nameByIso3.set(iso3, name);
     catalogMap.set(iso3, {
       iso3,
@@ -189,20 +266,28 @@ export function projectWorldGeometry(
     });
   }
 
-  const states: ProjectedCountry[] = [];
-  if (statesFc) {
-    for (const feat of statesFc.features as Feature<Geometry, CountryFeatureProperties>[]) {
+  const subdivisions: ProjectedCountry[] = [];
+  const subdividedParents = new Set<string>();
+  if (subdivisionsFc) {
+    for (const feat of subdivisionsFc.features as Feature<
+      Geometry,
+      SubdivisionFeatureProperties
+    >[]) {
       const iso3 = String(feat.id ?? feat.properties?.iso3 ?? '');
       const name = feat.properties?.name ?? iso3;
-      if (!iso3) continue;
+      const parentIso3 = feat.properties?.parentIso3;
+      if (!iso3 || !parentIso3) continue;
       const d = pathGen(feat as unknown as GeoPermissibleObjects) ?? '';
       if (!d) continue;
-      states.push({ iso3, name, d, isMicrostate: false });
+      subdivisions.push({ iso3, name, d, isMicrostate: false, parentIso3 });
+      const label = largestPartCentroid(feat, pathGen);
+      if (label) labelCandidates.push({ iso3, name, ...label });
       nameByIso3.set(iso3, name);
       catalogMap.set(iso3, { iso3, name, isMicrostate: false });
+      subdividedParents.add(parentIso3);
     }
-    // States replace the country shape, so the USA entry must not compete with them in the list.
-    if (states.length > 0) catalogMap.delete('USA');
+    // A subdivided country no longer competes with its parts in the region list.
+    for (const parentIso3 of subdividedParents) catalogMap.delete(parentIso3);
   }
 
   const microstatePins: ProjectedMicrostatePin[] = [];
@@ -228,18 +313,41 @@ export function projectWorldGeometry(
   }
 
   const catalog = Array.from(catalogMap.values()).sort((a, b) => a.name.localeCompare(b.name));
-  return { countries, states, microstatePins, catalog, nameByIso3 };
+  // A subdivided country is labelled by its parts, never by the country name.
+  const labels =
+    subdividedParents.size > 0
+      ? labelCandidates.filter((candidate) => !subdividedParents.has(candidate.iso3))
+      : labelCandidates;
+  return {
+    countries,
+    subdivisions,
+    microstatePins,
+    labelCandidates: labels,
+    catalog,
+    nameByIso3,
+  };
 }
 
-export function useWorldGeometry(projectionId: ProjectionId, includeUsStates = false) {
+export function useWorldGeometry(projectionId: ProjectionId, flags: SubdivisionFlags) {
+  const showUsStates = flags.showUsStates;
+  const showCanadaProvinces = flags.showCanadaProvinces;
+  const showUkNations = flags.showUkNations;
+  const showAustraliaStates = flags.showAustraliaStates;
+  const needsUsStates = showUsStates;
+  const needsSubdivisions = showCanadaProvinces || showUkNations || showAustraliaStates;
+
   const [fc, setFc] = useState<FeatureCollection<Geometry, CountryFeatureProperties> | null>(
     cachedFeatureCollection,
   );
   const [statesFc, setStatesFc] = useState<
-    FeatureCollection<Geometry, CountryFeatureProperties> | null
+    FeatureCollection<Geometry, SubdivisionFeatureProperties> | null
   >(cachedStatesFeatureCollection);
+  const [subdivisionsFc, setSubdivisionsFc] = useState<
+    FeatureCollection<Geometry, SubdivisionFeatureProperties> | null
+  >(cachedSubdivisionsFeatureCollection);
   const [error, setError] = useState<string | null>(null);
   const [statesUnavailable, setStatesUnavailable] = useState(false);
+  const [subdivisionsUnavailable, setSubdivisionsUnavailable] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -258,7 +366,7 @@ export function useWorldGeometry(projectionId: ProjectionId, includeUsStates = f
 
   useEffect(() => {
     let active = true;
-    if (!includeUsStates || statesFc || statesUnavailable) return;
+    if (!needsUsStates || statesFc || statesUnavailable) return;
     loadUsStatesFeatureCollection()
       .then((loaded) => {
         if (active) setStatesFc(loaded);
@@ -270,13 +378,53 @@ export function useWorldGeometry(projectionId: ProjectionId, includeUsStates = f
     return () => {
       active = false;
     };
-  }, [includeUsStates, statesFc, statesUnavailable]);
+  }, [needsUsStates, statesFc, statesUnavailable]);
 
-  const geometry = useMemo(
-    () => (fc ? projectWorldGeometry(fc, projectionId, includeUsStates ? statesFc : null) : null),
-    [fc, statesFc, projectionId, includeUsStates],
+  useEffect(() => {
+    let active = true;
+    if (!needsSubdivisions || subdivisionsFc || subdivisionsUnavailable) return;
+    loadSubdivisionsFeatureCollection()
+      .then((loaded) => {
+        if (active) setSubdivisionsFc(loaded);
+      })
+      .catch(() => {
+        // Missing subdivision shapes fall back to the whole-country polygons.
+        if (active) setSubdivisionsUnavailable(true);
+      });
+    return () => {
+      active = false;
+    };
+  }, [needsSubdivisions, subdivisionsFc, subdivisionsUnavailable]);
+
+  const activeParents = useMemo(
+    () => new Set(enabledSubdivisionParents(flags)),
+    // Flags are plain booleans; depend on each so an inline object does not defeat memoization.
+    [showUsStates, showCanadaProvinces, showUkNations, showAustraliaStates],
   );
 
-  const loading = !geometry || (includeUsStates && !statesFc && !statesUnavailable);
+  const subdivisionFeatures = useMemo(() => {
+    const features: Feature<Geometry, SubdivisionFeatureProperties>[] = [];
+    for (const source of [statesFc, subdivisionsFc]) {
+      if (!source) continue;
+      for (const feature of source.features) {
+        if (activeParents.has(feature.properties.parentIso3)) features.push(feature);
+      }
+    }
+    if (features.length === 0) return null;
+    return {
+      type: 'FeatureCollection',
+      features,
+    } satisfies FeatureCollection<Geometry, SubdivisionFeatureProperties>;
+  }, [statesFc, subdivisionsFc, activeParents]);
+
+  const geometry = useMemo(
+    () => (fc ? projectWorldGeometry(fc, projectionId, subdivisionFeatures) : null),
+    [fc, projectionId, subdivisionFeatures],
+  );
+
+  const loading =
+    !geometry ||
+    (needsUsStates && !statesFc && !statesUnavailable) ||
+    (needsSubdivisions && !subdivisionsFc && !subdivisionsUnavailable);
   return { geometry, featureCollection: fc, loading, error };
 }

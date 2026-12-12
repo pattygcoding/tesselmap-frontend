@@ -8,9 +8,45 @@ const EXAMPLE_KEYS: MessageKey[] = [
   'ai.form.examples.writingScripts',
   'ai.form.examples.healthcare',
 ];
-
 export function AiPromptForm() {
   const s = useAiGenerationStore();
+
+  const breakUpOptions: ReadonlyArray<{
+    id: string;
+    labelKey: MessageKey;
+    hintKey: MessageKey;
+    checked: boolean;
+    onChange: (checked: boolean) => void;
+  }> = [
+    {
+      id: 'us-states',
+      labelKey: 'ai.form.usStates',
+      hintKey: 'ai.form.usStatesHint',
+      checked: s.includeUsStates,
+      onChange: s.setIncludeUsStates,
+    },
+    {
+      id: 'canada-provinces',
+      labelKey: 'ai.form.canadaProvinces',
+      hintKey: 'ai.form.canadaProvincesHint',
+      checked: s.includeCanadaProvinces,
+      onChange: s.setIncludeCanadaProvinces,
+    },
+    {
+      id: 'uk-nations',
+      labelKey: 'ai.form.ukNations',
+      hintKey: 'ai.form.ukNationsHint',
+      checked: s.includeUkNations,
+      onChange: s.setIncludeUkNations,
+    },
+    {
+      id: 'australia-states',
+      labelKey: 'ai.form.australiaStates',
+      hintKey: 'ai.form.australiaStatesHint',
+      checked: s.includeAustraliaStates,
+      onChange: s.setIncludeAustraliaStates,
+    },
+  ];
 
   const onSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -103,17 +139,26 @@ export function AiPromptForm() {
           </select>
         </div>
 
-        <label className="flex cursor-pointer items-center gap-1.5 rounded-xl border border-slate-800 bg-slate-950/80 px-2.5 py-1.5 text-[11px] text-slate-300">
-          <input
-            type="checkbox"
-            checked={s.includeUsStates}
-            disabled={s.isGenerating}
-            onChange={(e) => s.setIncludeUsStates(e.target.checked)}
-            className="h-3.5 w-3.5 accent-emerald-500"
-          />
-          <Flag className="h-3 w-3 text-emerald-400" />
-          <span title={t('ai.form.usStatesHint')}>{t('ai.form.usStates')}</span>
-        </label>
+        <fieldset className="rounded-xl border border-slate-800 bg-slate-950/80 p-2">
+          <legend className="flex items-center gap-1 px-1 text-[10px] font-semibold tracking-wide text-slate-500 uppercase">
+            <Flag className="h-3 w-3 text-emerald-400" />
+            {t('ai.form.breakUpHeading')}
+          </legend>
+          <div className="grid grid-cols-2 gap-x-2 gap-y-1 text-[11px]">
+            {breakUpOptions.map(({ id, labelKey, hintKey, checked, onChange }) => (
+              <label key={id} className="flex cursor-pointer items-center gap-1.5 text-slate-300">
+                <input
+                  type="checkbox"
+                  checked={checked}
+                  disabled={s.isGenerating}
+                  onChange={(e) => onChange(e.target.checked)}
+                  className="h-3.5 w-3.5 accent-emerald-500"
+                />
+                <span title={t(hintKey)}>{t(labelKey)}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
 
         <div className="flex gap-2">
           <button

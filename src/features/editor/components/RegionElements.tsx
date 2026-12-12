@@ -1,5 +1,15 @@
 import { memo } from 'react';
+import { isDarkHex } from '../color/colorUtils';
 import { useMapEditorStore } from '../store/useMapEditorStore';
+
+function useRegionFill(iso3: string): string {
+  return useMapEditorStore((s) => {
+    const assigned = s.doc.regions[iso3];
+    if (!assigned) return s.doc.display.unassignedColor;
+    const cat = s.doc.legend.find((c) => c.id === assigned.categoryId);
+    return cat ? cat.color : s.doc.display.unassignedColor;
+  });
+}
 
 interface CountryPathProps {
   iso3: string;
@@ -24,12 +34,7 @@ export const CountryPath = memo(function CountryPath({
   onPointerMove,
   onPointerLeave,
 }: CountryPathProps) {
-  const fill = useMapEditorStore((s) => {
-    const assigned = s.doc.regions[iso3];
-    if (!assigned) return s.doc.display.unassignedColor;
-    const cat = s.doc.legend.find((c) => c.id === assigned.categoryId);
-    return cat ? cat.color : s.doc.display.unassignedColor;
-  });
+  const fill = useRegionFill(iso3);
   const borderColor = useMapEditorStore((s) => s.doc.display.borderColor);
   const borderWidth = useMapEditorStore((s) => s.doc.display.borderWidth);
   const isSelected = useMapEditorStore((s) => s.selectedRegionId === iso3);
@@ -54,6 +59,47 @@ export const CountryPath = memo(function CountryPath({
       onPointerMove={onPointerMove}
       onPointerLeave={onPointerLeave}
     />
+  );
+});
+
+interface RegionLabelProps {
+  iso3: string;
+  name: string;
+  x: number;
+  y: number;
+  fontSize: number;
+}
+
+/**
+ * Region name drawn above the map. The halo keeps it readable on both light and dark fills,
+ * and pointer events pass through so clicking a label still paints its region.
+ */
+export const RegionLabel = memo(function RegionLabel({
+  iso3,
+  name,
+  x,
+  y,
+  fontSize,
+}: RegionLabelProps) {
+  const fill = useRegionFill(iso3);
+  const dark = isDarkHex(fill);
+  return (
+    <text
+      x={x}
+      y={y}
+      textAnchor="middle"
+      dominantBaseline="central"
+      fontSize={fontSize}
+      fontWeight={600}
+      fill={dark ? '#FFFFFF' : '#0F172A'}
+      stroke={dark ? 'rgba(2, 6, 23, 0.85)' : 'rgba(255, 255, 255, 0.9)'}
+      strokeWidth={1.6}
+      strokeLinejoin="round"
+      style={{ paintOrder: 'stroke', pointerEvents: 'none' }}
+      className="select-none"
+    >
+      {name}
+    </text>
   );
 });
 

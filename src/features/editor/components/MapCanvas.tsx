@@ -1,12 +1,13 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Crosshair, Minus, Plus } from 'lucide-react';
 import {
   MAP_VIEWBOX_HEIGHT,
   MAP_VIEWBOX_WIDTH,
   type WorldGeometryBundle,
 } from '../../../geo/useWorldGeometry';
+import { layoutLabels } from '../../../geo/labelLayout';
 import { useMapEditorStore } from '../store/useMapEditorStore';
-import { CountryPath, MicrostatePin } from './RegionElements';
+import { CountryPath, MicrostatePin, RegionLabel } from './RegionElements';
 import { MapOverlays } from './MapOverlays';
 import { useMapZoom, type FocusRequest } from './useMapZoom';
 import { t } from '../../../i18n';
@@ -26,8 +27,12 @@ export function MapCanvas({ geometry, focusRequest }: MapCanvasProps) {
   const title = useMapEditorStore((s) => s.doc.title);
   const backgroundColor = useMapEditorStore((s) => s.doc.display.backgroundColor);
   const showMicrostates = useMapEditorStore((s) => s.doc.display.showMicrostates);
-  const showUsStates = useMapEditorStore((s) => s.doc.display.showUsStates);
-  const drawUsStates = showUsStates && geometry.states.length > 0;
+  const showCountryNames = useMapEditorStore((s) => s.doc.display.showCountryNames);
+  const brokenParents = new Set(
+    geometry.subdivisions
+      .map((subdivision) => subdivision.parentIso3)
+      .filter((parentIso3): parentIso3 is string => Boolean(parentIso3)),
+  );
   const activeTool = useMapEditorStore((s) => s.activeTool);
   const beginPaintStroke = useMapEditorStore((s) => s.beginPaintStroke);
   const applyToolToRegion = useMapEditorStore((s) => s.applyToolToRegion);
@@ -78,6 +83,15 @@ export function MapCanvas({ geometry, focusRequest }: MapCanvasProps) {
     setTooltipPos(null);
   }, [setHoveredRegionId]);
 
+  const placedLabels = useMemo(() => {
+    if (!showCountryNames) return [];
+    return layoutLabels(geometry.labelCandidates, {
+      transform: { x: transform.x, y: transform.y, k: transform.k },
+      width: MAP_VIEWBOX_WIDTH,
+      height: MAP_VIEWBOX_HEIGHT,
+    });
+  }, [showCountryNames, geometry.labelCandidates, transform]);
+
   return (
     <div className="relative flex-1 overflow-hidden select-none" style={{ backgroundColor }}>
       <MapOverlays geometry={geometry} tooltipPos={tooltipPos} />
@@ -92,7 +106,7 @@ export function MapCanvas({ geometry, focusRequest }: MapCanvasProps) {
         <g transform={transform.toString()}>
           <g id="world-countries">
             {geometry.countries
-              .filter((c) => !(drawUsStates && c.iso3 === 'USA'))
+              .filter((c) => !brokenParents.has(c.iso3))
               .map((c) => (
                 <CountryPath
                   key={c.iso3}
@@ -106,9 +120,9 @@ export function MapCanvas({ geometry, focusRequest }: MapCanvasProps) {
                 />
               ))}
           </g>
-          {drawUsStates && (
-            <g id="us-states">
-              {geometry.states.map((s) => (
+          {geometry.subdivisions.length > 0 && (
+            <g id="subdivisions">
+              {geometry.subdivisions.map((s) => (
                 <CountryPath
                   key={s.iso3}
                   iso3={s.iso3}
@@ -141,6 +155,20 @@ export function MapCanvas({ geometry, focusRequest }: MapCanvasProps) {
             </g>
           )}
         </g>
+        {placedLabels.length > 0 && (
+          <g id="country-labels">
+            {placedLabels.map((label) => (
+              <RegionLabel
+                key={label.iso3}
+                iso3={label.iso3}
+                name={label.name}
+                x={label.x}
+                y={label.y}
+                fontSize={label.fontSize}
+              />
+            ))}
+          </g>
+        )}
       </svg>
 
       <div className="absolute right-4 bottom-4 z-10 flex flex-col gap-1 rounded-xl border border-slate-700/80 bg-slate-950/85 p-1.5 shadow-lg backdrop-blur-md">

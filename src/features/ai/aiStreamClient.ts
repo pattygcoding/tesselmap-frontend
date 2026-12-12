@@ -117,6 +117,9 @@ export async function streamAiMapGeneration(params: {
   prompt: string;
   scope: CoverageScope;
   includeUsStates: boolean;
+  includeCanadaProvinces: boolean;
+  includeUkNations: boolean;
+  includeAustraliaStates: boolean;
   enableWebSearch: boolean;
   enableThinking: boolean;
   signal?: AbortSignal;
@@ -129,6 +132,9 @@ export async function streamAiMapGeneration(params: {
       prompt: params.prompt,
       scope: params.scope,
       includeUsStates: params.includeUsStates,
+      includeCanadaProvinces: params.includeCanadaProvinces,
+      includeUkNations: params.includeUkNations,
+      includeAustraliaStates: params.includeAustraliaStates,
       enableWebSearch: params.enableWebSearch,
       enableThinking: params.enableThinking,
     }),

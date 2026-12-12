@@ -89,8 +89,9 @@ describe('TesselMap world editor store & microstates', () => {
 
     const mockGeometry: WorldGeometryBundle = {
       countries: [{ iso3: 'FRA', name: 'France', d: 'M0,0L10,0L10,10Z', isMicrostate: false }],
-      states: [],
+      subdivisions: [],
       microstatePins: [{ iso3: 'MCO', name: 'Monaco', x: 5, y: 5, regionGroup: 'Europe' }],
+      labelCandidates: [],
       catalog: [],
       nameByIso3: new Map([
         ['FRA', 'France'],
@@ -105,27 +106,96 @@ describe('TesselMap world editor store & microstates', () => {
     expect(svg).toContain('made with tesselmap.com');
   });
 
-  it('exports US states instead of the United States polygon when states are enabled', () => {
-    useMapEditorStore.getState().updateDisplay({ showUsStates: true });
+  it('exports subdivisions instead of their parent country polygons', () => {
+    useMapEditorStore.getState().updateDisplay({
+      showUsStates: true,
+      showCanadaProvinces: true,
+    });
     useMapEditorStore.getState().applyToolToRegion('CA');
+    useMapEditorStore.getState().applyToolToRegion('CA-ON');
     const doc = useMapEditorStore.getState().doc;
 
     const geometry: WorldGeometryBundle = {
       countries: [
         { iso3: 'USA', name: 'United States', d: 'M0,0L1,1Z', isMicrostate: false },
+        { iso3: 'CAN', name: 'Canada', d: 'M1,0L2,1Z', isMicrostate: false },
+        { iso3: 'FRA', name: 'France', d: 'M6,6L7,7Z', isMicrostate: false },
       ],
-      states: [{ iso3: 'CA', name: 'California', d: 'M2,2L3,3Z', isMicrostate: false }],
+      subdivisions: [
+        {
+          iso3: 'CA',
+          name: 'California',
+          d: 'M2,2L3,3Z',
+          isMicrostate: false,
+          parentIso3: 'USA',
+        },
+        {
+          iso3: 'CA-ON',
+          name: 'Ontario',
+          d: 'M4,4L5,5Z',
+          isMicrostate: false,
+          parentIso3: 'CAN',
+        },
+      ],
       microstatePins: [],
+      labelCandidates: [],
       catalog: [],
       nameByIso3: new Map([
         ['USA', 'United States'],
+        ['CAN', 'Canada'],
         ['CA', 'California'],
+        ['CA-ON', 'Ontario'],
       ]),
     };
 
     const svg = composeExportSvg({ doc, geometry, includeWatermark: false });
-    expect(svg).toContain('<g id="us-states">');
+    expect(svg).toContain('<g id="subdivisions">');
     expect(svg).toContain('d="M2,2L3,3Z"');
+    expect(svg).toContain('d="M4,4L5,5Z"');
     expect(svg).not.toContain('d="M0,0L1,1Z"');
+    expect(svg).not.toContain('d="M1,0L2,1Z"');
+    expect(svg).toContain('d="M6,6L7,7Z"');
+  });
+
+  it('uses a custom background color in exports', () => {
+    useMapEditorStore.getState().updateDisplay({ backgroundColor: '#1B2A24' });
+    const doc = useMapEditorStore.getState().doc;
+    const geometry: WorldGeometryBundle = {
+      countries: [],
+      subdivisions: [],
+      microstatePins: [],
+      labelCandidates: [],
+      catalog: [],
+      nameByIso3: new Map(),
+    };
+
+    const svg = composeExportSvg({ doc, geometry, includeWatermark: false });
+    expect(svg).toContain('fill="#1B2A24"');
+  });
+
+  it('draws country names only when the display option is enabled', () => {
+    const geometry: WorldGeometryBundle = {
+      countries: [{ iso3: 'FRA', name: 'France', d: 'M0,0L10,0L10,10Z', isMicrostate: false }],
+      subdivisions: [],
+      microstatePins: [],
+      labelCandidates: [{ iso3: 'FRA', name: 'France', x: 5, y: 5, area: 500 }],
+      catalog: [],
+      nameByIso3: new Map([['FRA', 'France']]),
+    };
+    const baseDoc = useMapEditorStore.getState().doc;
+
+    const withoutNames = composeExportSvg({ doc: baseDoc, geometry, includeWatermark: false });
+    expect(withoutNames).not.toContain('id="country-labels"');
+    expect(withoutNames).not.toContain('>France</text>');
+
+    useMapEditorStore.getState().updateDisplay({ showCountryNames: true });
+    const withNames = composeExportSvg({
+      doc: useMapEditorStore.getState().doc,
+      geometry,
+      includeWatermark: false,
+    });
+    expect(withNames).toContain('<g id="country-labels">');
+    expect(withNames).toContain('>France</text>');
+    expect(withNames).toContain('paint-order="stroke"');
   });
 });
