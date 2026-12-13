@@ -3,11 +3,14 @@ import { CheckCircle2, Layers, Loader2, Square, X } from 'lucide-react';
 import { useAiGenerationStore } from './useAiGenerationStore';
 import { useMapEditorStore } from '../editor/store/useMapEditorStore';
 import { AiFullLoadingScreen } from './AiFullLoadingScreen';
+import { isCountyBaseMap } from '../../geo/usCounties';
 import { t, type MessageKey } from '../../i18n';
 
 export function AiLoadingOverlay() {
   const s = useAiGenerationStore();
-  const isUsStates = useMapEditorStore((state) => state.doc.baseMap === 'us_states');
+  const baseMap = useMapEditorStore((state) => state.doc.baseMap);
+  const isUsStates = baseMap === 'us_states';
+  const isCounty = isCountyBaseMap(baseMap);
   const showUsTerritories = useMapEditorStore((state) => state.doc.display.showUsTerritories);
   const [elapsedSec, setElapsedSec] = useState(0);
 
@@ -25,18 +28,22 @@ export function AiLoadingOverlay() {
 
   if (!s.isGenerating && s.phase === 'done') {
     const secs = s.durationMs ? (s.durationMs / 1000).toFixed(1) : elapsedSec.toString();
-    // The unit follows the map: a US map is populated by states, a world or Europe map by
-    // countries, and the US map with territories on covers both.
-    const readyKey: MessageKey = isUsStates
-      ? showUsTerritories
-        ? 'ai.loading.mapReadyUsTerritories'
-        : 'ai.loading.mapReadyUs'
-      : 'ai.loading.mapReady';
-    const detailsKey: MessageKey = isUsStates
-      ? showUsTerritories
-        ? 'ai.loading.readyDetailsUsTerritories'
-        : 'ai.loading.readyDetailsUs'
-      : 'ai.loading.readyDetails';
+    // The unit follows the map: a US map is populated by states, a county map by counties,
+    // and a world or Europe map by countries. The US map with territories on covers both.
+    const readyKey: MessageKey = isCounty
+      ? 'ai.loading.mapReadyCounties'
+      : isUsStates
+        ? showUsTerritories
+          ? 'ai.loading.mapReadyUsTerritories'
+          : 'ai.loading.mapReadyUs'
+        : 'ai.loading.mapReady';
+    const detailsKey: MessageKey = isCounty
+      ? 'ai.loading.readyDetailsCounties'
+      : isUsStates
+        ? showUsTerritories
+          ? 'ai.loading.readyDetailsUsTerritories'
+          : 'ai.loading.readyDetailsUs'
+        : 'ai.loading.readyDetails';
     return (
       <div
         role="status"

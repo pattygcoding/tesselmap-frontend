@@ -1,98 +1,40 @@
-import { useState, type ReactNode } from 'react';
-import { ArrowRight, Globe2, Layers } from 'lucide-react';
+import { useState } from 'react';
+import { Layers } from 'lucide-react';
 import { AppBrand } from '../../components/AppBrand';
 import { AppFooter } from '../../components/AppFooter';
 import { MapImportButton } from '../../components/MapImportButton';
 import { MapImportErrorBanner } from '../../components/MapImportErrorBanner';
-import {
-  MAP_VIEWBOX_HEIGHT,
-  MAP_VIEWBOX_WIDTH,
-  useWorldGeometry,
-} from '../../geo/useWorldGeometry';
 import type { BaseMapId } from '../../lib/contract/mapContract';
-import { NO_SUBDIVISIONS } from '../../lib/subdivisions';
 import { useAiGenerationStore } from '../ai/useAiGenerationStore';
 import { useMapEditorStore } from '../editor/store/useMapEditorStore';
+import { MapPreview, MapTypeCard } from './MapTypeCard';
 import { t } from '../../i18n';
 
 interface MapGalleryPageProps {
   onOpenWorldMap: () => void;
   onOpenUsStatesMap: () => void;
   onOpenEuropeMap: () => void;
+  onOpenSouthAmericaMap: () => void;
+  onOpenNorthAmericaMap: () => void;
+  onOpenCaribbeanMap: () => void;
+  onOpenAfricaMap: () => void;
+  onOpenAsiaMap: () => void;
+  onOpenCounties: () => void;
+  onOpenTerritories: () => void;
   onMapImported: (baseMap: BaseMapId) => void;
-}
-
-function MapPreview({ baseMap, ariaLabel }: { baseMap: BaseMapId; ariaLabel: string }) {
-  const { geometry } = useWorldGeometry('naturalEarth1', NO_SUBDIVISIONS, baseMap);
-
-  return (
-    <div className="relative border-b border-slate-800 bg-[#07130D]">
-      {geometry ? (
-        <svg
-          viewBox={`0 0 ${MAP_VIEWBOX_WIDTH} ${MAP_VIEWBOX_HEIGHT}`}
-          role="img"
-          aria-label={ariaLabel}
-          className="h-44 w-full"
-        >
-          <g fill="#94A3B8" stroke="#0B1220" strokeWidth={0.7} strokeLinejoin="round">
-            {geometry.countries.map((country) => (
-              <path key={country.iso3} d={country.d} />
-            ))}
-          </g>
-          {geometry.microstatePins.map((pin) => (
-            <circle key={pin.iso3} cx={pin.x} cy={pin.y} r={1.4} fill="#CBD5E1" />
-          ))}
-        </svg>
-      ) : (
-        <div className="flex h-44 items-center justify-center">
-          <Globe2 className="h-8 w-8 animate-pulse text-slate-700" />
-        </div>
-      )}
-    </div>
-  );
-}
-
-interface MapTypeCardProps {
-  preview: ReactNode;
-  name: string;
-  meta: string;
-  description: string;
-  actionLabel: string;
-  onOpen: () => void;
-}
-
-function MapTypeCard({ preview, name, meta, description, actionLabel, onOpen }: MapTypeCardProps) {
-  return (
-    <article className="flex flex-col overflow-hidden rounded-2xl border border-slate-800 bg-slate-900/60">
-      {preview}
-      <div className="flex flex-1 flex-col gap-3 p-4">
-        <div className="flex items-start justify-between gap-2">
-          <div>
-            <h2 className="text-sm font-bold text-white">{name}</h2>
-            <p className="mt-0.5 text-[11px] text-slate-400">{meta}</p>
-          </div>
-          <span className="shrink-0 rounded-full border border-emerald-400/30 bg-emerald-400/10 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-300">
-            {t('maps.available')}
-          </span>
-        </div>
-        <p className="text-xs leading-relaxed text-slate-400">{description}</p>
-        <button
-          type="button"
-          onClick={onOpen}
-          className="mt-auto inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-emerald-500 px-3 py-2 text-xs font-bold text-slate-950 transition hover:bg-emerald-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-300"
-        >
-          {actionLabel}
-          <ArrowRight className="h-3.5 w-3.5" />
-        </button>
-      </div>
-    </article>
-  );
 }
 
 export function MapGalleryPage({
   onOpenWorldMap,
   onOpenUsStatesMap,
   onOpenEuropeMap,
+  onOpenSouthAmericaMap,
+  onOpenNorthAmericaMap,
+  onOpenCaribbeanMap,
+  onOpenAfricaMap,
+  onOpenAsiaMap,
+  onOpenCounties,
+  onOpenTerritories,
   onMapImported,
 }: MapGalleryPageProps) {
   const [importError, setImportError] = useState<string | null>(null);
@@ -149,12 +91,98 @@ export function MapGalleryPage({
               onOpen={onOpenUsStatesMap}
             />
             <MapTypeCard
+              preview={
+                <MapPreview
+                  baseMap="north_america"
+                  ariaLabel={t('maps.previewNorthAmericaAria')}
+                />
+              }
+              name={t('maps.northAmericaName')}
+              meta={t('maps.northAmericaMeta')}
+              description={t('maps.northAmericaDescription')}
+              actionLabel={t('maps.openNorthAmerica')}
+              onOpen={onOpenNorthAmericaMap}
+            />
+            <MapTypeCard
+              preview={
+                <MapPreview
+                  baseMap="caribbean"
+                  ariaLabel={t('maps.previewCaribbeanAria')}
+                />
+              }
+              name={t('maps.caribbeanName')}
+              meta={t('maps.caribbeanMeta')}
+              description={t('maps.caribbeanDescription')}
+              actionLabel={t('maps.openCaribbean')}
+              onOpen={onOpenCaribbeanMap}
+            />
+            <MapTypeCard
               preview={<MapPreview baseMap="europe" ariaLabel={t('maps.previewEuropeAria')} />}
               name={t('maps.europeName')}
               meta={t('maps.europeMeta')}
               description={t('maps.europeDescription')}
               actionLabel={t('maps.openEurope')}
               onOpen={onOpenEuropeMap}
+            />
+            <MapTypeCard
+              preview={
+                <MapPreview
+                  baseMap="south_america"
+                  ariaLabel={t('maps.previewSouthAmericaAria')}
+                />
+              }
+              name={t('maps.southAmericaName')}
+              meta={t('maps.southAmericaMeta')}
+              description={t('maps.southAmericaDescription')}
+              actionLabel={t('maps.openSouthAmerica')}
+              onOpen={onOpenSouthAmericaMap}
+            />
+            <MapTypeCard
+              preview={
+                <MapPreview
+                  baseMap="africa"
+                  ariaLabel={t('maps.previewAfricaAria')}
+                />
+              }
+              name={t('maps.africaName')}
+              meta={t('maps.africaMeta')}
+              description={t('maps.africaDescription')}
+              actionLabel={t('maps.openAfrica')}
+              onOpen={onOpenAfricaMap}
+            />
+            <MapTypeCard
+              preview={
+                <MapPreview
+                  baseMap="asia"
+                  ariaLabel={t('maps.previewAsiaAria')}
+                />
+              }
+              name={t('maps.asiaName')}
+              meta={t('maps.asiaMeta')}
+              description={t('maps.asiaDescription')}
+              actionLabel={t('maps.openAsia')}
+              onOpen={onOpenAsiaMap}
+            />
+            <MapTypeCard
+              preview={<MapPreview baseMap="us_counties_ca" ariaLabel={t('maps.previewCountiesAria')} />}
+              name={t('maps.countiesName')}
+              meta={t('maps.countiesMeta')}
+              description={t('maps.countiesDescription')}
+              actionLabel={t('maps.openCounties')}
+              onOpen={onOpenCounties}
+            />
+            <MapTypeCard
+              preview={
+                <MapPreview
+                  baseMap="us_territories_pr"
+                  ariaLabel={t('maps.previewTerritoriesAria')}
+                />
+              }
+              name={t('maps.territoriesName')}
+              meta={t('maps.territoriesMeta')}
+              description={t('maps.territoriesDescription')}
+              actionLabel={t('maps.openTerritories')}
+              onOpen={onOpenTerritories}
             />
 
             <aside className="flex items-center gap-3 rounded-2xl border border-dashed border-slate-800 p-4 sm:col-span-2 lg:col-span-3">

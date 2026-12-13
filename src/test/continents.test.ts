@@ -28,7 +28,9 @@ describe('World continent registry', () => {
   it('covers every bundled world shape and microstate exactly once', () => {
     const missing = [...worldRegionIds].filter((iso3) => !CONTINENT_BY_ISO3.has(iso3));
     expect(missing).toEqual([]);
-    expect(CONTINENT_BY_ISO3.size).toBe(worldRegionIds.size);
+    // GUF, GLP, MTQ, BES, MYT, and REU are synthetic regions extracted from France's and the
+    // Netherlands' geometry for the regional maps.
+    expect(CONTINENT_BY_ISO3.size).toBe(worldRegionIds.size + 6);
   });
 
   it('groups transcontinental and hemisphere cases consistently', () => {
@@ -40,6 +42,12 @@ describe('World continent registry', () => {
     expect(continentForIso3('MEX')).toBe('north-america');
     expect(continentForIso3('PAN')).toBe('north-america');
     expect(continentForIso3('BRA')).toBe('south-america');
+    expect(continentForIso3('GUF')).toBe('south-america');
+    expect(continentForIso3('GLP')).toBe('north-america');
+    expect(continentForIso3('MTQ')).toBe('north-america');
+    expect(continentForIso3('BES')).toBe('north-america');
+    expect(continentForIso3('MYT')).toBe('africa');
+    expect(continentForIso3('REU')).toBe('africa');
     expect(continentForIso3('AUS')).toBe('oceania');
     expect(continentForIso3('XKX')).toBe('europe');
     expect(continentForIso3('TWN')).toBe('asia');

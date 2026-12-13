@@ -52,6 +52,76 @@ describe('map types and per-map drafts', () => {
     expect(doc.legend).toHaveLength(3);
   });
 
+  it('creates a South America default document without microstate pins', () => {
+    const doc = createDefaultMapDocument('south_america');
+
+    expect(doc.baseMap).toBe('south_america');
+    expect(doc.projection).toBe('naturalEarth1');
+    expect(doc.title).toBe('Untitled South America Map');
+    expect(doc.subtitle).toBe('Click any country or territory to color it');
+    expect(doc.display.showMicrostates).toBe(false);
+    expect(doc.display.showCountryNames).toBe(false);
+    expect(doc.display.legendPosition).toBe('bottom-left');
+    expect(doc.display.showUsStates).toBe(false);
+    expect(doc.legend).toHaveLength(3);
+  });
+
+  it('creates a North America default document with Caribbean microstate pins', () => {
+    const doc = createDefaultMapDocument('north_america');
+
+    expect(doc.baseMap).toBe('north_america');
+    expect(doc.projection).toBe('naturalEarth1');
+    expect(doc.title).toBe('Untitled North America Map');
+    expect(doc.subtitle).toBe('Click any country or territory to color it');
+    expect(doc.display.showMicrostates).toBe(true);
+    expect(doc.display.showCountryNames).toBe(false);
+    expect(doc.display.legendPosition).toBe('bottom-left');
+    expect(doc.display.showUsStates).toBe(false);
+    expect(doc.legend).toHaveLength(3);
+  });
+
+  it('creates a Caribbean default document with island pins', () => {
+    const doc = createDefaultMapDocument('caribbean');
+
+    expect(doc.baseMap).toBe('caribbean');
+    expect(doc.projection).toBe('naturalEarth1');
+    expect(doc.title).toBe('Untitled Caribbean Map');
+    expect(doc.subtitle).toBe('Click any island or territory to color it');
+    expect(doc.display.showMicrostates).toBe(true);
+    expect(doc.display.showCountryNames).toBe(false);
+    expect(doc.display.legendPosition).toBe('bottom-left');
+    expect(doc.display.showUsStates).toBe(false);
+    expect(doc.legend).toHaveLength(3);
+  });
+
+  it('creates an Africa default document with island pins', () => {
+    const doc = createDefaultMapDocument('africa');
+
+    expect(doc.baseMap).toBe('africa');
+    expect(doc.projection).toBe('naturalEarth1');
+    expect(doc.title).toBe('Untitled Africa Map');
+    expect(doc.subtitle).toBe('Click any country or territory to color it');
+    expect(doc.display.showMicrostates).toBe(true);
+    expect(doc.display.showCountryNames).toBe(false);
+    expect(doc.display.legendPosition).toBe('bottom-left');
+    expect(doc.display.showUsStates).toBe(false);
+    expect(doc.legend).toHaveLength(3);
+  });
+
+  it('creates an Asia default document with small-state pins', () => {
+    const doc = createDefaultMapDocument('asia');
+
+    expect(doc.baseMap).toBe('asia');
+    expect(doc.projection).toBe('naturalEarth1');
+    expect(doc.title).toBe('Untitled Asia Map');
+    expect(doc.subtitle).toBe('Click any country or territory to color it');
+    expect(doc.display.showMicrostates).toBe(true);
+    expect(doc.display.showCountryNames).toBe(false);
+    expect(doc.display.legendPosition).toBe('bottom-left');
+    expect(doc.display.showUsStates).toBe(false);
+    expect(doc.legend).toHaveLength(3);
+  });
+
   it('keeps the base map when the canvas is blanked for an AI run', () => {
     const us = createDefaultMapDocument('us_states');
     const blank = createBlankMapDocument(us, { showUsStates: true });
@@ -123,6 +193,57 @@ describe('map types and per-map drafts', () => {
     // Painting France on the Europe map never touches the world or US drafts.
     expect(loadSavedDocument('world').regions.FRA).toBeUndefined();
     expect(loadSavedDocument('us_states').regions.FRA).toBeUndefined();
+  });
+
+  it('keeps a separate draft for the South America map', () => {
+    useMapEditorStore.getState().loadMapDocument('south_america');
+    expect(useMapEditorStore.getState().doc.baseMap).toBe('south_america');
+    useMapEditorStore.getState().paintRegionWithCategory('BRA', 'cat_2');
+
+    expect(loadSavedDocument('south_america').regions.BRA?.categoryId).toBe('cat_2');
+    // Painting Brazil on the South America map never touches the world or US drafts.
+    expect(loadSavedDocument('world').regions.BRA).toBeUndefined();
+    expect(loadSavedDocument('us_states').regions.BRA).toBeUndefined();
+  });
+
+  it('keeps a separate draft for the North America map', () => {
+    useMapEditorStore.getState().loadMapDocument('north_america');
+    expect(useMapEditorStore.getState().doc.baseMap).toBe('north_america');
+    useMapEditorStore.getState().paintRegionWithCategory('CAN', 'cat_3');
+
+    expect(loadSavedDocument('north_america').regions.CAN?.categoryId).toBe('cat_3');
+    expect(loadSavedDocument('world').regions.CAN).toBeUndefined();
+    expect(loadSavedDocument('south_america').regions.CAN).toBeUndefined();
+  });
+
+  it('keeps a separate draft for the Caribbean map', () => {
+    useMapEditorStore.getState().loadMapDocument('caribbean');
+    expect(useMapEditorStore.getState().doc.baseMap).toBe('caribbean');
+    useMapEditorStore.getState().paintRegionWithCategory('CUB', 'cat_2');
+
+    expect(loadSavedDocument('caribbean').regions.CUB?.categoryId).toBe('cat_2');
+    expect(loadSavedDocument('world').regions.CUB).toBeUndefined();
+    expect(loadSavedDocument('north_america').regions.CUB).toBeUndefined();
+  });
+
+  it('keeps a separate draft for the Africa map', () => {
+    useMapEditorStore.getState().loadMapDocument('africa');
+    expect(useMapEditorStore.getState().doc.baseMap).toBe('africa');
+    useMapEditorStore.getState().paintRegionWithCategory('ZAF', 'cat_3');
+
+    expect(loadSavedDocument('africa').regions.ZAF?.categoryId).toBe('cat_3');
+    expect(loadSavedDocument('world').regions.ZAF).toBeUndefined();
+    expect(loadSavedDocument('europe').regions.ZAF).toBeUndefined();
+  });
+
+  it('keeps a separate draft for the Asia map', () => {
+    useMapEditorStore.getState().loadMapDocument('asia');
+    expect(useMapEditorStore.getState().doc.baseMap).toBe('asia');
+    useMapEditorStore.getState().paintRegionWithCategory('JPN', 'cat_2');
+
+    expect(loadSavedDocument('asia').regions.JPN?.categoryId).toBe('cat_2');
+    expect(loadSavedDocument('world').regions.JPN).toBeUndefined();
+    expect(loadSavedDocument('africa').regions.JPN).toBeUndefined();
   });
 
   it('does not load a draft saved for a different base map', () => {

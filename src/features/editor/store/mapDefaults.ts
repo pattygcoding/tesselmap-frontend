@@ -3,6 +3,13 @@ import {
   SUBDIVISION_KEYS,
   type SubdivisionFlags,
 } from '../../../lib/subdivisions';
+import {
+  countyMapForBaseMap,
+  countyRegionCopy,
+  countyStateName,
+  isCountyBaseMap,
+  isTerritoryBaseMap,
+} from '../../../geo/usCounties';
 import { t } from '../../../i18n';
 
 export const PRESET_PALETTE = [
@@ -34,6 +41,66 @@ const STORAGE_KEY_BY_BASE_MAP: Record<BaseMapId, string> = {
   world: 'tesselmap:world-draft:v1',
   us_states: 'tesselmap:us-states-draft:v1',
   europe: 'tesselmap:europe-draft:v1',
+  south_america: 'tesselmap:south-america-draft:v1',
+  north_america: 'tesselmap:north-america-draft:v1',
+  caribbean: 'tesselmap:caribbean-draft:v1',
+  africa: 'tesselmap:africa-draft:v1',
+  asia: 'tesselmap:asia-draft:v1',
+  us_counties_ak: 'tesselmap:us-counties-ak-draft:v1',
+  us_counties_al: 'tesselmap:us-counties-al-draft:v1',
+  us_counties_az: 'tesselmap:us-counties-az-draft:v1',
+  us_counties_ar: 'tesselmap:us-counties-ar-draft:v1',
+  us_counties_ca: 'tesselmap:us-counties-ca-draft:v1',
+  us_counties_co: 'tesselmap:us-counties-co-draft:v1',
+  us_counties_ct: 'tesselmap:us-counties-ct-draft:v1',
+  us_counties_de: 'tesselmap:us-counties-de-draft:v1',
+  us_counties_fl: 'tesselmap:us-counties-fl-draft:v1',
+  us_counties_ga: 'tesselmap:us-counties-ga-draft:v1',
+  us_counties_hi: 'tesselmap:us-counties-hi-draft:v1',
+  us_counties_id: 'tesselmap:us-counties-id-draft:v1',
+  us_counties_il: 'tesselmap:us-counties-il-draft:v1',
+  us_counties_in: 'tesselmap:us-counties-in-draft:v1',
+  us_counties_ia: 'tesselmap:us-counties-ia-draft:v1',
+  us_counties_ks: 'tesselmap:us-counties-ks-draft:v1',
+  us_counties_ky: 'tesselmap:us-counties-ky-draft:v1',
+  us_counties_la: 'tesselmap:us-counties-la-draft:v1',
+  us_counties_me: 'tesselmap:us-counties-me-draft:v1',
+  us_counties_md: 'tesselmap:us-counties-md-draft:v1',
+  us_counties_ma: 'tesselmap:us-counties-ma-draft:v1',
+  us_counties_mi: 'tesselmap:us-counties-mi-draft:v1',
+  us_counties_mn: 'tesselmap:us-counties-mn-draft:v1',
+  us_counties_ms: 'tesselmap:us-counties-ms-draft:v1',
+  us_counties_mo: 'tesselmap:us-counties-mo-draft:v1',
+  us_counties_mt: 'tesselmap:us-counties-mt-draft:v1',
+  us_counties_ne: 'tesselmap:us-counties-ne-draft:v1',
+  us_counties_nv: 'tesselmap:us-counties-nv-draft:v1',
+  us_counties_nh: 'tesselmap:us-counties-nh-draft:v1',
+  us_counties_nj: 'tesselmap:us-counties-nj-draft:v1',
+  us_counties_nm: 'tesselmap:us-counties-nm-draft:v1',
+  us_counties_ny: 'tesselmap:us-counties-ny-draft:v1',
+  us_counties_nc: 'tesselmap:us-counties-nc-draft:v1',
+  us_counties_nd: 'tesselmap:us-counties-nd-draft:v1',
+  us_counties_oh: 'tesselmap:us-counties-oh-draft:v1',
+  us_counties_ok: 'tesselmap:us-counties-ok-draft:v1',
+  us_counties_or: 'tesselmap:us-counties-or-draft:v1',
+  us_counties_pa: 'tesselmap:us-counties-pa-draft:v1',
+  us_counties_ri: 'tesselmap:us-counties-ri-draft:v1',
+  us_counties_sc: 'tesselmap:us-counties-sc-draft:v1',
+  us_counties_sd: 'tesselmap:us-counties-sd-draft:v1',
+  us_counties_tn: 'tesselmap:us-counties-tn-draft:v1',
+  us_counties_tx: 'tesselmap:us-counties-tx-draft:v1',
+  us_counties_ut: 'tesselmap:us-counties-ut-draft:v1',
+  us_counties_vt: 'tesselmap:us-counties-vt-draft:v1',
+  us_counties_va: 'tesselmap:us-counties-va-draft:v1',
+  us_counties_wa: 'tesselmap:us-counties-wa-draft:v1',
+  us_counties_wv: 'tesselmap:us-counties-wv-draft:v1',
+  us_counties_wi: 'tesselmap:us-counties-wi-draft:v1',
+  us_counties_wy: 'tesselmap:us-counties-wy-draft:v1',
+  us_territories_pr: 'tesselmap:us-territories-pr-draft:v1',
+  us_territories_gu: 'tesselmap:us-territories-gu-draft:v1',
+  us_territories_as: 'tesselmap:us-territories-as-draft:v1',
+  us_territories_vi: 'tesselmap:us-territories-vi-draft:v1',
+  us_territories_mp: 'tesselmap:us-territories-mp-draft:v1',
 };
 
 export function normalizeHex(hex: string, fallback = '#2563EB'): string {
@@ -48,24 +115,62 @@ export function normalizeHex(hex: string, fallback = '#2563EB'): string {
 export function createDefaultMapDocument(baseMap: BaseMapId = 'world'): CanonicalMapDocument {
   const isUsStates = baseMap === 'us_states';
   const isEurope = baseMap === 'europe';
+  const isSouthAmerica = baseMap === 'south_america';
+  const isNorthAmerica = baseMap === 'north_america';
+  const isCaribbean = baseMap === 'caribbean';
+  const isAfrica = baseMap === 'africa';
+  const isAsia = baseMap === 'asia';
+  const countyMap = countyMapForBaseMap(baseMap);
+  const isCounty = countyMap !== null;
+  const countyCopy = countyMap ? countyRegionCopy(baseMap) : null;
+  const title = countyCopy
+    ? t(countyCopy.titleKey, { state: countyStateName(baseMap) })
+    : t(
+        isUsStates
+          ? 'editor.defaults.usTitle'
+          : isEurope
+            ? 'editor.defaults.europeTitle'
+            : isSouthAmerica
+              ? 'editor.defaults.southAmericaTitle'
+              : isNorthAmerica
+                ? 'editor.defaults.northAmericaTitle'
+                : isCaribbean
+                  ? 'editor.defaults.caribbeanTitle'
+                  : isAfrica
+                    ? 'editor.defaults.africaTitle'
+                    : isAsia
+                      ? 'editor.defaults.asiaTitle'
+                      : 'editor.defaults.title',
+      );
+  const subtitle = countyCopy
+    ? t(countyCopy.subtitleKey)
+    : t(
+        isUsStates
+          ? 'editor.defaults.usSubtitle'
+          : isEurope
+            ? 'editor.defaults.europeSubtitle'
+            : isSouthAmerica
+              ? 'editor.defaults.southAmericaSubtitle'
+              : isNorthAmerica
+                ? 'editor.defaults.northAmericaSubtitle'
+                : isCaribbean
+                  ? 'editor.defaults.caribbeanSubtitle'
+                  : isAfrica
+                    ? 'editor.defaults.africaSubtitle'
+                    : isAsia
+                      ? 'editor.defaults.asiaSubtitle'
+                      : 'editor.defaults.subtitle',
+      );
   return {
     schemaVersion: 1,
     baseMap,
-    projection: isUsStates ? 'albersUsa' : 'naturalEarth1',
-    title: t(
-      isUsStates
-        ? 'editor.defaults.usTitle'
-        : isEurope
-          ? 'editor.defaults.europeTitle'
-          : 'editor.defaults.title',
-    ),
-    subtitle: t(
-      isUsStates
-        ? 'editor.defaults.usSubtitle'
-        : isEurope
-          ? 'editor.defaults.europeSubtitle'
-          : 'editor.defaults.subtitle',
-    ),
+    projection: isTerritoryBaseMap(baseMap)
+      ? 'mercator'
+      : isUsStates || isCounty
+        ? 'albersUsa'
+        : 'naturalEarth1',
+    title,
+    subtitle,
     caveat: null,
     display: {
       backgroundColor: '#07130D',
@@ -76,14 +181,14 @@ export function createDefaultMapDocument(baseMap: BaseMapId = 'world'): Canonica
       showSubtitle: true,
       showLegend: true,
       showCaveat: true,
-      showMicrostates: !isUsStates,
-      showCountryNames: isUsStates,
+      showMicrostates: !isUsStates && !isCounty && !isSouthAmerica,
+      showCountryNames: isUsStates || isCounty,
       showUsStates: false,
       showCanadaProvinces: false,
       showUkNations: false,
       showAustraliaStates: false,
       showUsTerritories: false,
-      legendPosition: isUsStates ? 'bottom-right' : 'bottom-left',
+      legendPosition: isUsStates || isCounty ? 'bottom-right' : 'bottom-left',
     },
     legend: [
       { id: 'cat_1', label: t('editor.defaults.categoryA'), color: '#2563EB', description: null },
@@ -173,8 +278,9 @@ export function loadSavedDocument(baseMap: BaseMapId = 'world'): CanonicalMapDoc
       baseMap,
       title,
       subtitle,
-      projection:
-        baseMap === 'us_states'
+      projection: isTerritoryBaseMap(baseMap)
+        ? 'mercator'
+        : baseMap === 'us_states' || isCountyBaseMap(baseMap)
           ? 'albersUsa'
           : parsed.projection === 'albersUsa' || parsed.projection === undefined
             ? base.projection

@@ -17,7 +17,13 @@ import {
   type SubdivisionFlags,
 } from '../../lib/subdivisions';
 import { europeRegionCount } from '../../geo/europe';
+import { SOUTH_AMERICA_REGION_COUNT } from '../../geo/southAmerica';
+import { NORTH_AMERICA_REGION_COUNT } from '../../geo/northAmerica';
+import { CARIBBEAN_REGION_COUNT } from '../../geo/caribbean';
+import { AFRICA_REGION_COUNT } from '../../geo/africa';
+import { ASIA_REGION_COUNT } from '../../geo/asia';
 import { usRegionCount } from '../../geo/usTerritories';
+import { countyMapForBaseMap } from '../../geo/usCounties';
 import { t } from '../../i18n';
 
 export type LoadingDisplayMode = 'realtime' | 'loading_screen';
@@ -184,12 +190,24 @@ export const useAiGenerationStore = create<AiGenerationState>((set, get) => ({
     // Europe reads the split directly from the map document, so the Style toggle and the AI
     // checkbox are the same state.
     const europeUkSplit = editorDoc.display.showUkNations;
-    const regionTotal =
-      baseMap === 'us_states'
+    const countyMap = countyMapForBaseMap(baseMap);
+    const regionTotal = countyMap
+      ? countyMap.countyCount
+      : baseMap === 'us_states'
         ? usRegionCount(editorDoc.display.showUsTerritories)
         : baseMap === 'europe'
           ? europeRegionCount(europeUkSplit)
-          : regionTotalForScope(state.scope, flags);
+          : baseMap === 'south_america'
+            ? SOUTH_AMERICA_REGION_COUNT
+            : baseMap === 'north_america'
+              ? NORTH_AMERICA_REGION_COUNT
+              : baseMap === 'caribbean'
+                ? CARIBBEAN_REGION_COUNT
+                : baseMap === 'africa'
+                  ? AFRICA_REGION_COUNT
+                  : baseMap === 'asia'
+                    ? ASIA_REGION_COUNT
+                    : regionTotalForScope(state.scope, flags);
     if (isOverAiRegionLimit(regionTotal)) {
       const message = t('ai.errors.tooManyRegions', {
         count: regionTotal,

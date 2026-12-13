@@ -30,11 +30,36 @@ import {
   EUROPE_REGION_IDS,
 } from './europe';
 import {
+  AFRICA_MAP_FRAME,
+  AFRICA_MICROSTATE_IDS,
+  buildAfricaFeatureCollection,
+} from './africa';
+import {
+  ASIA_MAP_FRAME,
+  ASIA_MICROSTATE_IDS,
+  buildAsiaFeatureCollection,
+} from './asia';
+import {
+  CARIBBEAN_MAP_FRAME,
+  CARIBBEAN_MICROSTATE_IDS,
+  buildCaribbeanFeatureCollection,
+} from './caribbean';
+import {
+  NORTH_AMERICA_MAP_FRAME,
+  NORTH_AMERICA_MICROSTATE_IDS,
+  buildNorthAmericaFeatureCollection,
+} from './northAmerica';
+import {
+  SOUTH_AMERICA_MAP_FRAME,
+  buildSouthAmericaFeatureCollection,
+} from './southAmerica';
+import {
   US_TERRITORY_BAND_HEIGHT,
   US_TERRITORY_ISO3,
   projectUsTerritories,
   type ProjectedUsTerritory,
 } from './usTerritories';
+import { countyMapForBaseMap, isTerritoryBaseMap } from './usCounties';
 import { t } from '../i18n';
 
 export const MAP_VIEWBOX_WIDTH = 1200;
@@ -46,9 +71,25 @@ export interface CountryFeatureProperties {
   name: string;
 }
 
+/** Shared fields for the local-region topologies (counties and territory subdivisions). */
+export interface LocalRegionFeatureProperties extends CountryFeatureProperties {
+  stateCode: string;
+}
+
 /** A feature in one of the subdivision topologies; `parentIso3` names the replaced country. */
 export interface SubdivisionFeatureProperties extends CountryFeatureProperties {
   parentIso3: string;
+}
+
+/** County features carry the two-letter state code they belong to. */
+export interface CountyFeatureProperties extends LocalRegionFeatureProperties {
+  parentIso3: string;
+}
+
+/** Territory subdivisions carry the territory code and their region kind. */
+export interface TerritoryFeatureProperties extends LocalRegionFeatureProperties {
+  parentIso3: string;
+  regionKind: string;
 }
 
 export interface ProjectedCountry {
@@ -102,6 +143,14 @@ type SubdivisionsTopology = Topology<{
   subdivisions: GeometryCollection<SubdivisionFeatureProperties>;
 }>;
 
+type UsCountiesTopology = Topology<{
+  counties: GeometryCollection<CountyFeatureProperties>;
+}>;
+
+type UsTerritoriesTopology = Topology<{
+  subdivisions: GeometryCollection<TerritoryFeatureProperties>;
+}>;
+
 let cachedFeatureCollection: FeatureCollection<Geometry, CountryFeatureProperties> | null = null;
 let inflightPromise: Promise<FeatureCollection<Geometry, CountryFeatureProperties>> | null = null;
 let cachedStatesFeatureCollection: FeatureCollection<Geometry, SubdivisionFeatureProperties> | null =
@@ -114,6 +163,20 @@ let cachedSubdivisionsFeatureCollection: FeatureCollection<
 > | null = null;
 let subdivisionsInflightPromise: Promise<
   FeatureCollection<Geometry, SubdivisionFeatureProperties>
+> | null = null;
+let cachedCountiesFeatureCollection: FeatureCollection<
+  Geometry,
+  CountyFeatureProperties
+> | null = null;
+let countiesInflightPromise: Promise<
+  FeatureCollection<Geometry, CountyFeatureProperties>
+> | null = null;
+let cachedTerritoriesFeatureCollection: FeatureCollection<
+  Geometry,
+  TerritoryFeatureProperties
+> | null = null;
+let territoriesInflightPromise: Promise<
+  FeatureCollection<Geometry, TerritoryFeatureProperties>
 > | null = null;
 
 async function loadWorldFeatureCollection() {
@@ -190,6 +253,57 @@ async function loadSubdivisionsFeatureCollection() {
       });
   }
   return subdivisionsInflightPromise;
+}
+
+async function loadUsCountiesFeatureCollection() {
+  if (cachedCountiesFeatureCollection) return cachedCountiesFeatureCollection;
+  if (!countiesInflightPromise) {
+    const topoUrl = `${import.meta.env.BASE_URL}topo/us-counties-10m-fips.json`;
+    countiesInflightPromise = fetch(topoUrl)
+      .then((res) => {
+        if (!res.ok) throw new Error(t('editor.geometry.countiesFailed', { status: res.status }));
+        return res.json() as Promise<UsCountiesTopology>;
+      })
+      .then((topo) => {
+        const fc = feature(topo, topo.objects.counties) as unknown as FeatureCollection<
+          Geometry,
+          CountyFeatureProperties
+        >;
+        cachedCountiesFeatureCollection = fc;
+        return fc;
+      })
+      .catch((err) => {
+        countiesInflightPromise = null;
+        throw err;
+      });
+  }
+  return countiesInflightPromise;
+}
+
+async function loadUsTerritoriesFeatureCollection() {
+  if (cachedTerritoriesFeatureCollection) return cachedTerritoriesFeatureCollection;
+  if (!territoriesInflightPromise) {
+    const topoUrl = `${import.meta.env.BASE_URL}topo/us-territories-subdivisions.json`;
+    territoriesInflightPromise = fetch(topoUrl)
+      .then((res) => {
+        if (!res.ok)
+          throw new Error(t('editor.geometry.territoriesFailed', { status: res.status }));
+        return res.json() as Promise<UsTerritoriesTopology>;
+      })
+      .then((topo) => {
+        const fc = feature(topo, topo.objects.subdivisions) as unknown as FeatureCollection<
+          Geometry,
+          TerritoryFeatureProperties
+        >;
+        cachedTerritoriesFeatureCollection = fc;
+        return fc;
+      })
+      .catch((err) => {
+        territoriesInflightPromise = null;
+        throw err;
+      });
+  }
+  return territoriesInflightPromise;
 }
 
 export interface WorldProjectionOptions {
@@ -313,6 +427,50 @@ export const EUROPE_PROJECT_OPTIONS: ProjectGeometryOptions = {
   includeMicrostates: true,
   microstateIds: EUROPE_MICROSTATE_IDS,
   fitFrame: EUROPE_MAP_FRAME,
+  clipToViewport: true,
+};
+
+/** South America has no microstates, so the regional map draws only country polygons. */
+export const SOUTH_AMERICA_PROJECT_OPTIONS: ProjectGeometryOptions = {
+  worldProjection: false,
+  includeMicrostates: false,
+  fitFrame: SOUTH_AMERICA_MAP_FRAME,
+  clipToViewport: true,
+};
+
+/** North America keeps the Caribbean's small-island callout pins. */
+export const NORTH_AMERICA_PROJECT_OPTIONS: ProjectGeometryOptions = {
+  worldProjection: false,
+  includeMicrostates: true,
+  microstateIds: NORTH_AMERICA_MICROSTATE_IDS,
+  fitFrame: NORTH_AMERICA_MAP_FRAME,
+  clipToViewport: true,
+};
+
+/** The Caribbean keeps its small-island callout pins. */
+export const CARIBBEAN_PROJECT_OPTIONS: ProjectGeometryOptions = {
+  worldProjection: false,
+  includeMicrostates: true,
+  microstateIds: CARIBBEAN_MICROSTATE_IDS,
+  fitFrame: CARIBBEAN_MAP_FRAME,
+  clipToViewport: true,
+};
+
+/** Africa keeps the Atlantic and Indian Ocean island-state pins. */
+export const AFRICA_PROJECT_OPTIONS: ProjectGeometryOptions = {
+  worldProjection: false,
+  includeMicrostates: true,
+  microstateIds: AFRICA_MICROSTATE_IDS,
+  fitFrame: AFRICA_MAP_FRAME,
+  clipToViewport: true,
+};
+
+/** Asia keeps the Gulf, Southeast Asian, and small-territory pins. */
+export const ASIA_PROJECT_OPTIONS: ProjectGeometryOptions = {
+  worldProjection: false,
+  includeMicrostates: true,
+  microstateIds: ASIA_MICROSTATE_IDS,
+  fitFrame: ASIA_MAP_FRAME,
   clipToViewport: true,
 };
 
@@ -495,6 +653,48 @@ export function projectUsMapGeometry(
   return { ...bundle, territories };
 }
 
+/**
+ * County map bundle: one state's counties fitted to the viewport with the composite US
+ * projection, so county maps share the visual language of the 50-state map.
+ */
+export function projectCountyMapGeometry(
+  countiesFc: FeatureCollection<Geometry, LocalRegionFeatureProperties>,
+  width = MAP_VIEWBOX_WIDTH,
+  height = MAP_VIEWBOX_HEIGHT,
+  padding = MAP_PADDING,
+): WorldGeometryBundle {
+  return projectWorldGeometry(
+    countiesFc,
+    'albersUsa',
+    null,
+    width,
+    height,
+    padding,
+    { worldProjection: false, includeMicrostates: false },
+  );
+}
+
+/**
+ * Territory map bundle: one territory's subdivisions fitted to the viewport with a
+ * regional Mercator projection (Albers USA only covers the 50 states).
+ */
+export function projectTerritoryMapGeometry(
+  subdivisionsFc: FeatureCollection<Geometry, LocalRegionFeatureProperties>,
+  width = MAP_VIEWBOX_WIDTH,
+  height = MAP_VIEWBOX_HEIGHT,
+  padding = MAP_PADDING,
+): WorldGeometryBundle {
+  return projectWorldGeometry(
+    subdivisionsFc,
+    'mercator',
+    null,
+    width,
+    height,
+    padding,
+    { worldProjection: false, includeMicrostates: false },
+  );
+}
+
 export function useWorldGeometry(
   projectionId: ProjectionId,
   flags: SubdivisionFlags,
@@ -503,13 +703,21 @@ export function useWorldGeometry(
 ) {
   const isUsStates = baseMap === 'us_states';
   const isEurope = baseMap === 'europe';
+  const isSouthAmerica = baseMap === 'south_america';
+  const isNorthAmerica = baseMap === 'north_america';
+  const isCaribbean = baseMap === 'caribbean';
+  const isAfrica = baseMap === 'africa';
+  const isAsia = baseMap === 'asia';
+  const countyMap = countyMapForBaseMap(baseMap);
+  const isLocalMap = countyMap !== null;
+  const isTerritoryMap = isTerritoryBaseMap(baseMap);
   const showUsStates = flags.showUsStates;
   const showCanadaProvinces = flags.showCanadaProvinces;
   const showUkNations = flags.showUkNations;
   const showAustraliaStates = flags.showAustraliaStates;
   // Europe reuses the world topology, filtered down to European regions. The US map needs
-  // it too when the five territories are shown.
-  const needsWorld = !isUsStates || showUsTerritories;
+  // it too when the five territories are shown. Local maps only need their own topology.
+  const needsWorld = (!isUsStates && !isLocalMap) || showUsTerritories;
   const needsUsStates = isUsStates || (baseMap === 'world' && showUsStates);
   // The Europe map can split the UK; the other break-up options stay world-only.
   const needsSubdivisions =
@@ -526,10 +734,20 @@ export function useWorldGeometry(
   const [subdivisionsFc, setSubdivisionsFc] = useState<
     FeatureCollection<Geometry, SubdivisionFeatureProperties> | null
   >(cachedSubdivisionsFeatureCollection);
+  const [countiesFc, setCountiesFc] = useState<
+    FeatureCollection<Geometry, CountyFeatureProperties> | null
+  >(cachedCountiesFeatureCollection);
+  const [territoriesFc, setTerritoriesFc] = useState<
+    FeatureCollection<Geometry, TerritoryFeatureProperties> | null
+  >(cachedTerritoriesFeatureCollection);
   const [error, setError] = useState<string | null>(null);
   const [statesError, setStatesError] = useState<string | null>(null);
+  const [countiesError, setCountiesError] = useState<string | null>(null);
+  const [territoriesError, setTerritoriesError] = useState<string | null>(null);
   const [statesUnavailable, setStatesUnavailable] = useState(false);
   const [subdivisionsUnavailable, setSubdivisionsUnavailable] = useState(false);
+  const [countiesUnavailable, setCountiesUnavailable] = useState(false);
+  const [territoriesUnavailable, setTerritoriesUnavailable] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -586,6 +804,47 @@ export function useWorldGeometry(
     };
   }, [needsSubdivisions, subdivisionsFc, subdivisionsUnavailable]);
 
+  useEffect(() => {
+    let active = true;
+    if (!isLocalMap || isTerritoryMap || countiesFc || countiesUnavailable) return;
+    loadUsCountiesFeatureCollection()
+      .then((loaded) => {
+        if (active) setCountiesFc(loaded);
+      })
+      .catch((err: unknown) => {
+        // A local map has nothing else to draw, so a failed fetch is a hard error.
+        if (active) {
+          setCountiesUnavailable(true);
+          setCountiesError(
+            err instanceof Error ? err.message : t('editor.geometry.loadFailed'),
+          );
+        }
+      });
+    return () => {
+      active = false;
+    };
+  }, [isLocalMap, isTerritoryMap, countiesFc, countiesUnavailable]);
+
+  useEffect(() => {
+    let active = true;
+    if (!isTerritoryMap || territoriesFc || territoriesUnavailable) return;
+    loadUsTerritoriesFeatureCollection()
+      .then((loaded) => {
+        if (active) setTerritoriesFc(loaded);
+      })
+      .catch((err: unknown) => {
+        if (active) {
+          setTerritoriesUnavailable(true);
+          setTerritoriesError(
+            err instanceof Error ? err.message : t('editor.geometry.loadFailed'),
+          );
+        }
+      });
+    return () => {
+      active = false;
+    };
+  }, [isTerritoryMap, territoriesFc, territoriesUnavailable]);
+
   const activeParents = useMemo(
     () =>
       isEurope
@@ -621,7 +880,53 @@ export function useWorldGeometry(
     } satisfies FeatureCollection<Geometry, CountryFeatureProperties>;
   }, [isEurope, fc]);
 
+  const southAmericaFc = useMemo(() => {
+    if (!isSouthAmerica || !fc) return null;
+    return buildSouthAmericaFeatureCollection(fc);
+  }, [isSouthAmerica, fc]);
+
+  const northAmericaFc = useMemo(() => {
+    if (!isNorthAmerica || !fc) return null;
+    return buildNorthAmericaFeatureCollection(fc);
+  }, [isNorthAmerica, fc]);
+
+  const caribbeanFc = useMemo(() => {
+    if (!isCaribbean || !fc) return null;
+    return buildCaribbeanFeatureCollection(fc);
+  }, [isCaribbean, fc]);
+
+  const africaFc = useMemo(() => {
+    if (!isAfrica || !fc) return null;
+    return buildAfricaFeatureCollection(fc);
+  }, [isAfrica, fc]);
+
+  const asiaFc = useMemo(() => {
+    if (!isAsia || !fc) return null;
+    return buildAsiaFeatureCollection(fc);
+  }, [isAsia, fc]);
+
+  const localFeatures = useMemo(() => {
+    const stateCode = countyMap?.stateCode ?? null;
+    const source = isTerritoryMap ? territoriesFc : countiesFc;
+    if (!stateCode || !source) return null;
+    const features: Feature<Geometry, LocalRegionFeatureProperties>[] = [];
+    for (const feature of source.features) {
+      if (feature.properties.stateCode === stateCode) features.push(feature);
+    }
+    if (features.length === 0) return null;
+    return {
+      type: 'FeatureCollection',
+      features,
+    } satisfies FeatureCollection<Geometry, LocalRegionFeatureProperties>;
+  }, [countyMap, isTerritoryMap, countiesFc, territoriesFc]);
+
   const geometry = useMemo(() => {
+    if (isLocalMap) {
+      if (!localFeatures) return null;
+      return isTerritoryMap
+        ? projectTerritoryMapGeometry(localFeatures)
+        : projectCountyMapGeometry(localFeatures);
+    }
     if (isUsStates) {
       return statesFc ? projectUsMapGeometry(statesFc, fc, showUsTerritories) : null;
     }
@@ -638,27 +943,115 @@ export function useWorldGeometry(
           )
         : null;
     }
+    if (isSouthAmerica) {
+      return southAmericaFc
+        ? projectWorldGeometry(
+            southAmericaFc,
+            projectionId,
+            null,
+            MAP_VIEWBOX_WIDTH,
+            MAP_VIEWBOX_HEIGHT,
+            MAP_PADDING,
+            SOUTH_AMERICA_PROJECT_OPTIONS,
+          )
+        : null;
+    }
+    if (isNorthAmerica) {
+      return northAmericaFc
+        ? projectWorldGeometry(
+            northAmericaFc,
+            projectionId,
+            null,
+            MAP_VIEWBOX_WIDTH,
+            MAP_VIEWBOX_HEIGHT,
+            MAP_PADDING,
+            NORTH_AMERICA_PROJECT_OPTIONS,
+          )
+        : null;
+    }
+    if (isCaribbean) {
+      return caribbeanFc
+        ? projectWorldGeometry(
+            caribbeanFc,
+            projectionId,
+            null,
+            MAP_VIEWBOX_WIDTH,
+            MAP_VIEWBOX_HEIGHT,
+            MAP_PADDING,
+            CARIBBEAN_PROJECT_OPTIONS,
+          )
+        : null;
+    }
+    if (isAfrica) {
+      return africaFc
+        ? projectWorldGeometry(
+            africaFc,
+            projectionId,
+            null,
+            MAP_VIEWBOX_WIDTH,
+            MAP_VIEWBOX_HEIGHT,
+            MAP_PADDING,
+            AFRICA_PROJECT_OPTIONS,
+          )
+        : null;
+    }
+    if (isAsia) {
+      return asiaFc
+        ? projectWorldGeometry(
+            asiaFc,
+            projectionId,
+            null,
+            MAP_VIEWBOX_WIDTH,
+            MAP_VIEWBOX_HEIGHT,
+            MAP_PADDING,
+            ASIA_PROJECT_OPTIONS,
+          )
+        : null;
+    }
     return fc ? projectWorldGeometry(fc, projectionId, subdivisionFeatures) : null;
   }, [
+    isLocalMap,
+    isTerritoryMap,
     isUsStates,
     isEurope,
+    isSouthAmerica,
+    isNorthAmerica,
+    isCaribbean,
+    isAfrica,
+    isAsia,
     showUsTerritories,
+    localFeatures,
     europeFc,
+    southAmericaFc,
+    northAmericaFc,
+    caribbeanFc,
+    africaFc,
+    asiaFc,
     statesFc,
     fc,
     projectionId,
     subdivisionFeatures,
   ]);
 
-  const loading = isUsStates
-    ? (!statesFc && !statesUnavailable) || (showUsTerritories && !fc && !error)
-    : !geometry ||
-      (needsUsStates && !statesFc && !statesUnavailable) ||
-      (needsSubdivisions && !subdivisionsFc && !subdivisionsUnavailable);
+  const loading = isLocalMap
+    ? isTerritoryMap
+      ? !localFeatures && !territoriesUnavailable
+      : !localFeatures && !countiesUnavailable
+    : isUsStates
+      ? (!statesFc && !statesUnavailable) || (showUsTerritories && !fc && !error)
+      : !geometry ||
+        (needsUsStates && !statesFc && !statesUnavailable) ||
+        (needsSubdivisions && !subdivisionsFc && !subdivisionsUnavailable);
   return {
     geometry,
-    featureCollection: isUsStates ? null : fc,
+    featureCollection: isUsStates || isLocalMap ? null : fc,
     loading,
-    error: isUsStates ? statesError : error,
+    error: isLocalMap
+      ? isTerritoryMap
+        ? territoriesError
+        : countiesError
+      : isUsStates
+        ? statesError
+        : error,
   };
 }

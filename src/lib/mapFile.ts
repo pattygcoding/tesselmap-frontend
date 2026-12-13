@@ -11,6 +11,7 @@ import {
   normalizeHex,
   PRESET_PALETTE,
 } from '../features/editor/store/mapDefaults';
+import { countyMapForBaseMap, isLocalBaseMapId, isTerritoryBaseMap } from '../geo/usCounties';
 import { t } from '../i18n';
 
 /**
@@ -74,12 +75,29 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 function isBaseMap(value: unknown): value is BaseMapId {
-  return value === 'world' || value === 'us_states' || value === 'europe';
+  return (
+    value === 'world' ||
+    value === 'us_states' ||
+    value === 'europe' ||
+    value === 'south_america' ||
+    value === 'north_america' ||
+    value === 'caribbean' ||
+    value === 'africa' ||
+    value === 'asia' ||
+    (typeof value === 'string' && isLocalBaseMapId(value))
+  );
 }
 
 function baseMapLabel(baseMap: BaseMapId): string {
   if (baseMap === 'us_states') return t('maps.usName');
   if (baseMap === 'europe') return t('maps.europeName');
+  if (baseMap === 'south_america') return t('maps.southAmericaName');
+  if (baseMap === 'north_america') return t('maps.northAmericaName');
+  if (baseMap === 'caribbean') return t('maps.caribbeanName');
+  if (baseMap === 'africa') return t('maps.africaName');
+  if (baseMap === 'asia') return t('maps.asiaName');
+  const countyMap = countyMapForBaseMap(baseMap);
+  if (countyMap) return t('maps.counties.mapLabel', { state: t(countyMap.nameKey) });
   return t('maps.worldName');
 }
 
@@ -109,7 +127,8 @@ function normalizeProjection(
   value: unknown,
   fallback: ProjectionId,
 ): ProjectionId {
-  if (baseMap === 'us_states') return 'albersUsa';
+  if (isTerritoryBaseMap(baseMap)) return 'mercator';
+  if (baseMap === 'us_states' || countyMapForBaseMap(baseMap)) return 'albersUsa';
   return value === 'naturalEarth1' || value === 'equalEarth' || value === 'mercator'
     ? value
     : fallback;

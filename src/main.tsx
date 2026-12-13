@@ -2,6 +2,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import './index.css';
 import { App } from './App';
+import { AppErrorBoundary } from './components/AppErrorBoundary';
 import { t } from './i18n';
 
 document.title = t('app.title');
@@ -10,6 +11,8 @@ if (descriptionMeta) descriptionMeta.setAttribute('content', t('app.description'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <App />
+    <AppErrorBoundary>
+      <App />
+    </AppErrorBoundary>
   </StrictMode>,
 );

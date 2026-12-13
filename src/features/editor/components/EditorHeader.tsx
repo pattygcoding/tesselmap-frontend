@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import {
   ArrowLeft,
   Download,
@@ -14,8 +14,10 @@ import {
   Undo2,
 } from 'lucide-react';
 import { AppBrand } from '../../../components/AppBrand';
+import { ClearMapConfirmDialog } from '../../../components/ConfirmDialog';
 import { MapImportButton } from '../../../components/MapImportButton';
 import type { WorldGeometryBundle } from '../../../geo/useWorldGeometry';
+import { countyMapForBaseMap } from '../../../geo/usCounties';
 import { downloadMapJson } from '../../../lib/mapFile';
 import { useAiGenerationStore } from '../../ai/useAiGenerationStore';
 import { composeExportSvg } from '../export/composeExportSvg';
@@ -43,6 +45,8 @@ export function EditorHeader({
   onImportError,
 }: EditorHeaderProps) {
   const [exporting, setExporting] = useState(false);
+  const [confirmingClear, setConfirmingClear] = useState(false);
+  const undoButtonRef = useRef<HTMLButtonElement | null>(null);
 
   const doc = useMapEditorStore((s) => s.doc);
   const activeTool = useMapEditorStore((s) => s.activeTool);
@@ -81,12 +85,25 @@ export function EditorHeader({
   };
 
   const onSaveJson = () => {
+    const countyMap = countyMapForBaseMap(doc.baseMap);
     const fallback =
       doc.baseMap === 'us_states'
         ? t('maps.usName')
         : doc.baseMap === 'europe'
           ? t('maps.europeName')
-          : t('maps.worldName');
+          : doc.baseMap === 'south_america'
+            ? t('maps.southAmericaName')
+            : doc.baseMap === 'north_america'
+              ? t('maps.northAmericaName')
+              : doc.baseMap === 'caribbean'
+                ? t('maps.caribbeanName')
+                : doc.baseMap === 'africa'
+                  ? t('maps.africaName')
+                  : doc.baseMap === 'asia'
+                    ? t('maps.asiaName')
+                    : countyMap
+                      ? t(countyMap.nameKey)
+                      : t('maps.worldName');
     downloadMapJson(doc, slugifyFilename(doc.title || fallback));
   };
 
@@ -145,7 +162,7 @@ export function EditorHeader({
         </div>
 
         <div className="flex items-center rounded-lg border border-slate-800 bg-slate-900 p-0.5">
-          <button type="button" disabled={!canUndo} onClick={undo} title={t('editor.header.undoHint')} className="rounded-md p-1.5 text-slate-300 hover:bg-slate-800 hover:text-white disabled:opacity-30">
+          <button ref={undoButtonRef} type="button" disabled={!canUndo} onClick={undo} title={t('editor.header.undoHint')} className="rounded-md p-1.5 text-slate-300 hover:bg-slate-800 hover:text-white disabled:opacity-30">
             <Undo2 className="h-3.5 w-3.5" />
           </button>
           <button type="button" disabled={!canRedo} onClick={redo} title={t('editor.header.redoHint')} className="rounded-md p-1.5 text-slate-300 hover:bg-slate-800 hover:text-white disabled:opacity-30">
@@ -156,8 +173,9 @@ export function EditorHeader({
         <button
           type="button"
           disabled={paintedCount === 0}
-          onClick={clearAllRegions}
+          onClick={() => setConfirmingClear(true)}
           title={t('editor.header.clearHint')}
+          aria-label={t('editor.header.clearHint')}
           className="inline-flex items-center gap-1 rounded-lg border border-slate-800 bg-slate-900 px-2.5 py-1.5 text-xs text-slate-300 hover:border-red-500/40 hover:text-red-300 disabled:opacity-35"
         >
           <Trash2 className="h-3.5 w-3.5" />
@@ -211,6 +229,16 @@ export function EditorHeader({
           {t('common.svg')}
         </button>
       </div>
+
+      <ClearMapConfirmDialog
+        open={confirmingClear}
+        returnFocusAfterConfirmRef={undoButtonRef}
+        onCancel={() => setConfirmingClear(false)}
+        onConfirm={() => {
+          clearAllRegions();
+          setConfirmingClear(false);
+        }}
+      />
     </header>
   );
 }

@@ -1,24 +1,95 @@
 import { describe, expect, it } from 'vitest';
-import { parseAppRoute, routeToHash } from '../lib/routes';
+import { parseAppRoute, routeToHash, type AppRoute } from '../lib/routes';
 
 describe('app routes', () => {
-  it('maps hashes to the gallery or an editor', () => {
+  const EDITOR_CASES: ReadonlyArray<[string, AppRoute]> = [
+    ['map/world', 'world-editor'],
+    ['map/us-states', 'us-states-editor'],
+    ['map/europe', 'europe-editor'],
+    ['map/south-america', 'south-america-editor'],
+    ['map/north-america', 'north-america-editor'],
+    ['map/caribbean', 'caribbean-editor'],
+    ['map/africa', 'africa-editor'],
+    ['map/asia', 'asia-editor'],
+    ['map/us-counties/ak', 'us-counties-ak-editor'],
+    ['map/us-counties/al', 'us-counties-al-editor'],
+    ['map/us-counties/az', 'us-counties-az-editor'],
+    ['map/us-counties/ar', 'us-counties-ar-editor'],
+    ['map/us-counties/ca', 'us-counties-ca-editor'],
+    ['map/us-counties/co', 'us-counties-co-editor'],
+    ['map/us-counties/ct', 'us-counties-ct-editor'],
+    ['map/us-counties/de', 'us-counties-de-editor'],
+    ['map/us-counties/fl', 'us-counties-fl-editor'],
+    ['map/us-counties/ga', 'us-counties-ga-editor'],
+    ['map/us-counties/hi', 'us-counties-hi-editor'],
+    ['map/us-counties/id', 'us-counties-id-editor'],
+    ['map/us-counties/il', 'us-counties-il-editor'],
+    ['map/us-counties/in', 'us-counties-in-editor'],
+    ['map/us-counties/ia', 'us-counties-ia-editor'],
+    ['map/us-counties/ks', 'us-counties-ks-editor'],
+    ['map/us-counties/ky', 'us-counties-ky-editor'],
+    ['map/us-counties/la', 'us-counties-la-editor'],
+    ['map/us-counties/me', 'us-counties-me-editor'],
+    ['map/us-counties/md', 'us-counties-md-editor'],
+    ['map/us-counties/ma', 'us-counties-ma-editor'],
+    ['map/us-counties/mi', 'us-counties-mi-editor'],
+    ['map/us-counties/mn', 'us-counties-mn-editor'],
+    ['map/us-counties/ms', 'us-counties-ms-editor'],
+    ['map/us-counties/mo', 'us-counties-mo-editor'],
+    ['map/us-counties/mt', 'us-counties-mt-editor'],
+    ['map/us-counties/ne', 'us-counties-ne-editor'],
+    ['map/us-counties/nv', 'us-counties-nv-editor'],
+    ['map/us-counties/nh', 'us-counties-nh-editor'],
+    ['map/us-counties/nj', 'us-counties-nj-editor'],
+    ['map/us-counties/nm', 'us-counties-nm-editor'],
+    ['map/us-counties/ny', 'us-counties-ny-editor'],
+    ['map/us-counties/nc', 'us-counties-nc-editor'],
+    ['map/us-counties/nd', 'us-counties-nd-editor'],
+    ['map/us-counties/oh', 'us-counties-oh-editor'],
+    ['map/us-counties/ok', 'us-counties-ok-editor'],
+    ['map/us-counties/or', 'us-counties-or-editor'],
+    ['map/us-counties/pa', 'us-counties-pa-editor'],
+    ['map/us-counties/ri', 'us-counties-ri-editor'],
+    ['map/us-counties/sc', 'us-counties-sc-editor'],
+    ['map/us-counties/sd', 'us-counties-sd-editor'],
+    ['map/us-counties/tn', 'us-counties-tn-editor'],
+    ['map/us-counties/tx', 'us-counties-tx-editor'],
+    ['map/us-counties/ut', 'us-counties-ut-editor'],
+    ['map/us-counties/vt', 'us-counties-vt-editor'],
+    ['map/us-counties/va', 'us-counties-va-editor'],
+    ['map/us-counties/wa', 'us-counties-wa-editor'],
+    ['map/us-counties/wv', 'us-counties-wv-editor'],
+    ['map/us-counties/wi', 'us-counties-wi-editor'],
+    ['map/us-counties/wy', 'us-counties-wy-editor'],
+    ['map/us-territories/pr', 'us-territories-pr-editor'],
+    ['map/us-territories/gu', 'us-territories-gu-editor'],
+    ['map/us-territories/as', 'us-territories-as-editor'],
+    ['map/us-territories/vi', 'us-territories-vi-editor'],
+    ['map/us-territories/mp', 'us-territories-mp-editor'],
+  ];
+
+  it('maps hashes to the gallery, the county gallery, or an editor', () => {
     expect(parseAppRoute('')).toBe('maps');
     expect(parseAppRoute('#')).toBe('maps');
     expect(parseAppRoute('#/')).toBe('maps');
-    expect(parseAppRoute('#/map/world')).toBe('world-editor');
-    expect(parseAppRoute('#/map/world/')).toBe('world-editor');
-    expect(parseAppRoute('#/map/us-states')).toBe('us-states-editor');
-    expect(parseAppRoute('#/map/us-states/')).toBe('us-states-editor');
-    expect(parseAppRoute('#/map/europe')).toBe('europe-editor');
-    expect(parseAppRoute('#/map/europe/')).toBe('europe-editor');
+    expect(parseAppRoute('#/map/us-counties')).toBe('counties-gallery');
+    expect(parseAppRoute('#/map/us-counties/')).toBe('counties-gallery');
+    expect(parseAppRoute('#/map/us-territories')).toBe('territories-gallery');
+    expect(parseAppRoute('#/map/us-territories/')).toBe('territories-gallery');
     expect(parseAppRoute('#/unknown')).toBe('maps');
+
+    for (const [path, route] of EDITOR_CASES) {
+      expect(parseAppRoute(`#/${path}`)).toBe(route);
+      expect(parseAppRoute(`#/${path}/`)).toBe(route);
+    }
   });
 
   it('builds stable hashes for navigation', () => {
     expect(routeToHash('maps')).toBe('#/');
-    expect(routeToHash('world-editor')).toBe('#/map/world');
-    expect(routeToHash('us-states-editor')).toBe('#/map/us-states');
-    expect(routeToHash('europe-editor')).toBe('#/map/europe');
+    expect(routeToHash('counties-gallery')).toBe('#/map/us-counties');
+    expect(routeToHash('territories-gallery')).toBe('#/map/us-territories');
+    for (const [path, route] of EDITOR_CASES) {
+      expect(routeToHash(route)).toBe(`#/${path}`);
+    }
   });
 });

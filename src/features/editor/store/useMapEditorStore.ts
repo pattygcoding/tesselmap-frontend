@@ -22,6 +22,7 @@ import {
   removeCategoryAndRegions,
   reorderLegend,
 } from './legendReducers';
+import { isCountyBaseMap, isTerritoryBaseMap } from '../../../geo/usCounties';
 
 export type EditorTool = 'paint' | 'erase' | 'inspect';
 
@@ -398,8 +399,11 @@ export const useMapEditorStore = create<MapEditorState>((set, get) => {
       const state = get();
       const mergedDoc: CanonicalMapDocument = {
         ...finalDoc,
-        projection:
-          finalDoc.baseMap === 'us_states' ? 'albersUsa' : state.doc.projection,
+        projection: isTerritoryBaseMap(finalDoc.baseMap)
+          ? 'mercator'
+          : finalDoc.baseMap === 'us_states' || isCountyBaseMap(finalDoc.baseMap)
+            ? 'albersUsa'
+            : state.doc.projection,
         display: {
           ...state.doc.display,
           showTitle: true,

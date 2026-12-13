@@ -2,8 +2,13 @@ import { useState } from 'react';
 import type { LegendPosition, ProjectionId } from '../../../lib/contract/mapContract';
 import type { SubdivisionKey } from '../../../lib/subdivisions';
 import { EUROPE_MICROSTATE_IDS } from '../../../geo/europe';
+import { NORTH_AMERICA_MICROSTATE_IDS } from '../../../geo/northAmerica';
+import { CARIBBEAN_MICROSTATE_IDS } from '../../../geo/caribbean';
+import { AFRICA_MICROSTATE_IDS } from '../../../geo/africa';
+import { ASIA_MICROSTATE_IDS } from '../../../geo/asia';
 import { MICROSTATES } from '../../../geo/microstates';
 import { US_TERRITORY_COUNT } from '../../../geo/usTerritories';
+import { isCountyBaseMap, isTerritoryBaseMap, countyRegionCopy } from '../../../geo/usCounties';
 import { useMapEditorStore } from '../store/useMapEditorStore';
 import { ColorGradientPicker } from './ColorGradientPicker';
 import { t, type MessageKey } from '../../../i18n';
@@ -75,6 +80,9 @@ const INPUT_CLS =
 export function StylePanel() {
   const doc = useMapEditorStore((s) => s.doc);
   const baseMap = doc.baseMap;
+  const isCounty = isCountyBaseMap(baseMap);
+  const isTerritory = isTerritoryBaseMap(baseMap);
+  const hasFixedUsProjection = baseMap === 'us_states' || isCounty;
   const [openColorKey, setOpenColorKey] = useState<DisplayColorKey | null>(null);
   const setTitle = useMapEditorStore((s) => s.setTitle);
   const setSubtitle = useMapEditorStore((s) => s.setSubtitle);
@@ -83,7 +91,19 @@ export function StylePanel() {
   const updateDisplay = useMapEditorStore((s) => s.updateDisplay);
   const setLegendPosition = useMapEditorStore((s) => s.setLegendPosition);
   const microstatePinCount =
-    baseMap === 'europe' ? EUROPE_MICROSTATE_IDS.size : MICROSTATES.length;
+    baseMap === 'europe'
+      ? EUROPE_MICROSTATE_IDS.size
+      : baseMap === 'north_america'
+        ? NORTH_AMERICA_MICROSTATE_IDS.size
+        : baseMap === 'caribbean'
+          ? CARIBBEAN_MICROSTATE_IDS.size
+          : baseMap === 'africa'
+            ? AFRICA_MICROSTATE_IDS.size
+            : baseMap === 'asia'
+              ? ASIA_MICROSTATE_IDS.size
+              : baseMap === 'south_america'
+                ? 0
+                : MICROSTATES.length;
 
   return (
     <div className="space-y-4 text-xs">
@@ -121,11 +141,11 @@ export function StylePanel() {
         <h2 className="text-[11px] font-bold tracking-wider text-slate-400 uppercase">
           {t('editor.style.layoutHeading')}
         </h2>
-        {baseMap === 'us_states' ? (
+        {hasFixedUsProjection ? (
           <div className="block space-y-1">
             <span className="text-slate-300">{t('editor.style.projection')}</span>
             <div className={`${INPUT_CLS} flex items-center text-slate-300`}>
-              {t('editor.style.projectionAlbersUsa')}
+              {isTerritory ? t('editor.style.projectionMercatorRegional') : t('editor.style.projectionAlbersUsa')}
             </div>
           </div>
         ) : (
@@ -165,16 +185,20 @@ export function StylePanel() {
           {t('editor.style.visibilityHeading')}
         </h2>
         {TOGGLES.filter(
-          ({ key }) => baseMap !== 'us_states' || key !== 'showMicrostates',
+          ({ key }) =>
+            key !== 'showMicrostates' ||
+            (!isCounty && baseMap !== 'us_states' && microstatePinCount > 0),
         ).map(({ key, labelKey }) => (
           <label key={key} className="flex cursor-pointer items-center justify-between gap-2 py-0.5">
             <span className="text-slate-300">
               {key === 'showCountryNames' && baseMap === 'us_states'
                 ? t('editor.style.toggleShowStateNames')
-                : t(
-                    labelKey,
-                    key === 'showMicrostates' ? { count: microstatePinCount } : undefined,
-                  )}
+                : key === 'showCountryNames' && isCounty
+                  ? t(countyRegionCopy(baseMap).nameToggleKey)
+                  : t(
+                      labelKey,
+                      key === 'showMicrostates' ? { count: microstatePinCount } : undefined,
+                    )}
             </span>
             <input
               type="checkbox"
@@ -208,7 +232,7 @@ export function StylePanel() {
         </section>
       )}
 
-      {baseMap !== 'us_states' && (
+      {(baseMap === 'world' || baseMap === 'europe') && !isCounty && (
         <section className="space-y-1.5">
           <h2 className="text-[11px] font-bold tracking-wider text-slate-400 uppercase">
             {t('editor.style.subdivisionsHeading')}

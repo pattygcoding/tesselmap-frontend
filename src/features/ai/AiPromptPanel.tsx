@@ -4,6 +4,7 @@ import { useAiGenerationStore } from './useAiGenerationStore';
 import { useMapEditorStore } from '../editor/store/useMapEditorStore';
 import { AiPromptForm } from './AiPromptForm';
 import { AiCountryChecklist } from './AiCountryChecklist';
+import { isCountyBaseMap } from '../../geo/usCounties';
 import { t } from '../../i18n';
 
 interface AiPromptPanelProps {
@@ -91,6 +92,7 @@ export function AiPromptPanel({ onSelectCountry }: AiPromptPanelProps) {
         isUsStates={baseMap === 'us_states'}
         hasUsTerritories={baseMap === 'us_states' && showUsTerritories}
         isEurope={baseMap === 'europe'}
+        isCounty={isCountyBaseMap(baseMap)}
         onSelectCountry={onSelectCountry}
       />
     </div>

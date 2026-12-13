@@ -19,6 +19,7 @@ interface AiCountryChecklistProps {
   isUsStates?: boolean;
   hasUsTerritories?: boolean;
   isEurope?: boolean;
+  isCounty?: boolean;
   onSelectCountry?: (iso3: string) => void;
 }
 
@@ -29,6 +30,7 @@ export function AiCountryChecklist({
   isUsStates = false,
   hasUsTerritories = false,
   isEurope = false,
+  isCounty = false,
   onSelectCountry,
 }: AiCountryChecklistProps) {
   const [filter, setFilter] = useState('');
@@ -70,13 +72,15 @@ export function AiCountryChecklist({
             value={filter}
             onChange={(e) => setFilter(e.target.value)}
             placeholder={t(
-              isUsStates
-                ? hasUsTerritories
-                  ? 'ai.checklist.filterPlaceholderUsTerritories'
-                  : 'ai.checklist.filterPlaceholderUs'
-                : isEurope
-                  ? 'ai.checklist.filterPlaceholderEurope'
-                  : 'ai.checklist.filterPlaceholder',
+              isCounty
+                ? 'ai.checklist.filterPlaceholderCounties'
+                : isUsStates
+                  ? hasUsTerritories
+                    ? 'ai.checklist.filterPlaceholderUsTerritories'
+                    : 'ai.checklist.filterPlaceholderUs'
+                  : isEurope
+                    ? 'ai.checklist.filterPlaceholderEurope'
+                    : 'ai.checklist.filterPlaceholder',
             )}
             className="w-full rounded-lg border border-slate-800 bg-slate-950 py-1 pr-2 pl-7 text-[11px] text-slate-100 placeholder:text-slate-500 focus:border-emerald-400 focus:outline-none"
           />
@@ -102,11 +106,13 @@ export function AiCountryChecklist({
       <ul
         className="min-h-0 flex-1 space-y-1 overflow-y-auto pr-1 font-mono text-[11px]"
         aria-label={t(
-          isUsStates
-            ? hasUsTerritories
-              ? 'ai.checklist.listAriaUsTerritories'
-              : 'ai.checklist.listAriaUs'
-            : 'ai.checklist.listAria',
+          isCounty
+            ? 'ai.checklist.listAriaCounties'
+            : isUsStates
+              ? hasUsTerritories
+                ? 'ai.checklist.listAriaUsTerritories'
+                : 'ai.checklist.listAriaUs'
+              : 'ai.checklist.listAria',
         )}
       >
         {visible.map((item) => (
@@ -153,11 +159,13 @@ export function AiCountryChecklist({
         {visible.length === 0 && (
           <li className="py-4 text-center font-sans text-xs text-slate-500">
             {t(
-              isUsStates
-                ? hasUsTerritories
-                  ? 'ai.checklist.emptyUsTerritories'
-                  : 'ai.checklist.emptyUs'
-                : 'ai.checklist.empty',
+              isCounty
+                ? 'ai.checklist.emptyCounties'
+                : isUsStates
+                  ? hasUsTerritories
+                    ? 'ai.checklist.emptyUsTerritories'
+                    : 'ai.checklist.emptyUs'
+                  : 'ai.checklist.empty',
             )}
           </li>
         )}

@@ -13,7 +13,7 @@ import {
 
 describe('compact map file format', () => {
   it('omits every default for a fresh map and restores them on import', () => {
-    for (const baseMap of ['world', 'us_states', 'europe'] as const) {
+    for (const baseMap of ['world', 'us_states', 'europe', 'south_america', 'north_america', 'caribbean', 'africa', 'asia'] as const) {
       const doc = createDefaultMapDocument(baseMap);
 
       expect(serializeMapDocument(doc)).toEqual({ tm: 1, m: baseMap });
@@ -166,6 +166,21 @@ describe('compact map file format', () => {
       /Wrong map type/,
     );
     expect(() => parseMapFileJson('{"tm":1,"m":"europe"}', 'world')).toThrow(/Wrong map type/);
+    expect(() => parseMapFileJson('{"tm":1,"m":"south_america"}', 'world')).toThrow(
+      /Wrong map type/,
+    );
+    expect(() => parseMapFileJson('{"tm":1,"m":"north_america"}', 'world')).toThrow(
+      /Wrong map type/,
+    );
+    expect(() => parseMapFileJson('{"tm":1,"m":"caribbean"}', 'world')).toThrow(
+      /Wrong map type/,
+    );
+    expect(() => parseMapFileJson('{"tm":1,"m":"africa"}', 'world')).toThrow(
+      /Wrong map type/,
+    );
+    expect(() => parseMapFileJson('{"tm":1,"m":"asia"}', 'world')).toThrow(
+      /Wrong map type/,
+    );
     expect(() =>
       parseMapFileJson(JSON.stringify(createDefaultMapDocument('us_states')), 'world'),
     ).toThrow(/Wrong map type/);
@@ -173,6 +188,11 @@ describe('compact map file format', () => {
     // The gallery has no expected type and accepts any map type.
     expect(parseMapFileJson('{"tm":1,"m":"us_states"}').baseMap).toBe('us_states');
     expect(parseMapFileJson('{"tm":1,"m":"europe"}').baseMap).toBe('europe');
+    expect(parseMapFileJson('{"tm":1,"m":"south_america"}').baseMap).toBe('south_america');
+    expect(parseMapFileJson('{"tm":1,"m":"north_america"}').baseMap).toBe('north_america');
+    expect(parseMapFileJson('{"tm":1,"m":"caribbean"}').baseMap).toBe('caribbean');
+    expect(parseMapFileJson('{"tm":1,"m":"africa"}').baseMap).toBe('africa');
+    expect(parseMapFileJson('{"tm":1,"m":"asia"}').baseMap).toBe('asia');
   });
 
   it('forces the Albers USA projection for US files and validates world projections', () => {
@@ -188,6 +208,24 @@ describe('compact map file format', () => {
     expect(parseMapFileJson('{"tm":1,"m":"europe","p":"equalEarth"}').projection).toBe(
       'equalEarth',
     );
+    expect(
+      parseMapFileJson('{"tm":1,"m":"south_america","p":"albersUsa"}').projection,
+    ).toBe('naturalEarth1');
+    expect(parseMapFileJson('{"tm":1,"m":"south_america","p":"equalEarth"}').projection).toBe(
+      'equalEarth',
+    );
+    expect(
+      parseMapFileJson('{"tm":1,"m":"north_america","p":"albersUsa"}').projection,
+    ).toBe('naturalEarth1');
+    expect(
+      parseMapFileJson('{"tm":1,"m":"caribbean","p":"albersUsa"}').projection,
+    ).toBe('naturalEarth1');
+    expect(
+      parseMapFileJson('{"tm":1,"m":"africa","p":"albersUsa"}').projection,
+    ).toBe('naturalEarth1');
+    expect(
+      parseMapFileJson('{"tm":1,"m":"asia","p":"albersUsa"}').projection,
+    ).toBe('naturalEarth1');
   });
 
   it('reports invalid JSON, unsupported versions, and missing map types', () => {

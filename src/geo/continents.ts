@@ -37,8 +37,9 @@ const REGION_IDS_BY_CONTINENT: Record<ContinentId, readonly string[]> = {
     'COD', 'COG', 'COM', 'CPV', 'DJI', 'DZA', 'EGY', 'ERI',
     'ESH', 'ETH', 'GAB', 'GHA', 'GIN', 'GMB', 'GNB', 'GNQ',
     'KEN', 'LBR', 'LBY', 'LSO', 'MAR', 'MDG', 'MLI', 'MOZ',
-    'MRT', 'MUS', 'MWI', 'NAM', 'NER', 'NGA', 'RWA', 'SDN',
-    'SEN', 'SLE', 'SOM', 'SSD', 'STP', 'SWZ', 'SYC', 'TCD',
+    'MRT', 'MUS', 'MWI', 'MYT', 'NAM', 'NER', 'NGA', 'RWA',
+    'REU', 'SDN', 'SEN', 'SLE', 'SOM', 'SSD', 'STP', 'SWZ',
+    'SYC', 'TCD',
     'TGO', 'TUN', 'TZA', 'UGA', 'ZAF', 'ZMB', 'ZWE',
   ],
   'asia': [
@@ -60,11 +61,12 @@ const REGION_IDS_BY_CONTINENT: Record<ContinentId, readonly string[]> = {
     'UKR', 'VAT', 'XKX',
   ],
   'north-america': [
-    'ABW', 'AIA', 'ATG', 'BHS', 'BLM', 'BLZ', 'BMU', 'BRB',
-    'CAN', 'CRI', 'CUB', 'CUW', 'CYM', 'DMA', 'DOM', 'GRD',
-    'GRL', 'GTM', 'HND', 'HTI', 'JAM', 'KNA', 'LCA', 'MAF',
-    'MEX', 'MSR', 'NIC', 'PAN', 'PRI', 'SLV', 'SPM', 'SXM',
-    'TCA', 'TTO', 'USA', 'VCT', 'VGB', 'VIR',
+    'ABW', 'AIA', 'ATG', 'BES', 'BHS', 'BLM', 'BLZ', 'BMU',
+    'BRB', 'CAN', 'CRI', 'CUB', 'CUW', 'CYM', 'DMA', 'DOM',
+    'GLP', 'GRD', 'GRL', 'GTM', 'HND', 'HTI', 'JAM', 'KNA',
+    'LCA', 'MAF', 'MEX', 'MSR', 'MTQ', 'NIC', 'PAN', 'PRI',
+    'SLV', 'SPM', 'SXM', 'TCA', 'TTO', 'USA', 'VCT', 'VGB',
+    'VIR',
   ],
   'oceania': [
     'ASM', 'AUS', 'COK', 'FJI', 'FSM', 'GUM', 'KIR', 'MHL',
@@ -72,8 +74,8 @@ const REGION_IDS_BY_CONTINENT: Record<ContinentId, readonly string[]> = {
     'PYF', 'SLB', 'TON', 'TUV', 'VUT', 'WLF', 'WSM',
   ],
   'south-america': [
-    'ARG', 'BOL', 'BRA', 'CHL', 'COL', 'ECU', 'FLK', 'GUY',
-    'PER', 'PRY', 'SUR', 'URY', 'VEN',
+    'ARG', 'BOL', 'BRA', 'CHL', 'COL', 'ECU', 'FLK', 'GUF',
+    'GUY', 'PER', 'PRY', 'SUR', 'URY', 'VEN',
   ],
 };
 

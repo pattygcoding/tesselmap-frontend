@@ -3,6 +3,7 @@ import { useMapEditorStore } from '../editor/store/useMapEditorStore';
 import type { AiCountryChecklistItem, MapStreamEvent } from './aiStreamClient';
 import type { AiGenerationState } from './useAiGenerationStore';
 import { AI_MODEL_LABEL } from './aiBranding';
+import { isCountyBaseMap } from '../../geo/usCounties';
 import { t, type MessageKey } from '../../i18n';
 
 type StateSetter = (
@@ -33,6 +34,7 @@ export function applyAiStreamEvent(
   const isUsStates = editor.doc.baseMap === 'us_states';
   const isUsTerritories = isUsStates && editor.doc.display.showUsTerritories;
   const isEurope = editor.doc.baseMap === 'europe';
+  const isCountyMap = isCountyBaseMap(editor.doc.baseMap);
 
   switch (event.type) {
     case 'init': {
@@ -70,13 +72,15 @@ export function applyAiStreamEvent(
       set({
         phase: 'researching',
         statusMessage: t(
-          isUsStates
-            ? isUsTerritories
-              ? 'ai.status.legendReadyUsTerritories'
-              : 'ai.status.legendReadyUs'
-            : isEurope
-              ? 'ai.status.legendReadyEurope'
-              : 'ai.status.legendReady',
+          isCountyMap
+            ? 'ai.status.legendReadyCounties'
+            : isUsStates
+              ? isUsTerritories
+                ? 'ai.status.legendReadyUsTerritories'
+                : 'ai.status.legendReadyUs'
+              : isEurope
+                ? 'ai.status.legendReadyEurope'
+                : 'ai.status.legendReady',
           { count: event.plan.legend.length },
         ),
       });
@@ -123,13 +127,15 @@ export function applyAiStreamEvent(
         total: event.total,
         durationMs: event.durationMs,
         statusMessage: t(
-          isUsStates
-            ? isUsTerritories
-              ? 'ai.status.populatedUsTerritories'
-              : 'ai.status.populatedUs'
-            : isEurope
-              ? 'ai.status.populatedEurope'
-              : 'ai.status.populated',
+          isCountyMap
+            ? 'ai.status.populatedCounties'
+            : isUsStates
+              ? isUsTerritories
+                ? 'ai.status.populatedUsTerritories'
+                : 'ai.status.populatedUs'
+              : isEurope
+                ? 'ai.status.populatedEurope'
+                : 'ai.status.populated',
           {
             completed: event.completed,
             total: event.total,
