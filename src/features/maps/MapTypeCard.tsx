@@ -56,6 +56,8 @@ interface MapTypeCardProps {
   description: string;
   actionLabel: string;
   onOpen: () => void;
+  /** Cards are h2 on flat sub-galleries and h3 under the gallery's continent sections. */
+  headingLevel?: 2 | 3;
 }
 
 export function MapTypeCard({
@@ -65,14 +67,16 @@ export function MapTypeCard({
   description,
   actionLabel,
   onOpen,
+  headingLevel = 2,
 }: MapTypeCardProps) {
+  const Heading = headingLevel === 3 ? 'h3' : 'h2';
   return (
     <article className="flex flex-col overflow-hidden rounded-2xl border border-slate-800 bg-slate-900/60">
       {preview}
       <div className="flex flex-1 flex-col gap-3 p-4">
         <div className="flex items-start justify-between gap-2">
           <div>
-            <h2 className="text-sm font-bold text-white">{name}</h2>
+            <Heading className="text-sm font-bold text-white">{name}</Heading>
             <p className="mt-0.5 text-[11px] text-slate-400">{meta}</p>
           </div>
           <span className="shrink-0 rounded-full border border-emerald-400/30 bg-emerald-400/10 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-300">
