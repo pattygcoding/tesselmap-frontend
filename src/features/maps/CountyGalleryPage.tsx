@@ -57,7 +57,7 @@ export function CountyGalleryPage({
       )}
 
       <main className="min-h-0 flex-1 overflow-y-auto">
-        <div className="mx-auto w-full max-w-5xl px-4 py-8 sm:py-10">
+        <div className="mx-auto w-full max-w-7xl px-4 py-8 sm:py-10">
           <div className="max-w-2xl space-y-1.5">
             <p className="text-[10px] font-bold tracking-wider text-emerald-300 uppercase">
               {t('maps.counties.eyebrow')}
@@ -70,7 +70,7 @@ export function CountyGalleryPage({
             </p>
           </div>
 
-          <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-6 grid gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
             <MapTypeCard
               preview={
                 <MapPreview
