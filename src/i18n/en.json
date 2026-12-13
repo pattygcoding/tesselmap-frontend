@@ -154,7 +154,8 @@
     },
     "errors": {
       "missingApiKey": "AI provider API key is not configured. Add your provider API key to tesselmap-backend/.env and restart the backend.",
-      "tooManyRegions": "AI generation is disabled above {limit} regions. This map has {count}. Turn off a break-up option or switch to the Countries scope."
+      "tooManyRegions": "AI generation is disabled above {limit} regions. This map has {count}. Turn off a break-up option or switch to the Countries scope.",
+      "researchEmpty": "TesselMap AI returned no usable classifications this time, so no map was created. Try again, or rephrase the prompt around a single concrete question."
     },
     "checklist": {
       "heading": "Coverage Checklist",
@@ -174,7 +175,11 @@
     },
     "loading": {
       "mapReady": "Map ready · {completed}/{total} countries populated",
+      "mapReadyUs": "Map ready · {completed}/{total} states populated",
+      "mapReadyUsTerritories": "Map ready · {completed}/{total} states & territories populated",
       "readyDetails": "{model} · {seconds}s · Hover any country for researched notes",
+      "readyDetailsUs": "{model} · {seconds}s · Hover any state for researched notes",
+      "readyDetailsUsTerritories": "{model} · {seconds}s · Hover any state or territory for researched notes",
       "dismiss": "Dismiss completion banner",
       "populatingLive": "Populating Map Live",
       "loadingScreen": "Loading Screen",

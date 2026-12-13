@@ -116,6 +116,11 @@ Because the frontend and backend live in separate repositories, this contract is
 }
 ```
 
+`aiMetadata.model` / `modelVersion` describe the classification model that generated the region
+assignments. `aiMetadata.researchModel` is optional: it records the stronger planning model when a
+research-heavy prompt upgraded the plan, while every region still comes from the classification model.
+
+
 
 ---
 

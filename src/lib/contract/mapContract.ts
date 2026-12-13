@@ -56,6 +56,8 @@ export interface AiMapMetadata {
   completedCountries: number;
   webSearchEnabled: boolean;
   durationMs: number;
+  /** Planning model when a research-heavy prompt used the stronger research model. */
+  researchModel?: string;
 }
 
 export interface CanonicalMapDocument {
