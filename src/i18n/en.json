@@ -85,7 +85,7 @@
       "backendOffline": "Backend API offline on port {port}. Start {command}.",
       "apiKeyHint": "Add your AI provider API key to {path} and restart the backend.",
       "webResearch": "Web research",
-      "webResearchHint": "One web-research pass while the legend is designed. Region batches reuse that research, which keeps each map cheap.",
+      "webResearchHint": "One paid web-research request while the legend is designed. Region batches reuse that research, but the search fee is roughly seven times the token cost of a whole map, so leave it off unless the topic needs current or obscure facts.",
       "reasoning": "Reasoning",
       "reasoningHint": "Reasoning while the legend is designed. Per-region classification runs without reasoning to avoid billed thinking tokens.",
       "usStates": "US states",

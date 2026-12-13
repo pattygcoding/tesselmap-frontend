@@ -94,7 +94,9 @@ function subdivisionFlags(state: AiGenerationState): SubdivisionFlags {
 export const useAiGenerationStore = create<AiGenerationState>((set, get) => ({
   prompt: t('ai.form.examples.alcohol'),
   scope: 'countries',
-  enableWebSearch: true,
+  // Web research is a paid provider request (~7x the token cost of a whole map), so it is
+  // opt-in per run; the region batches reuse whatever the plan stage found.
+  enableWebSearch: false,
   enableThinking: true,
   includeUsStates: false,
   includeCanadaProvinces: false,
