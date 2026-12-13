@@ -50,6 +50,11 @@ import {
   buildNorthAmericaFeatureCollection,
 } from './northAmerica';
 import {
+  OCEANIA_MAP_ROTATION,
+  OCEANIA_MICROSTATE_IDS,
+  buildOceaniaFeatureCollection,
+} from './oceania';
+import {
   SOUTH_AMERICA_MAP_FRAME,
   buildSouthAmericaFeatureCollection,
 } from './southAmerica';
@@ -60,6 +65,7 @@ import {
   type ProjectedUsTerritory,
 } from './usTerritories';
 import { countyMapForBaseMap, isTerritoryBaseMap } from './usCounties';
+import { buildUsCanadaFeatureCollection } from './usCanada';
 import { t } from '../i18n';
 
 export const MAP_VIEWBOX_WIDTH = 1200;
@@ -311,6 +317,8 @@ export interface WorldProjectionOptions {
   fitFrame?: { west: number; south: number; east: number; north: number };
   /** Clip projected shapes to the padded viewport so off-frame geography never renders. */
   clipToViewport?: boolean;
+  /** Rotate the projection to center regional maps on another meridian (e.g. Oceania at 180°). */
+  rotation?: readonly [number, number];
 }
 
 function framePolygon(frame: NonNullable<WorldProjectionOptions['fitFrame']>): Polygon {
@@ -354,6 +362,9 @@ export function createWorldProjection(
       break;
   }
 
+  if (options.rotation) {
+    projection.rotate([options.rotation[0], options.rotation[1], 0]);
+  }
   if (projectionId === 'mercator' && worldProjection) {
     const scale = (width - padding * 2) / (2 * Math.PI);
     projection
@@ -419,6 +430,8 @@ export interface ProjectGeometryOptions {
   fitFrame?: { west: number; south: number; east: number; north: number };
   /** Clip projected shapes to the padded viewport so off-frame geography never renders. */
   clipToViewport?: boolean;
+  /** Rotate the projection to center regional maps on another meridian (e.g. Oceania at 180°). */
+  rotation?: readonly [number, number];
 }
 
 /** Projection settings shared by the Europe editor and its gallery preview. */
@@ -474,6 +487,26 @@ export const ASIA_PROJECT_OPTIONS: ProjectGeometryOptions = {
   clipToViewport: true,
 };
 
+/** Oceania is centered on the 180° meridian so the Pacific islands stay together. */
+export const OCEANIA_PROJECT_OPTIONS: ProjectGeometryOptions = {
+  worldProjection: false,
+  includeMicrostates: true,
+  microstateIds: OCEANIA_MICROSTATE_IDS,
+  clipToViewport: true,
+  rotation: OCEANIA_MAP_ROTATION,
+};
+
+/**
+ * Frame for the combined US + Canada map. It includes Hawaii, mainland Alaska, and the
+ * Canadian Arctic while cropping the far-western Aleutians so Alaska does not flatten the map.
+ */
+export const US_CANADA_PROJECT_OPTIONS: ProjectGeometryOptions = {
+  worldProjection: false,
+  includeMicrostates: false,
+  fitFrame: { west: -170, south: 18, east: -50, north: 84 },
+  clipToViewport: true,
+};
+
 export function projectWorldGeometry(
   fc: FeatureCollection<Geometry, CountryFeatureProperties>,
   projectionId: ProjectionId,
@@ -489,6 +522,7 @@ export function projectWorldGeometry(
     microstateIds,
     fitFrame,
     clipToViewport = false,
+    rotation,
   } = options;
   const projection = createWorldProjection(
     projectionId,
@@ -497,7 +531,7 @@ export function projectWorldGeometry(
     height,
     padding,
     worldProjection,
-    { fitFrame, clipToViewport },
+    { fitFrame, clipToViewport, rotation },
   );
   const pathGen = geoPath(projection);
 
@@ -702,12 +736,14 @@ export function useWorldGeometry(
   showUsTerritories = false,
 ) {
   const isUsStates = baseMap === 'us_states';
+  const isUsCanada = baseMap === 'us_canada';
   const isEurope = baseMap === 'europe';
   const isSouthAmerica = baseMap === 'south_america';
   const isNorthAmerica = baseMap === 'north_america';
   const isCaribbean = baseMap === 'caribbean';
   const isAfrica = baseMap === 'africa';
   const isAsia = baseMap === 'asia';
+  const isOceania = baseMap === 'oceania';
   const countyMap = countyMapForBaseMap(baseMap);
   const isLocalMap = countyMap !== null;
   const isTerritoryMap = isTerritoryBaseMap(baseMap);
@@ -717,13 +753,15 @@ export function useWorldGeometry(
   const showAustraliaStates = flags.showAustraliaStates;
   // Europe reuses the world topology, filtered down to European regions. The US map needs
   // it too when the five territories are shown. Local maps only need their own topology.
-  const needsWorld = (!isUsStates && !isLocalMap) || showUsTerritories;
-  const needsUsStates = isUsStates || (baseMap === 'world' && showUsStates);
+  const needsWorld = (!isUsStates && !isUsCanada && !isLocalMap) || showUsTerritories;
+  const needsUsStates = isUsStates || isUsCanada || (baseMap === 'world' && showUsStates);
   // The Europe map can split the UK; the other break-up options stay world-only.
   const needsSubdivisions =
     baseMap === 'world'
       ? showCanadaProvinces || showUkNations || showAustraliaStates
-      : isEurope && showUkNations;
+      : isEurope
+        ? showUkNations
+        : isUsCanada;
 
   const [fc, setFc] = useState<FeatureCollection<Geometry, CountryFeatureProperties> | null>(
     cachedFeatureCollection,
@@ -742,6 +780,7 @@ export function useWorldGeometry(
   >(cachedTerritoriesFeatureCollection);
   const [error, setError] = useState<string | null>(null);
   const [statesError, setStatesError] = useState<string | null>(null);
+  const [subdivisionsError, setSubdivisionsError] = useState<string | null>(null);
   const [countiesError, setCountiesError] = useState<string | null>(null);
   const [territoriesError, setTerritoriesError] = useState<string | null>(null);
   const [statesUnavailable, setStatesUnavailable] = useState(false);
@@ -776,7 +815,7 @@ export function useWorldGeometry(
         // US-only map it is a hard error because there is nothing else to draw.
         if (active) {
           setStatesUnavailable(true);
-          if (isUsStates) {
+          if (isUsStates || isUsCanada) {
             setStatesError(
               err instanceof Error ? err.message : t('editor.geometry.loadFailed'),
             );
@@ -786,7 +825,7 @@ export function useWorldGeometry(
     return () => {
       active = false;
     };
-  }, [needsUsStates, statesFc, statesUnavailable, isUsStates]);
+  }, [needsUsStates, statesFc, statesUnavailable, isUsStates, isUsCanada]);
 
   useEffect(() => {
     let active = true;
@@ -795,14 +834,22 @@ export function useWorldGeometry(
       .then((loaded) => {
         if (active) setSubdivisionsFc(loaded);
       })
-      .catch(() => {
-        // Missing subdivision shapes fall back to the whole-country polygons.
-        if (active) setSubdivisionsUnavailable(true);
+      .catch((err: unknown) => {
+        // Missing subdivision shapes fall back to the whole-country polygons, except on the
+        // US + Canada map where there is nothing else to draw for Canada.
+        if (active) {
+          setSubdivisionsUnavailable(true);
+          if (isUsCanada) {
+            setSubdivisionsError(
+              err instanceof Error ? err.message : t('editor.geometry.loadFailed'),
+            );
+          }
+        }
       });
     return () => {
       active = false;
     };
-  }, [needsSubdivisions, subdivisionsFc, subdivisionsUnavailable]);
+  }, [needsSubdivisions, subdivisionsFc, subdivisionsUnavailable, isUsCanada]);
 
   useEffect(() => {
     let active = true;
@@ -905,6 +952,16 @@ export function useWorldGeometry(
     return buildAsiaFeatureCollection(fc);
   }, [isAsia, fc]);
 
+  const oceaniaFc = useMemo(() => {
+    if (!isOceania || !fc) return null;
+    return buildOceaniaFeatureCollection(fc);
+  }, [isOceania, fc]);
+
+  const usCanadaFc = useMemo(() => {
+    if (!isUsCanada) return null;
+    return buildUsCanadaFeatureCollection(statesFc, subdivisionsFc);
+  }, [isUsCanada, statesFc, subdivisionsFc]);
+
   const localFeatures = useMemo(() => {
     const stateCode = countyMap?.stateCode ?? null;
     const source = isTerritoryMap ? territoriesFc : countiesFc;
@@ -929,6 +986,19 @@ export function useWorldGeometry(
     }
     if (isUsStates) {
       return statesFc ? projectUsMapGeometry(statesFc, fc, showUsTerritories) : null;
+    }
+    if (isUsCanada) {
+      return usCanadaFc
+        ? projectWorldGeometry(
+            usCanadaFc,
+            projectionId,
+            null,
+            MAP_VIEWBOX_WIDTH,
+            MAP_VIEWBOX_HEIGHT,
+            MAP_PADDING,
+            US_CANADA_PROJECT_OPTIONS,
+          )
+        : null;
     }
     if (isEurope) {
       return europeFc
@@ -1008,17 +1078,32 @@ export function useWorldGeometry(
           )
         : null;
     }
+    if (isOceania) {
+      return oceaniaFc
+        ? projectWorldGeometry(
+            oceaniaFc,
+            projectionId,
+            null,
+            MAP_VIEWBOX_WIDTH,
+            MAP_VIEWBOX_HEIGHT,
+            MAP_PADDING,
+            OCEANIA_PROJECT_OPTIONS,
+          )
+        : null;
+    }
     return fc ? projectWorldGeometry(fc, projectionId, subdivisionFeatures) : null;
   }, [
     isLocalMap,
     isTerritoryMap,
     isUsStates,
+    isUsCanada,
     isEurope,
     isSouthAmerica,
     isNorthAmerica,
     isCaribbean,
     isAfrica,
     isAsia,
+    isOceania,
     showUsTerritories,
     localFeatures,
     europeFc,
@@ -1027,6 +1112,8 @@ export function useWorldGeometry(
     caribbeanFc,
     africaFc,
     asiaFc,
+    oceaniaFc,
+    usCanadaFc,
     statesFc,
     fc,
     projectionId,
@@ -1039,12 +1126,15 @@ export function useWorldGeometry(
       : !localFeatures && !countiesUnavailable
     : isUsStates
       ? (!statesFc && !statesUnavailable) || (showUsTerritories && !fc && !error)
-      : !geometry ||
-        (needsUsStates && !statesFc && !statesUnavailable) ||
-        (needsSubdivisions && !subdivisionsFc && !subdivisionsUnavailable);
+      : isUsCanada
+        ? (!statesFc && !statesUnavailable) ||
+          (!subdivisionsFc && !subdivisionsUnavailable)
+        : !geometry ||
+          (needsUsStates && !statesFc && !statesUnavailable) ||
+          (needsSubdivisions && !subdivisionsFc && !subdivisionsUnavailable);
   return {
     geometry,
-    featureCollection: isUsStates || isLocalMap ? null : fc,
+    featureCollection: isUsStates || isUsCanada || isLocalMap ? null : fc,
     loading,
     error: isLocalMap
       ? isTerritoryMap
@@ -1052,6 +1142,8 @@ export function useWorldGeometry(
         : countiesError
       : isUsStates
         ? statesError
-        : error,
+        : isUsCanada
+          ? (statesError ?? subdivisionsError ?? error)
+          : error,
   };
 }

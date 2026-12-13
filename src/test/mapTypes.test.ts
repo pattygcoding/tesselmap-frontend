@@ -122,6 +122,34 @@ describe('map types and per-map drafts', () => {
     expect(doc.legend).toHaveLength(3);
   });
 
+  it('creates an Oceania default document with island pins', () => {
+    const doc = createDefaultMapDocument('oceania');
+
+    expect(doc.baseMap).toBe('oceania');
+    expect(doc.projection).toBe('naturalEarth1');
+    expect(doc.title).toBe('Untitled Oceania Map');
+    expect(doc.subtitle).toBe('Click any country or territory to color it');
+    expect(doc.display.showMicrostates).toBe(true);
+    expect(doc.display.showCountryNames).toBe(false);
+    expect(doc.display.legendPosition).toBe('bottom-left');
+    expect(doc.display.showUsStates).toBe(false);
+    expect(doc.legend).toHaveLength(3);
+  });
+
+  it('creates a US + Canada default document with state and province labels', () => {
+    const doc = createDefaultMapDocument('us_canada');
+
+    expect(doc.baseMap).toBe('us_canada');
+    expect(doc.projection).toBe('naturalEarth1');
+    expect(doc.title).toBe('Untitled US & Canada Map');
+    expect(doc.subtitle).toBe('Click any state, province, or territory to color it');
+    expect(doc.display.showMicrostates).toBe(false);
+    expect(doc.display.showCountryNames).toBe(true);
+    expect(doc.display.legendPosition).toBe('bottom-right');
+    expect(doc.display.showUsStates).toBe(false);
+    expect(doc.legend).toHaveLength(3);
+  });
+
   it('keeps the base map when the canvas is blanked for an AI run', () => {
     const us = createDefaultMapDocument('us_states');
     const blank = createBlankMapDocument(us, { showUsStates: true });
@@ -244,6 +272,26 @@ describe('map types and per-map drafts', () => {
     expect(loadSavedDocument('asia').regions.JPN?.categoryId).toBe('cat_2');
     expect(loadSavedDocument('world').regions.JPN).toBeUndefined();
     expect(loadSavedDocument('africa').regions.JPN).toBeUndefined();
+  });
+
+  it('keeps a separate draft for the Oceania map', () => {
+    useMapEditorStore.getState().loadMapDocument('oceania');
+    expect(useMapEditorStore.getState().doc.baseMap).toBe('oceania');
+    useMapEditorStore.getState().paintRegionWithCategory('NZL', 'cat_3');
+
+    expect(loadSavedDocument('oceania').regions.NZL?.categoryId).toBe('cat_3');
+    expect(loadSavedDocument('world').regions.NZL).toBeUndefined();
+    expect(loadSavedDocument('asia').regions.NZL).toBeUndefined();
+  });
+
+  it('keeps a separate draft for the US + Canada map', () => {
+    useMapEditorStore.getState().loadMapDocument('us_canada');
+    expect(useMapEditorStore.getState().doc.baseMap).toBe('us_canada');
+    useMapEditorStore.getState().paintRegionWithCategory('CA-ON', 'cat_2');
+
+    expect(loadSavedDocument('us_canada').regions['CA-ON']?.categoryId).toBe('cat_2');
+    expect(loadSavedDocument('world').regions['CA-ON']).toBeUndefined();
+    expect(loadSavedDocument('us_states').regions['CA-ON']).toBeUndefined();
   });
 
   it('does not load a draft saved for a different base map', () => {

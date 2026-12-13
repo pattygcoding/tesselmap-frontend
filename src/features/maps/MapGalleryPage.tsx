@@ -13,12 +13,14 @@ import { t } from '../../i18n';
 interface MapGalleryPageProps {
   onOpenWorldMap: () => void;
   onOpenUsStatesMap: () => void;
+  onOpenUsCanadaMap: () => void;
   onOpenEuropeMap: () => void;
   onOpenSouthAmericaMap: () => void;
   onOpenNorthAmericaMap: () => void;
   onOpenCaribbeanMap: () => void;
   onOpenAfricaMap: () => void;
   onOpenAsiaMap: () => void;
+  onOpenOceaniaMap: () => void;
   onOpenCounties: () => void;
   onOpenTerritories: () => void;
   onMapImported: (baseMap: BaseMapId) => void;
@@ -27,12 +29,14 @@ interface MapGalleryPageProps {
 export function MapGalleryPage({
   onOpenWorldMap,
   onOpenUsStatesMap,
+  onOpenUsCanadaMap,
   onOpenEuropeMap,
   onOpenSouthAmericaMap,
   onOpenNorthAmericaMap,
   onOpenCaribbeanMap,
   onOpenAfricaMap,
   onOpenAsiaMap,
+  onOpenOceaniaMap,
   onOpenCounties,
   onOpenTerritories,
   onMapImported,
@@ -89,6 +93,19 @@ export function MapGalleryPage({
               description={t('maps.usDescription')}
               actionLabel={t('maps.openUsStates')}
               onOpen={onOpenUsStatesMap}
+            />
+            <MapTypeCard
+              preview={
+                <MapPreview
+                  baseMap="us_canada"
+                  ariaLabel={t('maps.previewUsCanadaAria')}
+                />
+              }
+              name={t('maps.usCanadaName')}
+              meta={t('maps.usCanadaMeta')}
+              description={t('maps.usCanadaDescription')}
+              actionLabel={t('maps.openUsCanada')}
+              onOpen={onOpenUsCanadaMap}
             />
             <MapTypeCard
               preview={
@@ -162,6 +179,19 @@ export function MapGalleryPage({
               description={t('maps.asiaDescription')}
               actionLabel={t('maps.openAsia')}
               onOpen={onOpenAsiaMap}
+            />
+            <MapTypeCard
+              preview={
+                <MapPreview
+                  baseMap="oceania"
+                  ariaLabel={t('maps.previewOceaniaAria')}
+                />
+              }
+              name={t('maps.oceaniaName')}
+              meta={t('maps.oceaniaMeta')}
+              description={t('maps.oceaniaDescription')}
+              actionLabel={t('maps.openOceania')}
+              onOpen={onOpenOceaniaMap}
             />
             <MapTypeCard
               preview={<MapPreview baseMap="us_counties_ca" ariaLabel={t('maps.previewCountiesAria')} />}

@@ -78,24 +78,28 @@ function isBaseMap(value: unknown): value is BaseMapId {
   return (
     value === 'world' ||
     value === 'us_states' ||
+    value === 'us_canada' ||
     value === 'europe' ||
     value === 'south_america' ||
     value === 'north_america' ||
     value === 'caribbean' ||
     value === 'africa' ||
     value === 'asia' ||
+    value === 'oceania' ||
     (typeof value === 'string' && isLocalBaseMapId(value))
   );
 }
 
 function baseMapLabel(baseMap: BaseMapId): string {
   if (baseMap === 'us_states') return t('maps.usName');
+  if (baseMap === 'us_canada') return t('maps.usCanadaName');
   if (baseMap === 'europe') return t('maps.europeName');
   if (baseMap === 'south_america') return t('maps.southAmericaName');
   if (baseMap === 'north_america') return t('maps.northAmericaName');
   if (baseMap === 'caribbean') return t('maps.caribbeanName');
   if (baseMap === 'africa') return t('maps.africaName');
   if (baseMap === 'asia') return t('maps.asiaName');
+  if (baseMap === 'oceania') return t('maps.oceaniaName');
   const countyMap = countyMapForBaseMap(baseMap);
   if (countyMap) return t('maps.counties.mapLabel', { state: t(countyMap.nameKey) });
   return t('maps.worldName');

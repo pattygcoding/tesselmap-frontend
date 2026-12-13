@@ -89,8 +89,10 @@ export function EditorHeader({
     const fallback =
       doc.baseMap === 'us_states'
         ? t('maps.usName')
-        : doc.baseMap === 'europe'
-          ? t('maps.europeName')
+        : doc.baseMap === 'us_canada'
+          ? t('maps.usCanadaName')
+          : doc.baseMap === 'europe'
+            ? t('maps.europeName')
           : doc.baseMap === 'south_america'
             ? t('maps.southAmericaName')
             : doc.baseMap === 'north_america'
@@ -101,9 +103,11 @@ export function EditorHeader({
                   ? t('maps.africaName')
                   : doc.baseMap === 'asia'
                     ? t('maps.asiaName')
-                    : countyMap
-                      ? t(countyMap.nameKey)
-                      : t('maps.worldName');
+                    : doc.baseMap === 'oceania'
+                      ? t('maps.oceaniaName')
+                      : countyMap
+                        ? t(countyMap.nameKey)
+                        : t('maps.worldName');
     downloadMapJson(doc, slugifyFilename(doc.title || fallback));
   };
 

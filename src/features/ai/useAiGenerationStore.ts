@@ -22,6 +22,8 @@ import { NORTH_AMERICA_REGION_COUNT } from '../../geo/northAmerica';
 import { CARIBBEAN_REGION_COUNT } from '../../geo/caribbean';
 import { AFRICA_REGION_COUNT } from '../../geo/africa';
 import { ASIA_REGION_COUNT } from '../../geo/asia';
+import { OCEANIA_REGION_COUNT } from '../../geo/oceania';
+import { US_CANADA_REGION_COUNT } from '../../geo/usCanada';
 import { usRegionCount } from '../../geo/usTerritories';
 import { countyMapForBaseMap } from '../../geo/usCounties';
 import { t } from '../../i18n';
@@ -195,8 +197,10 @@ export const useAiGenerationStore = create<AiGenerationState>((set, get) => ({
       ? countyMap.countyCount
       : baseMap === 'us_states'
         ? usRegionCount(editorDoc.display.showUsTerritories)
-        : baseMap === 'europe'
-          ? europeRegionCount(europeUkSplit)
+        : baseMap === 'us_canada'
+          ? US_CANADA_REGION_COUNT
+          : baseMap === 'europe'
+            ? europeRegionCount(europeUkSplit)
           : baseMap === 'south_america'
             ? SOUTH_AMERICA_REGION_COUNT
             : baseMap === 'north_america'
@@ -207,7 +211,9 @@ export const useAiGenerationStore = create<AiGenerationState>((set, get) => ({
                   ? AFRICA_REGION_COUNT
                   : baseMap === 'asia'
                     ? ASIA_REGION_COUNT
-                    : regionTotalForScope(state.scope, flags);
+                    : baseMap === 'oceania'
+                      ? OCEANIA_REGION_COUNT
+                      : regionTotalForScope(state.scope, flags);
     if (isOverAiRegionLimit(regionTotal)) {
       const message = t('ai.errors.tooManyRegions', {
         count: regionTotal,

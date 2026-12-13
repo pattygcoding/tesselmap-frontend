@@ -13,6 +13,8 @@ import { NORTH_AMERICA_REGION_COUNT } from '../../geo/northAmerica';
 import { CARIBBEAN_REGION_COUNT } from '../../geo/caribbean';
 import { AFRICA_REGION_COUNT } from '../../geo/africa';
 import { ASIA_REGION_COUNT } from '../../geo/asia';
+import { OCEANIA_REGION_COUNT } from '../../geo/oceania';
+import { US_CANADA_REGION_COUNT } from '../../geo/usCanada';
 import { US_TERRITORY_COUNT, usRegionCount } from '../../geo/usTerritories';
 import {
   countyMapForBaseMap,
@@ -57,8 +59,10 @@ export function AiPromptForm() {
     ? countyMap.countyCount
     : baseMap === 'us_states'
       ? usRegionCount(usTerritories)
-      : baseMap === 'europe'
-        ? europeRegionCount(ukSplitEnabled)
+      : baseMap === 'us_canada'
+        ? US_CANADA_REGION_COUNT
+        : baseMap === 'europe'
+          ? europeRegionCount(ukSplitEnabled)
         : baseMap === 'south_america'
           ? SOUTH_AMERICA_REGION_COUNT
           : baseMap === 'north_america'
@@ -69,7 +73,9 @@ export function AiPromptForm() {
                 ? AFRICA_REGION_COUNT
                 : baseMap === 'asia'
                   ? ASIA_REGION_COUNT
-                  : regionTotalForScope(s.scope, {
+                  : baseMap === 'oceania'
+                    ? OCEANIA_REGION_COUNT
+                    : regionTotalForScope(s.scope, {
             showUsStates: s.includeUsStates,
             showCanadaProvinces: s.includeCanadaProvinces,
             showUkNations: s.includeUkNations,
@@ -202,6 +208,10 @@ export function AiPromptForm() {
                   })
                 : t('ai.form.scopeUsStates')}
             </div>
+          ) : baseMap === 'us_canada' ? (
+            <div className="flex items-center rounded-lg border border-slate-800 bg-slate-900 px-2 py-1 text-[11px] text-slate-300">
+              {t('ai.form.scopeUsCanada', { count: regionCount })}
+            </div>
           ) : baseMap === 'europe' ? (
             <div className="flex items-center rounded-lg border border-slate-800 bg-slate-900 px-2 py-1 text-[11px] text-slate-300">
               {t('ai.form.scopeEurope', { count: regionCount })}
@@ -225,6 +235,10 @@ export function AiPromptForm() {
           ) : baseMap === 'asia' ? (
             <div className="flex items-center rounded-lg border border-slate-800 bg-slate-900 px-2 py-1 text-[11px] text-slate-300">
               {t('ai.form.scopeAsia', { count: regionCount })}
+            </div>
+          ) : baseMap === 'oceania' ? (
+            <div className="flex items-center rounded-lg border border-slate-800 bg-slate-900 px-2 py-1 text-[11px] text-slate-300">
+              {t('ai.form.scopeOceania', { count: regionCount })}
             </div>
           ) : (
             <select
@@ -330,8 +344,10 @@ export function AiPromptForm() {
                   ? t('ai.form.generateCounties', { state: countyStateName(baseMap) })
                   : baseMap === 'us_states'
                     ? t('ai.form.generateUsStates')
-                    : baseMap === 'europe'
-                      ? t('ai.form.generateEurope')
+                    : baseMap === 'us_canada'
+                      ? t('ai.form.generateUsCanada')
+                      : baseMap === 'europe'
+                        ? t('ai.form.generateEurope')
                       : baseMap === 'south_america'
                         ? t('ai.form.generateSouthAmerica')
                         : baseMap === 'north_america'
@@ -342,7 +358,9 @@ export function AiPromptForm() {
                               ? t('ai.form.generateAfrica')
                               : baseMap === 'asia'
                                 ? t('ai.form.generateAsia')
-                                : t('ai.form.generate')}
+                                : baseMap === 'oceania'
+                                  ? t('ai.form.generateOceania')
+                                  : t('ai.form.generate')}
               </>
             )}
           </button>

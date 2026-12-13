@@ -51,12 +51,14 @@ export function App() {
     <MapGalleryPage
       onOpenWorldMap={() => navigate('world-editor')}
       onOpenUsStatesMap={() => navigate('us-states-editor')}
+      onOpenUsCanadaMap={() => navigate('us-canada-editor')}
       onOpenEuropeMap={() => navigate('europe-editor')}
       onOpenSouthAmericaMap={() => navigate('south-america-editor')}
       onOpenNorthAmericaMap={() => navigate('north-america-editor')}
       onOpenCaribbeanMap={() => navigate('caribbean-editor')}
       onOpenAfricaMap={() => navigate('africa-editor')}
       onOpenAsiaMap={() => navigate('asia-editor')}
+      onOpenOceaniaMap={() => navigate('oceania-editor')}
       onOpenCounties={() => navigate('counties-gallery')}
       onOpenTerritories={() => navigate('territories-gallery')}
       onMapImported={(baseMap) => navigate(EDITOR_ROUTE_BY_BASE_MAP[baseMap])}

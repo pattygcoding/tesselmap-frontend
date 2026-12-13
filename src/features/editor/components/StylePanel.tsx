@@ -6,6 +6,7 @@ import { NORTH_AMERICA_MICROSTATE_IDS } from '../../../geo/northAmerica';
 import { CARIBBEAN_MICROSTATE_IDS } from '../../../geo/caribbean';
 import { AFRICA_MICROSTATE_IDS } from '../../../geo/africa';
 import { ASIA_MICROSTATE_IDS } from '../../../geo/asia';
+import { OCEANIA_MICROSTATE_IDS } from '../../../geo/oceania';
 import { MICROSTATES } from '../../../geo/microstates';
 import { US_TERRITORY_COUNT } from '../../../geo/usTerritories';
 import { isCountyBaseMap, isTerritoryBaseMap, countyRegionCopy } from '../../../geo/usCounties';
@@ -101,9 +102,13 @@ export function StylePanel() {
             ? AFRICA_MICROSTATE_IDS.size
             : baseMap === 'asia'
               ? ASIA_MICROSTATE_IDS.size
-              : baseMap === 'south_america'
-                ? 0
-                : MICROSTATES.length;
+              : baseMap === 'oceania'
+                ? OCEANIA_MICROSTATE_IDS.size
+                : baseMap === 'us_canada'
+                  ? 0
+                  : baseMap === 'south_america'
+                    ? 0
+                    : MICROSTATES.length;
 
   return (
     <div className="space-y-4 text-xs">
@@ -193,12 +198,14 @@ export function StylePanel() {
             <span className="text-slate-300">
               {key === 'showCountryNames' && baseMap === 'us_states'
                 ? t('editor.style.toggleShowStateNames')
-                : key === 'showCountryNames' && isCounty
-                  ? t(countyRegionCopy(baseMap).nameToggleKey)
-                  : t(
-                      labelKey,
-                      key === 'showMicrostates' ? { count: microstatePinCount } : undefined,
-                    )}
+                : key === 'showCountryNames' && baseMap === 'us_canada'
+                  ? t('editor.style.toggleShowUsCanadaNames')
+                  : key === 'showCountryNames' && isCounty
+                    ? t(countyRegionCopy(baseMap).nameToggleKey)
+                    : t(
+                        labelKey,
+                        key === 'showMicrostates' ? { count: microstatePinCount } : undefined,
+                      )}
             </span>
             <input
               type="checkbox"

@@ -40,12 +40,14 @@ const LEGACY_US_DEFAULT_SUBTITLE = 'Click any state to color it';
 const STORAGE_KEY_BY_BASE_MAP: Record<BaseMapId, string> = {
   world: 'tesselmap:world-draft:v1',
   us_states: 'tesselmap:us-states-draft:v1',
+  us_canada: 'tesselmap:us-canada-draft:v1',
   europe: 'tesselmap:europe-draft:v1',
   south_america: 'tesselmap:south-america-draft:v1',
   north_america: 'tesselmap:north-america-draft:v1',
   caribbean: 'tesselmap:caribbean-draft:v1',
   africa: 'tesselmap:africa-draft:v1',
   asia: 'tesselmap:asia-draft:v1',
+  oceania: 'tesselmap:oceania-draft:v1',
   us_counties_ak: 'tesselmap:us-counties-ak-draft:v1',
   us_counties_al: 'tesselmap:us-counties-al-draft:v1',
   us_counties_az: 'tesselmap:us-counties-az-draft:v1',
@@ -114,12 +116,14 @@ export function normalizeHex(hex: string, fallback = '#2563EB'): string {
 
 export function createDefaultMapDocument(baseMap: BaseMapId = 'world'): CanonicalMapDocument {
   const isUsStates = baseMap === 'us_states';
+  const isUsCanada = baseMap === 'us_canada';
   const isEurope = baseMap === 'europe';
   const isSouthAmerica = baseMap === 'south_america';
   const isNorthAmerica = baseMap === 'north_america';
   const isCaribbean = baseMap === 'caribbean';
   const isAfrica = baseMap === 'africa';
   const isAsia = baseMap === 'asia';
+  const isOceania = baseMap === 'oceania';
   const countyMap = countyMapForBaseMap(baseMap);
   const isCounty = countyMap !== null;
   const countyCopy = countyMap ? countyRegionCopy(baseMap) : null;
@@ -128,38 +132,46 @@ export function createDefaultMapDocument(baseMap: BaseMapId = 'world'): Canonica
     : t(
         isUsStates
           ? 'editor.defaults.usTitle'
-          : isEurope
-            ? 'editor.defaults.europeTitle'
-            : isSouthAmerica
-              ? 'editor.defaults.southAmericaTitle'
-              : isNorthAmerica
-                ? 'editor.defaults.northAmericaTitle'
-                : isCaribbean
-                  ? 'editor.defaults.caribbeanTitle'
-                  : isAfrica
-                    ? 'editor.defaults.africaTitle'
-                    : isAsia
-                      ? 'editor.defaults.asiaTitle'
-                      : 'editor.defaults.title',
+          : isUsCanada
+            ? 'editor.defaults.usCanadaTitle'
+            : isEurope
+              ? 'editor.defaults.europeTitle'
+              : isSouthAmerica
+                ? 'editor.defaults.southAmericaTitle'
+                : isNorthAmerica
+                  ? 'editor.defaults.northAmericaTitle'
+                  : isCaribbean
+                    ? 'editor.defaults.caribbeanTitle'
+                    : isAfrica
+                      ? 'editor.defaults.africaTitle'
+                      : isAsia
+                        ? 'editor.defaults.asiaTitle'
+                        : isOceania
+                          ? 'editor.defaults.oceaniaTitle'
+                          : 'editor.defaults.title',
       );
   const subtitle = countyCopy
     ? t(countyCopy.subtitleKey)
     : t(
         isUsStates
           ? 'editor.defaults.usSubtitle'
-          : isEurope
-            ? 'editor.defaults.europeSubtitle'
-            : isSouthAmerica
-              ? 'editor.defaults.southAmericaSubtitle'
-              : isNorthAmerica
-                ? 'editor.defaults.northAmericaSubtitle'
-                : isCaribbean
-                  ? 'editor.defaults.caribbeanSubtitle'
-                  : isAfrica
-                    ? 'editor.defaults.africaSubtitle'
-                    : isAsia
-                      ? 'editor.defaults.asiaSubtitle'
-                      : 'editor.defaults.subtitle',
+          : isUsCanada
+            ? 'editor.defaults.usCanadaSubtitle'
+            : isEurope
+              ? 'editor.defaults.europeSubtitle'
+              : isSouthAmerica
+                ? 'editor.defaults.southAmericaSubtitle'
+                : isNorthAmerica
+                  ? 'editor.defaults.northAmericaSubtitle'
+                  : isCaribbean
+                    ? 'editor.defaults.caribbeanSubtitle'
+                    : isAfrica
+                      ? 'editor.defaults.africaSubtitle'
+                      : isAsia
+                        ? 'editor.defaults.asiaSubtitle'
+                        : isOceania
+                          ? 'editor.defaults.oceaniaSubtitle'
+                          : 'editor.defaults.subtitle',
       );
   return {
     schemaVersion: 1,
@@ -181,14 +193,14 @@ export function createDefaultMapDocument(baseMap: BaseMapId = 'world'): Canonica
       showSubtitle: true,
       showLegend: true,
       showCaveat: true,
-      showMicrostates: !isUsStates && !isCounty && !isSouthAmerica,
-      showCountryNames: isUsStates || isCounty,
+      showMicrostates: !isUsStates && !isCounty && !isSouthAmerica && !isUsCanada,
+      showCountryNames: isUsStates || isCounty || isUsCanada,
       showUsStates: false,
       showCanadaProvinces: false,
       showUkNations: false,
       showAustraliaStates: false,
       showUsTerritories: false,
-      legendPosition: isUsStates || isCounty ? 'bottom-right' : 'bottom-left',
+      legendPosition: isUsStates || isCounty || isUsCanada ? 'bottom-right' : 'bottom-left',
     },
     legend: [
       { id: 'cat_1', label: t('editor.defaults.categoryA'), color: '#2563EB', description: null },
