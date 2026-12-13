@@ -11,7 +11,12 @@ import {
   normalizeHex,
   PRESET_PALETTE,
 } from '../features/editor/store/mapDefaults';
-import { countyMapForBaseMap, isLocalBaseMapId, isTerritoryBaseMap } from '../geo/usCounties';
+import {
+  countyMapForBaseMap,
+  isCountyBaseMap,
+  isLocalBaseMapId,
+  isTerritoryBaseMap,
+} from '../geo/usCounties';
 import { t } from '../i18n';
 
 /**
@@ -79,12 +84,25 @@ function isBaseMap(value: unknown): value is BaseMapId {
     value === 'world' ||
     value === 'us_states' ||
     value === 'us_canada' ||
+    value === 'canada' ||
+    value === 'brazil' ||
+    value === 'argentina' ||
+    value === 'china' ||
+    value === 'australia' ||
+    value === 'uk' ||
+    value === 'mexico' ||
+    value === 'india' ||
+    value === 'russia' ||
+    value === 'italy' ||
+    value === 'japan' ||
+    value === 'south_africa' ||
     value === 'europe' ||
     value === 'south_america' ||
     value === 'north_america' ||
     value === 'caribbean' ||
     value === 'africa' ||
     value === 'asia' ||
+    value === 'middle_east' ||
     value === 'oceania' ||
     (typeof value === 'string' && isLocalBaseMapId(value))
   );
@@ -92,13 +110,27 @@ function isBaseMap(value: unknown): value is BaseMapId {
 
 function baseMapLabel(baseMap: BaseMapId): string {
   if (baseMap === 'us_states') return t('maps.usName');
+  if (baseMap === 'us_counties') return t('maps.counties.allName');
   if (baseMap === 'us_canada') return t('maps.usCanadaName');
+  if (baseMap === 'canada') return t('maps.canadaName');
+  if (baseMap === 'brazil') return t('maps.brazilName');
+  if (baseMap === 'argentina') return t('maps.argentinaName');
+  if (baseMap === 'china') return t('maps.chinaName');
+  if (baseMap === 'australia') return t('maps.australiaName');
+  if (baseMap === 'uk') return t('maps.ukName');
+  if (baseMap === 'mexico') return t('maps.mexicoName');
+  if (baseMap === 'india') return t('maps.indiaName');
+  if (baseMap === 'russia') return t('maps.russiaName');
+  if (baseMap === 'italy') return t('maps.italyName');
+  if (baseMap === 'japan') return t('maps.japanName');
+  if (baseMap === 'south_africa') return t('maps.southAfricaName');
   if (baseMap === 'europe') return t('maps.europeName');
   if (baseMap === 'south_america') return t('maps.southAmericaName');
   if (baseMap === 'north_america') return t('maps.northAmericaName');
   if (baseMap === 'caribbean') return t('maps.caribbeanName');
   if (baseMap === 'africa') return t('maps.africaName');
   if (baseMap === 'asia') return t('maps.asiaName');
+  if (baseMap === 'middle_east') return t('maps.middleEastName');
   if (baseMap === 'oceania') return t('maps.oceaniaName');
   const countyMap = countyMapForBaseMap(baseMap);
   if (countyMap) return t('maps.counties.mapLabel', { state: t(countyMap.nameKey) });
@@ -132,7 +164,7 @@ function normalizeProjection(
   fallback: ProjectionId,
 ): ProjectionId {
   if (isTerritoryBaseMap(baseMap)) return 'mercator';
-  if (baseMap === 'us_states' || countyMapForBaseMap(baseMap)) return 'albersUsa';
+  if (baseMap === 'us_states' || isCountyBaseMap(baseMap)) return 'albersUsa';
   return value === 'naturalEarth1' || value === 'equalEarth' || value === 'mercator'
     ? value
     : fallback;

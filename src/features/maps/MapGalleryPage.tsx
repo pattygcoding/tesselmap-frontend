@@ -14,12 +14,25 @@ interface MapGalleryPageProps {
   onOpenWorldMap: () => void;
   onOpenUsStatesMap: () => void;
   onOpenUsCanadaMap: () => void;
+  onOpenCanadaMap: () => void;
+  onOpenBrazilMap: () => void;
+  onOpenArgentinaMap: () => void;
+  onOpenChinaMap: () => void;
+  onOpenAustraliaMap: () => void;
+  onOpenUkMap: () => void;
+  onOpenMexicoMap: () => void;
+  onOpenIndiaMap: () => void;
+  onOpenRussiaMap: () => void;
+  onOpenItalyMap: () => void;
+  onOpenJapanMap: () => void;
+  onOpenSouthAfricaMap: () => void;
   onOpenEuropeMap: () => void;
   onOpenSouthAmericaMap: () => void;
   onOpenNorthAmericaMap: () => void;
   onOpenCaribbeanMap: () => void;
   onOpenAfricaMap: () => void;
   onOpenAsiaMap: () => void;
+  onOpenMiddleEastMap: () => void;
   onOpenOceaniaMap: () => void;
   onOpenCounties: () => void;
   onOpenTerritories: () => void;
@@ -30,12 +43,25 @@ export function MapGalleryPage({
   onOpenWorldMap,
   onOpenUsStatesMap,
   onOpenUsCanadaMap,
+  onOpenCanadaMap,
+  onOpenBrazilMap,
+  onOpenArgentinaMap,
+  onOpenChinaMap,
+  onOpenAustraliaMap,
+  onOpenUkMap,
+  onOpenMexicoMap,
+  onOpenIndiaMap,
+  onOpenRussiaMap,
+  onOpenItalyMap,
+  onOpenJapanMap,
+  onOpenSouthAfricaMap,
   onOpenEuropeMap,
   onOpenSouthAmericaMap,
   onOpenNorthAmericaMap,
   onOpenCaribbeanMap,
   onOpenAfricaMap,
   onOpenAsiaMap,
+  onOpenMiddleEastMap,
   onOpenOceaniaMap,
   onOpenCounties,
   onOpenTerritories,
@@ -110,6 +136,126 @@ export function MapGalleryPage({
             <MapTypeCard
               preview={
                 <MapPreview
+                  baseMap="canada"
+                  ariaLabel={t('maps.previewCanadaAria')}
+                />
+              }
+              name={t('maps.canadaName')}
+              meta={t('maps.canadaMeta')}
+              description={t('maps.canadaDescription')}
+              actionLabel={t('maps.openCanada')}
+              onOpen={onOpenCanadaMap}
+            />
+            <MapTypeCard
+              preview={
+                <MapPreview
+                  baseMap="brazil"
+                  ariaLabel={t('maps.previewBrazilAria')}
+                />
+              }
+              name={t('maps.brazilName')}
+              meta={t('maps.brazilMeta')}
+              description={t('maps.brazilDescription')}
+              actionLabel={t('maps.openBrazil')}
+              onOpen={onOpenBrazilMap}
+            />
+            <MapTypeCard
+              preview={
+                <MapPreview
+                  baseMap="argentina"
+                  ariaLabel={t('maps.previewArgentinaAria')}
+                />
+              }
+              name={t('maps.argentinaName')}
+              meta={t('maps.argentinaMeta')}
+              description={t('maps.argentinaDescription')}
+              actionLabel={t('maps.openArgentina')}
+              onOpen={onOpenArgentinaMap}
+            />
+            <MapTypeCard
+              preview={
+                <MapPreview baseMap="china" ariaLabel={t('maps.previewChinaAria')} />
+              }
+              name={t('maps.chinaName')}
+              meta={t('maps.chinaMeta')}
+              description={t('maps.chinaDescription')}
+              actionLabel={t('maps.openChina')}
+              onOpen={onOpenChinaMap}
+            />
+            <MapTypeCard
+              preview={
+                <MapPreview baseMap="australia" ariaLabel={t('maps.previewAustraliaAria')} />
+              }
+              name={t('maps.australiaName')}
+              meta={t('maps.australiaMeta')}
+              description={t('maps.australiaDescription')}
+              actionLabel={t('maps.openAustralia')}
+              onOpen={onOpenAustraliaMap}
+            />
+            <MapTypeCard
+              preview={<MapPreview baseMap="uk" ariaLabel={t('maps.previewUkAria')} />}
+              name={t('maps.ukName')}
+              meta={t('maps.ukMeta')}
+              description={t('maps.ukDescription')}
+              actionLabel={t('maps.openUk')}
+              onOpen={onOpenUkMap}
+            />
+            <MapTypeCard
+              preview={<MapPreview baseMap="mexico" ariaLabel={t('maps.previewMexicoAria')} />}
+              name={t('maps.mexicoName')}
+              meta={t('maps.mexicoMeta')}
+              description={t('maps.mexicoDescription')}
+              actionLabel={t('maps.openMexico')}
+              onOpen={onOpenMexicoMap}
+            />
+            <MapTypeCard
+              preview={<MapPreview baseMap="india" ariaLabel={t('maps.previewIndiaAria')} />}
+              name={t('maps.indiaName')}
+              meta={t('maps.indiaMeta')}
+              description={t('maps.indiaDescription')}
+              actionLabel={t('maps.openIndia')}
+              onOpen={onOpenIndiaMap}
+            />
+            <MapTypeCard
+              preview={<MapPreview baseMap="russia" ariaLabel={t('maps.previewRussiaAria')} />}
+              name={t('maps.russiaName')}
+              meta={t('maps.russiaMeta')}
+              description={t('maps.russiaDescription')}
+              actionLabel={t('maps.openRussia')}
+              onOpen={onOpenRussiaMap}
+            />
+            <MapTypeCard
+              preview={<MapPreview baseMap="italy" ariaLabel={t('maps.previewItalyAria')} />}
+              name={t('maps.italyName')}
+              meta={t('maps.italyMeta')}
+              description={t('maps.italyDescription')}
+              actionLabel={t('maps.openItaly')}
+              onOpen={onOpenItalyMap}
+            />
+            <MapTypeCard
+              preview={<MapPreview baseMap="japan" ariaLabel={t('maps.previewJapanAria')} />}
+              name={t('maps.japanName')}
+              meta={t('maps.japanMeta')}
+              description={t('maps.japanDescription')}
+              actionLabel={t('maps.openJapan')}
+              onOpen={onOpenJapanMap}
+            />
+            <MapTypeCard
+              preview={
+                <MapPreview
+                  baseMap="south_africa"
+                  ariaLabel={t('maps.previewSouthAfricaAria')}
+                />
+              }
+              name={t('maps.southAfricaName')}
+              meta={t('maps.southAfricaMeta')}
+              description={t('maps.southAfricaDescription')}
+              actionLabel={t('maps.openSouthAfrica')}
+              onOpen={onOpenSouthAfricaMap}
+            />
+            <MapTypeCard
+              preview={
+                <MapPreview
                   baseMap="north_america"
                   ariaLabel={t('maps.previewNorthAmericaAria')}
                 />
@@ -179,6 +325,19 @@ export function MapGalleryPage({
               description={t('maps.asiaDescription')}
               actionLabel={t('maps.openAsia')}
               onOpen={onOpenAsiaMap}
+            />
+            <MapTypeCard
+              preview={
+                <MapPreview
+                  baseMap="middle_east"
+                  ariaLabel={t('maps.previewMiddleEastAria')}
+                />
+              }
+              name={t('maps.middleEastName')}
+              meta={t('maps.middleEastMeta')}
+              description={t('maps.middleEastDescription')}
+              actionLabel={t('maps.openMiddleEast')}
+              onOpen={onOpenMiddleEastMap}
             />
             <MapTypeCard
               preview={

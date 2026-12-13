@@ -6,6 +6,7 @@ import { NORTH_AMERICA_MICROSTATE_IDS } from '../../../geo/northAmerica';
 import { CARIBBEAN_MICROSTATE_IDS } from '../../../geo/caribbean';
 import { AFRICA_MICROSTATE_IDS } from '../../../geo/africa';
 import { ASIA_MICROSTATE_IDS } from '../../../geo/asia';
+import { MIDDLE_EAST_MICROSTATE_IDS } from '../../../geo/middleEast';
 import { OCEANIA_MICROSTATE_IDS } from '../../../geo/oceania';
 import { MICROSTATES } from '../../../geo/microstates';
 import { US_TERRITORY_COUNT } from '../../../geo/usTerritories';
@@ -102,13 +103,39 @@ export function StylePanel() {
             ? AFRICA_MICROSTATE_IDS.size
             : baseMap === 'asia'
               ? ASIA_MICROSTATE_IDS.size
+              : baseMap === 'middle_east'
+                ? MIDDLE_EAST_MICROSTATE_IDS.size
               : baseMap === 'oceania'
                 ? OCEANIA_MICROSTATE_IDS.size
                 : baseMap === 'us_canada'
                   ? 0
-                  : baseMap === 'south_america'
+                  : baseMap === 'canada'
                     ? 0
-                    : MICROSTATES.length;
+                    : baseMap === 'brazil'
+                      ? 0
+                      : baseMap === 'argentina'
+                        ? 0
+                        : baseMap === 'china'
+                          ? 0
+                          : baseMap === 'australia'
+                            ? 0
+                            : baseMap === 'uk'
+                              ? 0
+                              : baseMap === 'mexico'
+                                ? 0
+                                : baseMap === 'india'
+                                  ? 0
+                                  : baseMap === 'russia'
+                                    ? 0
+                                    : baseMap === 'italy'
+                                      ? 0
+                                      : baseMap === 'japan'
+                                        ? 0
+                                        : baseMap === 'south_africa'
+                                          ? 0
+                                    : baseMap === 'south_america'
+                                      ? 0
+                                      : MICROSTATES.length;
 
   return (
     <div className="space-y-4 text-xs">
@@ -196,11 +223,32 @@ export function StylePanel() {
         ).map(({ key, labelKey }) => (
           <label key={key} className="flex cursor-pointer items-center justify-between gap-2 py-0.5">
             <span className="text-slate-300">
-              {key === 'showCountryNames' && baseMap === 'us_states'
+              {key === 'showCountryNames' &&
+              (baseMap === 'us_states' || baseMap === 'brazil' || baseMap === 'mexico')
                 ? t('editor.style.toggleShowStateNames')
                 : key === 'showCountryNames' && baseMap === 'us_canada'
                   ? t('editor.style.toggleShowUsCanadaNames')
-                  : key === 'showCountryNames' && isCounty
+                  : key === 'showCountryNames' && baseMap === 'canada'
+                    ? t('editor.style.toggleShowCanadaProvinceNames')
+                    : key === 'showCountryNames' && baseMap === 'argentina'
+                      ? t('editor.style.toggleShowArgentinaProvinceNames')
+                      : key === 'showCountryNames' && baseMap === 'china'
+                        ? t('editor.style.toggleShowChinaRegionNames')
+                        : key === 'showCountryNames' && baseMap === 'australia'
+                          ? t('editor.style.toggleShowAustraliaNames')
+                          : key === 'showCountryNames' && baseMap === 'uk'
+                            ? t('editor.style.toggleShowUkNames')
+                            : key === 'showCountryNames' && baseMap === 'india'
+                              ? t('editor.style.toggleShowIndiaNames')
+                              : key === 'showCountryNames' && baseMap === 'russia'
+                                ? t('editor.style.toggleShowRussiaNames')
+                                : key === 'showCountryNames' && baseMap === 'italy'
+                                  ? t('editor.style.toggleShowItalyNames')
+                                  : key === 'showCountryNames' && baseMap === 'japan'
+                                    ? t('editor.style.toggleShowJapanNames')
+                                    : key === 'showCountryNames' && baseMap === 'south_africa'
+                                      ? t('editor.style.toggleShowSouthAfricaNames')
+                          : key === 'showCountryNames' && isCounty
                     ? t(countyRegionCopy(baseMap).nameToggleKey)
                     : t(
                         labelKey,

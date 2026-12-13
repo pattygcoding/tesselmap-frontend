@@ -41,13 +41,27 @@ const STORAGE_KEY_BY_BASE_MAP: Record<BaseMapId, string> = {
   world: 'tesselmap:world-draft:v1',
   us_states: 'tesselmap:us-states-draft:v1',
   us_canada: 'tesselmap:us-canada-draft:v1',
+  canada: 'tesselmap:canada-draft:v1',
+  brazil: 'tesselmap:brazil-draft:v1',
+  argentina: 'tesselmap:argentina-draft:v1',
+  china: 'tesselmap:china-draft:v1',
+  australia: 'tesselmap:australia-draft:v1',
+  uk: 'tesselmap:uk-draft:v1',
+  mexico: 'tesselmap:mexico-draft:v1',
+  india: 'tesselmap:india-draft:v1',
+  russia: 'tesselmap:russia-draft:v1',
+  italy: 'tesselmap:italy-draft:v1',
+  japan: 'tesselmap:japan-draft:v1',
+  south_africa: 'tesselmap:south-africa-draft:v1',
   europe: 'tesselmap:europe-draft:v1',
   south_america: 'tesselmap:south-america-draft:v1',
   north_america: 'tesselmap:north-america-draft:v1',
   caribbean: 'tesselmap:caribbean-draft:v1',
   africa: 'tesselmap:africa-draft:v1',
   asia: 'tesselmap:asia-draft:v1',
+  middle_east: 'tesselmap:middle-east-draft:v1',
   oceania: 'tesselmap:oceania-draft:v1',
+  us_counties: 'tesselmap:us-counties-draft:v1',
   us_counties_ak: 'tesselmap:us-counties-ak-draft:v1',
   us_counties_al: 'tesselmap:us-counties-al-draft:v1',
   us_counties_az: 'tesselmap:us-counties-az-draft:v1',
@@ -117,24 +131,65 @@ export function normalizeHex(hex: string, fallback = '#2563EB'): string {
 export function createDefaultMapDocument(baseMap: BaseMapId = 'world'): CanonicalMapDocument {
   const isUsStates = baseMap === 'us_states';
   const isUsCanada = baseMap === 'us_canada';
+  const isCanada = baseMap === 'canada';
+  const isBrazil = baseMap === 'brazil';
+  const isArgentina = baseMap === 'argentina';
+  const isChina = baseMap === 'china';
+  const isAustralia = baseMap === 'australia';
+  const isUk = baseMap === 'uk';
+  const isMexico = baseMap === 'mexico';
+  const isIndia = baseMap === 'india';
+  const isRussia = baseMap === 'russia';
+  const isItaly = baseMap === 'italy';
+  const isJapan = baseMap === 'japan';
+  const isSouthAfrica = baseMap === 'south_africa';
   const isEurope = baseMap === 'europe';
   const isSouthAmerica = baseMap === 'south_america';
   const isNorthAmerica = baseMap === 'north_america';
   const isCaribbean = baseMap === 'caribbean';
   const isAfrica = baseMap === 'africa';
   const isAsia = baseMap === 'asia';
+  const isMiddleEast = baseMap === 'middle_east';
   const isOceania = baseMap === 'oceania';
   const countyMap = countyMapForBaseMap(baseMap);
   const isCounty = countyMap !== null;
+  /** The national county map has no single state but shares the county defaults. */
+  const isAllCounties = baseMap === 'us_counties';
   const countyCopy = countyMap ? countyRegionCopy(baseMap) : null;
-  const title = countyCopy
+  const title = isAllCounties
+    ? t('editor.defaults.allCountiesTitle')
+    : countyCopy
     ? t(countyCopy.titleKey, { state: countyStateName(baseMap) })
     : t(
         isUsStates
           ? 'editor.defaults.usTitle'
           : isUsCanada
             ? 'editor.defaults.usCanadaTitle'
-            : isEurope
+            : isCanada
+              ? 'editor.defaults.canadaTitle'
+              : isBrazil
+                ? 'editor.defaults.brazilTitle'
+                : isArgentina
+                  ? 'editor.defaults.argentinaTitle'
+                  : isChina
+                    ? 'editor.defaults.chinaTitle'
+                    : isAustralia
+                      ? 'editor.defaults.australiaTitle'
+                      : isUk
+                        ? 'editor.defaults.ukTitle'
+                        : isMexico
+                          ? 'editor.defaults.mexicoTitle'
+                          : isIndia
+                            ? 'editor.defaults.indiaTitle'
+                            : isRussia
+                              ? 'editor.defaults.russiaTitle'
+                              : isItaly
+                                ? 'editor.defaults.italyTitle'
+                                : isJapan
+                                  ? 'editor.defaults.japanTitle'
+                                  : isSouthAfrica
+                                    ? 'editor.defaults.southAfricaTitle'
+                  : isEurope
               ? 'editor.defaults.europeTitle'
               : isSouthAmerica
                 ? 'editor.defaults.southAmericaTitle'
@@ -146,18 +201,46 @@ export function createDefaultMapDocument(baseMap: BaseMapId = 'world'): Canonica
                       ? 'editor.defaults.africaTitle'
                       : isAsia
                         ? 'editor.defaults.asiaTitle'
-                        : isOceania
-                          ? 'editor.defaults.oceaniaTitle'
-                          : 'editor.defaults.title',
+                        : isMiddleEast
+                          ? 'editor.defaults.middleEastTitle'
+                          : isOceania
+                            ? 'editor.defaults.oceaniaTitle'
+                            : 'editor.defaults.title',
       );
-  const subtitle = countyCopy
+  const subtitle = isAllCounties
+    ? t('editor.defaults.allCountiesSubtitle')
+    : countyCopy
     ? t(countyCopy.subtitleKey)
     : t(
         isUsStates
           ? 'editor.defaults.usSubtitle'
           : isUsCanada
             ? 'editor.defaults.usCanadaSubtitle'
-            : isEurope
+            : isCanada
+              ? 'editor.defaults.canadaSubtitle'
+              : isBrazil
+                ? 'editor.defaults.brazilSubtitle'
+                : isArgentina
+                  ? 'editor.defaults.argentinaSubtitle'
+                  : isChina
+                    ? 'editor.defaults.chinaSubtitle'
+                    : isAustralia
+                      ? 'editor.defaults.australiaSubtitle'
+                      : isUk
+                        ? 'editor.defaults.ukSubtitle'
+                        : isMexico
+                          ? 'editor.defaults.mexicoSubtitle'
+                          : isIndia
+                            ? 'editor.defaults.indiaSubtitle'
+                            : isRussia
+                              ? 'editor.defaults.russiaSubtitle'
+                              : isItaly
+                                ? 'editor.defaults.italySubtitle'
+                              : isJapan
+                                ? 'editor.defaults.japanSubtitle'
+                                : isSouthAfrica
+                                  ? 'editor.defaults.southAfricaSubtitle'
+                : isEurope
               ? 'editor.defaults.europeSubtitle'
               : isSouthAmerica
                 ? 'editor.defaults.southAmericaSubtitle'
@@ -169,16 +252,18 @@ export function createDefaultMapDocument(baseMap: BaseMapId = 'world'): Canonica
                       ? 'editor.defaults.africaSubtitle'
                       : isAsia
                         ? 'editor.defaults.asiaSubtitle'
-                        : isOceania
-                          ? 'editor.defaults.oceaniaSubtitle'
-                          : 'editor.defaults.subtitle',
+                        : isMiddleEast
+                          ? 'editor.defaults.middleEastSubtitle'
+                          : isOceania
+                            ? 'editor.defaults.oceaniaSubtitle'
+                            : 'editor.defaults.subtitle',
       );
   return {
     schemaVersion: 1,
     baseMap,
     projection: isTerritoryBaseMap(baseMap)
       ? 'mercator'
-      : isUsStates || isCounty
+      : isUsStates || isCounty || isAllCounties
         ? 'albersUsa'
         : 'naturalEarth1',
     title,
@@ -193,14 +278,67 @@ export function createDefaultMapDocument(baseMap: BaseMapId = 'world'): Canonica
       showSubtitle: true,
       showLegend: true,
       showCaveat: true,
-      showMicrostates: !isUsStates && !isCounty && !isSouthAmerica && !isUsCanada,
-      showCountryNames: isUsStates || isCounty || isUsCanada,
+      showMicrostates:
+        !isUsStates &&
+        !isCounty &&
+        !isAllCounties &&
+        !isSouthAmerica &&
+        !isUsCanada &&
+        !isCanada &&
+        !isBrazil &&
+        !isArgentina &&
+        !isChina &&
+        !isAustralia &&
+        !isUk &&
+        !isMexico &&
+        !isIndia &&
+        !isRussia &&
+        !isItaly &&
+        !isJapan &&
+        !isSouthAfrica,
+      showCountryNames:
+        isUsStates ||
+        isCounty ||
+        isAllCounties ||
+        isUsCanada ||
+        isCanada ||
+        isBrazil ||
+        isArgentina ||
+        isChina ||
+        isAustralia ||
+        isUk ||
+        isMexico ||
+        isIndia ||
+        isRussia ||
+        isItaly ||
+        isJapan ||
+        isSouthAfrica ||
+        isMiddleEast,
       showUsStates: false,
       showCanadaProvinces: false,
       showUkNations: false,
       showAustraliaStates: false,
       showUsTerritories: false,
-      legendPosition: isUsStates || isCounty || isUsCanada ? 'bottom-right' : 'bottom-left',
+      legendPosition:
+        isUsStates ||
+        isCounty ||
+        isAllCounties ||
+        isUsCanada ||
+        isCanada ||
+        isBrazil ||
+        isArgentina ||
+        isChina ||
+        isAustralia ||
+        isUk ||
+        isMexico ||
+        isIndia ||
+        isRussia ||
+        isItaly ||
+        isJapan ||
+        isSouthAfrica ||
+        isMiddleEast
+          ? 'bottom-right'
+          : 'bottom-left',
     },
     legend: [
       { id: 'cat_1', label: t('editor.defaults.categoryA'), color: '#2563EB', description: null },

@@ -22,10 +22,23 @@ import { NORTH_AMERICA_REGION_COUNT } from '../../geo/northAmerica';
 import { CARIBBEAN_REGION_COUNT } from '../../geo/caribbean';
 import { AFRICA_REGION_COUNT } from '../../geo/africa';
 import { ASIA_REGION_COUNT } from '../../geo/asia';
+import { MIDDLE_EAST_REGION_COUNT } from '../../geo/middleEast';
 import { OCEANIA_REGION_COUNT } from '../../geo/oceania';
 import { US_CANADA_REGION_COUNT } from '../../geo/usCanada';
+import { CANADA_REGION_COUNT } from '../../geo/canada';
+import { BRAZIL_REGION_COUNT } from '../../geo/brazil';
+import { ARGENTINA_REGION_COUNT } from '../../geo/argentina';
+import { CHINA_REGION_COUNT } from '../../geo/china';
+import { AUSTRALIA_REGION_COUNT } from '../../geo/australia';
+import { UK_REGION_COUNT } from '../../geo/uk';
+import { MEXICO_REGION_COUNT } from '../../geo/mexico';
+import { INDIA_REGION_COUNT } from '../../geo/india';
+import { RUSSIA_REGION_COUNT } from '../../geo/russia';
+import { ITALY_REGION_COUNT } from '../../geo/italy';
+import { JAPAN_REGION_COUNT } from '../../geo/japan';
+import { SOUTH_AFRICA_REGION_COUNT } from '../../geo/southAfrica';
 import { usRegionCount } from '../../geo/usTerritories';
-import { countyMapForBaseMap } from '../../geo/usCounties';
+import { countyRegionCount, isCountyBaseMap } from '../../geo/usCounties';
 import { t } from '../../i18n';
 
 export type LoadingDisplayMode = 'realtime' | 'loading_screen';
@@ -192,14 +205,37 @@ export const useAiGenerationStore = create<AiGenerationState>((set, get) => ({
     // Europe reads the split directly from the map document, so the Style toggle and the AI
     // checkbox are the same state.
     const europeUkSplit = editorDoc.display.showUkNations;
-    const countyMap = countyMapForBaseMap(baseMap);
-    const regionTotal = countyMap
-      ? countyMap.countyCount
+    const regionTotal = isCountyBaseMap(baseMap)
+      ? countyRegionCount(baseMap)
       : baseMap === 'us_states'
         ? usRegionCount(editorDoc.display.showUsTerritories)
         : baseMap === 'us_canada'
           ? US_CANADA_REGION_COUNT
-          : baseMap === 'europe'
+          : baseMap === 'canada'
+            ? CANADA_REGION_COUNT
+            : baseMap === 'brazil'
+              ? BRAZIL_REGION_COUNT
+              : baseMap === 'argentina'
+                ? ARGENTINA_REGION_COUNT
+                : baseMap === 'china'
+                  ? CHINA_REGION_COUNT
+                  : baseMap === 'australia'
+                    ? AUSTRALIA_REGION_COUNT
+                    : baseMap === 'uk'
+                      ? UK_REGION_COUNT
+                      : baseMap === 'mexico'
+                        ? MEXICO_REGION_COUNT
+                        : baseMap === 'india'
+                          ? INDIA_REGION_COUNT
+                          : baseMap === 'russia'
+                            ? RUSSIA_REGION_COUNT
+                            : baseMap === 'italy'
+                              ? ITALY_REGION_COUNT
+                              : baseMap === 'japan'
+                                ? JAPAN_REGION_COUNT
+                                : baseMap === 'south_africa'
+                                  ? SOUTH_AFRICA_REGION_COUNT
+            : baseMap === 'europe'
             ? europeRegionCount(europeUkSplit)
           : baseMap === 'south_america'
             ? SOUTH_AMERICA_REGION_COUNT
@@ -211,6 +247,8 @@ export const useAiGenerationStore = create<AiGenerationState>((set, get) => ({
                   ? AFRICA_REGION_COUNT
                   : baseMap === 'asia'
                     ? ASIA_REGION_COUNT
+                    : baseMap === 'middle_east'
+                      ? MIDDLE_EAST_REGION_COUNT
                     : baseMap === 'oceania'
                       ? OCEANIA_REGION_COUNT
                       : regionTotalForScope(state.scope, flags);

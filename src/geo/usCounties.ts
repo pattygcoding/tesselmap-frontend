@@ -1,8 +1,12 @@
 import type { BaseMapId } from '../lib/contract/mapContract';
 import { t, type MessageKey } from '../i18n';
 
-/** County-level base maps. Each one renders a single state's counties. */
+/**
+ * County-level base maps. The 50 state maps each render a single state's counties;
+ * `us_counties` is the national map that reuses the same topology with all of them.
+ */
 export type CountyBaseMapId =
+  | 'us_counties'
   | 'us_counties_ak'
   | 'us_counties_al'
   | 'us_counties_az'
@@ -545,7 +549,7 @@ export const COUNTY_MAPS: readonly CountyMapDefinition[] = [
 ];
 
 export function isCountyBaseMap(baseMap: BaseMapId): baseMap is CountyBaseMapId {
-  return countyMapForBaseMap(baseMap) !== null;
+  return baseMap === 'us_counties' || countyMapForBaseMap(baseMap) !== null;
 }
 
 /** Territory subdivision maps share the county-level editor machinery. */
@@ -600,9 +604,16 @@ export function isTerritoryBaseMap(baseMap: BaseMapId): boolean {
   return territoryMapForBaseMap(baseMap) !== null;
 }
 
-/** True for any state county map or territory subdivision map id. */
+/**
+ * The national map reuses the one shared county topology; its region total is the sum of
+ * every state map's counties (3,140). Mirrored by the backend county registry.
+ */
+export const US_COUNTY_TOTAL = 3140;
+
+/** True for any state county map, the national county map, or a territory map id. */
 export function isLocalBaseMapId(value: string): boolean {
   return (
+    value === 'us_counties' ||
     COUNTY_MAPS.some((map) => map.baseMap === value) ||
     TERRITORY_MAPS.some((map) => map.baseMap === value)
   );
@@ -616,12 +627,14 @@ export function countyMapForBaseMap(baseMap: BaseMapId): CountyMapDefinition | n
 
 /** Display name of the state a county map covers, e.g. "South Carolina". */
 export function countyStateName(baseMap: BaseMapId): string {
+  if (baseMap === 'us_counties') return t('maps.counties.allName');
   const map = countyMapForBaseMap(baseMap);
   return map ? t(map.nameKey) : '';
 }
 
 /** Number of paintable regions on a county map, or 0 for every other base map. */
 export function countyRegionCount(baseMap: BaseMapId): number {
+  if (baseMap === 'us_counties') return US_COUNTY_TOTAL;
   return countyMapForBaseMap(baseMap)?.countyCount ?? 0;
 }
 

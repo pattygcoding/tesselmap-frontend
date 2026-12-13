@@ -52,12 +52,25 @@ export function App() {
       onOpenWorldMap={() => navigate('world-editor')}
       onOpenUsStatesMap={() => navigate('us-states-editor')}
       onOpenUsCanadaMap={() => navigate('us-canada-editor')}
+      onOpenCanadaMap={() => navigate('canada-editor')}
+      onOpenBrazilMap={() => navigate('brazil-editor')}
+      onOpenArgentinaMap={() => navigate('argentina-editor')}
+      onOpenChinaMap={() => navigate('china-editor')}
+      onOpenAustraliaMap={() => navigate('australia-editor')}
+      onOpenUkMap={() => navigate('uk-editor')}
+      onOpenMexicoMap={() => navigate('mexico-editor')}
+      onOpenIndiaMap={() => navigate('india-editor')}
+      onOpenRussiaMap={() => navigate('russia-editor')}
+      onOpenItalyMap={() => navigate('italy-editor')}
+      onOpenJapanMap={() => navigate('japan-editor')}
+      onOpenSouthAfricaMap={() => navigate('south-africa-editor')}
       onOpenEuropeMap={() => navigate('europe-editor')}
       onOpenSouthAmericaMap={() => navigate('south-america-editor')}
       onOpenNorthAmericaMap={() => navigate('north-america-editor')}
       onOpenCaribbeanMap={() => navigate('caribbean-editor')}
       onOpenAfricaMap={() => navigate('africa-editor')}
       onOpenAsiaMap={() => navigate('asia-editor')}
+      onOpenMiddleEastMap={() => navigate('middle-east-editor')}
       onOpenOceaniaMap={() => navigate('oceania-editor')}
       onOpenCounties={() => navigate('counties-gallery')}
       onOpenTerritories={() => navigate('territories-gallery')}

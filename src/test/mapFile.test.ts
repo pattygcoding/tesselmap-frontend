@@ -13,7 +13,7 @@ import {
 
 describe('compact map file format', () => {
   it('omits every default for a fresh map and restores them on import', () => {
-    for (const baseMap of ['world', 'us_states', 'us_canada', 'europe', 'south_america', 'north_america', 'caribbean', 'africa', 'asia', 'oceania'] as const) {
+    for (const baseMap of ['world', 'us_states', 'us_counties', 'us_canada', 'canada', 'brazil', 'argentina', 'china', 'australia', 'uk', 'mexico', 'india', 'russia', 'italy', 'japan', 'south_africa', 'europe', 'south_america', 'north_america', 'caribbean', 'africa', 'asia', 'middle_east', 'oceania'] as const) {
       const doc = createDefaultMapDocument(baseMap);
 
       expect(serializeMapDocument(doc)).toEqual({ tm: 1, m: baseMap });
@@ -168,6 +168,17 @@ describe('compact map file format', () => {
     expect(() => parseMapFileJson('{"tm":1,"m":"us_canada"}', 'world')).toThrow(
       /Wrong map type/,
     );
+    expect(() => parseMapFileJson('{"tm":1,"m":"canada"}', 'world')).toThrow(/Wrong map type/);
+    expect(() => parseMapFileJson('{"tm":1,"m":"brazil"}', 'world')).toThrow(/Wrong map type/);
+    expect(() => parseMapFileJson('{"tm":1,"m":"argentina"}', 'world')).toThrow(/Wrong map type/);
+    expect(() => parseMapFileJson('{"tm":1,"m":"china"}', 'world')).toThrow(/Wrong map type/);
+    expect(() => parseMapFileJson('{"tm":1,"m":"australia"}', 'world')).toThrow(
+      /Wrong map type/,
+    );
+    expect(() => parseMapFileJson('{"tm":1,"m":"uk"}', 'world')).toThrow(/Wrong map type/);
+    expect(() => parseMapFileJson('{"tm":1,"m":"mexico"}', 'world')).toThrow(/Wrong map type/);
+    expect(() => parseMapFileJson('{"tm":1,"m":"india"}', 'world')).toThrow(/Wrong map type/);
+    expect(() => parseMapFileJson('{"tm":1,"m":"russia"}', 'world')).toThrow(/Wrong map type/);
     expect(() => parseMapFileJson('{"tm":1,"m":"europe"}', 'world')).toThrow(/Wrong map type/);
     expect(() => parseMapFileJson('{"tm":1,"m":"south_america"}', 'world')).toThrow(
       /Wrong map type/,
@@ -193,7 +204,21 @@ describe('compact map file format', () => {
 
     // The gallery has no expected type and accepts any map type.
     expect(parseMapFileJson('{"tm":1,"m":"us_states"}').baseMap).toBe('us_states');
+    expect(parseMapFileJson('{"tm":1,"m":"us_counties"}').baseMap).toBe('us_counties');
     expect(parseMapFileJson('{"tm":1,"m":"us_canada"}').baseMap).toBe('us_canada');
+    expect(parseMapFileJson('{"tm":1,"m":"canada"}').baseMap).toBe('canada');
+    expect(parseMapFileJson('{"tm":1,"m":"brazil"}').baseMap).toBe('brazil');
+    expect(parseMapFileJson('{"tm":1,"m":"argentina"}').baseMap).toBe('argentina');
+    expect(parseMapFileJson('{"tm":1,"m":"china"}').baseMap).toBe('china');
+    expect(parseMapFileJson('{"tm":1,"m":"australia"}').baseMap).toBe('australia');
+    expect(parseMapFileJson('{"tm":1,"m":"uk"}').baseMap).toBe('uk');
+    expect(parseMapFileJson('{"tm":1,"m":"mexico"}').baseMap).toBe('mexico');
+    expect(parseMapFileJson('{"tm":1,"m":"india"}').baseMap).toBe('india');
+    expect(parseMapFileJson('{"tm":1,"m":"russia"}').baseMap).toBe('russia');
+    expect(parseMapFileJson('{"tm":1,"m":"italy"}').baseMap).toBe('italy');
+    expect(parseMapFileJson('{"tm":1,"m":"japan"}').baseMap).toBe('japan');
+    expect(parseMapFileJson('{"tm":1,"m":"south_africa"}').baseMap).toBe('south_africa');
+    expect(parseMapFileJson('{"tm":1,"m":"middle_east"}').baseMap).toBe('middle_east');
     expect(parseMapFileJson('{"tm":1,"m":"europe"}').baseMap).toBe('europe');
     expect(parseMapFileJson('{"tm":1,"m":"south_america"}').baseMap).toBe('south_america');
     expect(parseMapFileJson('{"tm":1,"m":"north_america"}').baseMap).toBe('north_america');
@@ -207,10 +232,61 @@ describe('compact map file format', () => {
     expect(parseMapFileJson('{"tm":1,"m":"us_states","p":"mercator"}').projection).toBe(
       'albersUsa',
     );
+    expect(parseMapFileJson('{"tm":1,"m":"us_counties","p":"equalEarth"}').projection).toBe(
+      'albersUsa',
+    );
     expect(
       parseMapFileJson('{"tm":1,"m":"us_canada","p":"albersUsa"}').projection,
     ).toBe('naturalEarth1');
     expect(parseMapFileJson('{"tm":1,"m":"us_canada","p":"equalEarth"}').projection).toBe(
+      'equalEarth',
+    );
+    expect(parseMapFileJson('{"tm":1,"m":"canada","p":"albersUsa"}').projection).toBe(
+      'naturalEarth1',
+    );
+    expect(parseMapFileJson('{"tm":1,"m":"canada","p":"equalEarth"}').projection).toBe(
+      'equalEarth',
+    );
+    expect(parseMapFileJson('{"tm":1,"m":"brazil","p":"albersUsa"}').projection).toBe(
+      'naturalEarth1',
+    );
+    expect(parseMapFileJson('{"tm":1,"m":"brazil","p":"equalEarth"}').projection).toBe(
+      'equalEarth',
+    );
+    expect(parseMapFileJson('{"tm":1,"m":"argentina","p":"albersUsa"}').projection).toBe(
+      'naturalEarth1',
+    );
+    expect(parseMapFileJson('{"tm":1,"m":"argentina","p":"equalEarth"}').projection).toBe(
+      'equalEarth',
+    );
+    expect(parseMapFileJson('{"tm":1,"m":"china","p":"albersUsa"}').projection).toBe(
+      'naturalEarth1',
+    );
+    expect(parseMapFileJson('{"tm":1,"m":"china","p":"equalEarth"}').projection).toBe(
+      'equalEarth',
+    );
+    expect(parseMapFileJson('{"tm":1,"m":"australia","p":"albersUsa"}').projection).toBe(
+      'naturalEarth1',
+    );
+    expect(parseMapFileJson('{"tm":1,"m":"australia","p":"equalEarth"}').projection).toBe(
+      'equalEarth',
+    );
+    expect(parseMapFileJson('{"tm":1,"m":"uk","p":"albersUsa"}').projection).toBe(
+      'naturalEarth1',
+    );
+    expect(parseMapFileJson('{"tm":1,"m":"uk","p":"equalEarth"}').projection).toBe(
+      'equalEarth',
+    );
+    expect(parseMapFileJson('{"tm":1,"m":"mexico","p":"albersUsa"}').projection).toBe(
+      'naturalEarth1',
+    );
+    expect(parseMapFileJson('{"tm":1,"m":"mexico","p":"equalEarth"}').projection).toBe(
+      'equalEarth',
+    );
+    expect(parseMapFileJson('{"tm":1,"m":"india","p":"albersUsa"}').projection).toBe(
+      'naturalEarth1',
+    );
+    expect(parseMapFileJson('{"tm":1,"m":"india","p":"equalEarth"}').projection).toBe(
       'equalEarth',
     );
     expect(parseMapFileJson('{"tm":1,"m":"world","p":"albersUsa"}').projection).toBe(

@@ -40,6 +40,11 @@ import {
   buildAsiaFeatureCollection,
 } from './asia';
 import {
+  MIDDLE_EAST_MAP_FRAME,
+  MIDDLE_EAST_MICROSTATE_IDS,
+  buildMiddleEastFeatureCollection,
+} from './middleEast';
+import {
   CARIBBEAN_MAP_FRAME,
   CARIBBEAN_MICROSTATE_IDS,
   buildCaribbeanFeatureCollection,
@@ -66,6 +71,18 @@ import {
 } from './usTerritories';
 import { countyMapForBaseMap, isTerritoryBaseMap } from './usCounties';
 import { buildUsCanadaFeatureCollection } from './usCanada';
+import { CANADA_MAP_FRAME, buildCanadaFeatureCollection } from './canada';
+import { BRAZIL_MAP_FRAME } from './brazil';
+import { ARGENTINA_MAP_FRAME } from './argentina';
+import { CHINA_MAP_FRAME } from './china';
+import { AUSTRALIA_MAP_FRAME, buildAustraliaFeatureCollection } from './australia';
+import { UK_MAP_FRAME, buildUkFeatureCollection } from './uk';
+import { MEXICO_MAP_FRAME } from './mexico';
+import { INDIA_MAP_FRAME } from './india';
+import { RUSSIA_MAP_ROTATION } from './russia';
+import { ITALY_MAP_FRAME } from './italy';
+import { JAPAN_MAP_FRAME } from './japan';
+import { SOUTH_AFRICA_MAP_FRAME } from './southAfrica';
 import { t } from '../i18n';
 
 export const MAP_VIEWBOX_WIDTH = 1200;
@@ -149,6 +166,42 @@ type SubdivisionsTopology = Topology<{
   subdivisions: GeometryCollection<SubdivisionFeatureProperties>;
 }>;
 
+type BrazilStatesTopology = Topology<{
+  states: GeometryCollection<SubdivisionFeatureProperties>;
+}>;
+
+type ArgentinaProvincesTopology = Topology<{
+  provinces: GeometryCollection<SubdivisionFeatureProperties>;
+}>;
+
+type ChinaProvincesTopology = Topology<{
+  provinces: GeometryCollection<SubdivisionFeatureProperties>;
+}>;
+
+type MexicoStatesTopology = Topology<{
+  states: GeometryCollection<SubdivisionFeatureProperties>;
+}>;
+
+type IndiaStatesTopology = Topology<{
+  states: GeometryCollection<SubdivisionFeatureProperties>;
+}>;
+
+type RussiaRegionsTopology = Topology<{
+  regions: GeometryCollection<SubdivisionFeatureProperties>;
+}>;
+
+type ItalyRegionsTopology = Topology<{
+  regions: GeometryCollection<SubdivisionFeatureProperties>;
+}>;
+
+type JapanRegionsTopology = Topology<{
+  regions: GeometryCollection<SubdivisionFeatureProperties>;
+}>;
+
+type SouthAfricaRegionsTopology = Topology<{
+  regions: GeometryCollection<SubdivisionFeatureProperties>;
+}>;
+
 type UsCountiesTopology = Topology<{
   counties: GeometryCollection<CountyFeatureProperties>;
 }>;
@@ -168,6 +221,69 @@ let cachedSubdivisionsFeatureCollection: FeatureCollection<
   SubdivisionFeatureProperties
 > | null = null;
 let subdivisionsInflightPromise: Promise<
+  FeatureCollection<Geometry, SubdivisionFeatureProperties>
+> | null = null;
+let cachedBrazilStatesFeatureCollection: FeatureCollection<
+  Geometry,
+  SubdivisionFeatureProperties
+> | null = null;
+let brazilStatesInflightPromise: Promise<
+  FeatureCollection<Geometry, SubdivisionFeatureProperties>
+> | null = null;
+let cachedArgentinaProvincesFeatureCollection: FeatureCollection<
+  Geometry,
+  SubdivisionFeatureProperties
+> | null = null;
+let argentinaProvincesInflightPromise: Promise<
+  FeatureCollection<Geometry, SubdivisionFeatureProperties>
+> | null = null;
+let cachedChinaProvincesFeatureCollection: FeatureCollection<
+  Geometry,
+  SubdivisionFeatureProperties
+> | null = null;
+let chinaProvincesInflightPromise: Promise<
+  FeatureCollection<Geometry, SubdivisionFeatureProperties>
+> | null = null;
+let cachedMexicoStatesFeatureCollection: FeatureCollection<
+  Geometry,
+  SubdivisionFeatureProperties
+> | null = null;
+let mexicoStatesInflightPromise: Promise<
+  FeatureCollection<Geometry, SubdivisionFeatureProperties>
+> | null = null;
+let cachedIndiaStatesFeatureCollection: FeatureCollection<
+  Geometry,
+  SubdivisionFeatureProperties
+> | null = null;
+let indiaStatesInflightPromise: Promise<
+  FeatureCollection<Geometry, SubdivisionFeatureProperties>
+> | null = null;
+let cachedRussiaRegionsFeatureCollection: FeatureCollection<
+  Geometry,
+  SubdivisionFeatureProperties
+> | null = null;
+let russiaRegionsInflightPromise: Promise<
+  FeatureCollection<Geometry, SubdivisionFeatureProperties>
+> | null = null;
+let cachedItalyRegionsFeatureCollection: FeatureCollection<
+  Geometry,
+  SubdivisionFeatureProperties
+> | null = null;
+let italyRegionsInflightPromise: Promise<
+  FeatureCollection<Geometry, SubdivisionFeatureProperties>
+> | null = null;
+let cachedJapanRegionsFeatureCollection: FeatureCollection<
+  Geometry,
+  SubdivisionFeatureProperties
+> | null = null;
+let japanRegionsInflightPromise: Promise<
+  FeatureCollection<Geometry, SubdivisionFeatureProperties>
+> | null = null;
+let cachedSouthAfricaRegionsFeatureCollection: FeatureCollection<
+  Geometry,
+  SubdivisionFeatureProperties
+> | null = null;
+let southAfricaRegionsInflightPromise: Promise<
   FeatureCollection<Geometry, SubdivisionFeatureProperties>
 > | null = null;
 let cachedCountiesFeatureCollection: FeatureCollection<
@@ -259,6 +375,244 @@ async function loadSubdivisionsFeatureCollection() {
       });
   }
   return subdivisionsInflightPromise;
+}
+
+async function loadBrazilStatesFeatureCollection() {
+  if (cachedBrazilStatesFeatureCollection) return cachedBrazilStatesFeatureCollection;
+  if (!brazilStatesInflightPromise) {
+    const topoUrl = `${import.meta.env.BASE_URL}topo/brazil-states-50m-iso3166.json`;
+    brazilStatesInflightPromise = fetch(topoUrl)
+      .then((res) => {
+        if (!res.ok)
+          throw new Error(t('editor.geometry.brazilStatesFailed', { status: res.status }));
+        return res.json() as Promise<BrazilStatesTopology>;
+      })
+      .then((topo) => {
+        const fc = feature(topo, topo.objects.states) as unknown as FeatureCollection<
+          Geometry,
+          SubdivisionFeatureProperties
+        >;
+        cachedBrazilStatesFeatureCollection = fc;
+        return fc;
+      })
+      .catch((err) => {
+        brazilStatesInflightPromise = null;
+        throw err;
+      });
+  }
+  return brazilStatesInflightPromise;
+}
+
+async function loadArgentinaProvincesFeatureCollection() {
+  if (cachedArgentinaProvincesFeatureCollection) return cachedArgentinaProvincesFeatureCollection;
+  if (!argentinaProvincesInflightPromise) {
+    const topoUrl = `${import.meta.env.BASE_URL}topo/argentina-provinces-10m-iso3166.json`;
+    argentinaProvincesInflightPromise = fetch(topoUrl)
+      .then((res) => {
+        if (!res.ok)
+          throw new Error(
+            t('editor.geometry.argentinaProvincesFailed', { status: res.status }),
+          );
+        return res.json() as Promise<ArgentinaProvincesTopology>;
+      })
+      .then((topo) => {
+        const fc = feature(topo, topo.objects.provinces) as unknown as FeatureCollection<
+          Geometry,
+          SubdivisionFeatureProperties
+        >;
+        cachedArgentinaProvincesFeatureCollection = fc;
+        return fc;
+      })
+      .catch((err) => {
+        argentinaProvincesInflightPromise = null;
+        throw err;
+      });
+  }
+  return argentinaProvincesInflightPromise;
+}
+
+async function loadChinaProvincesFeatureCollection() {
+  if (cachedChinaProvincesFeatureCollection) return cachedChinaProvincesFeatureCollection;
+  if (!chinaProvincesInflightPromise) {
+    const topoUrl = `${import.meta.env.BASE_URL}topo/china-provinces-50m-iso3166.json`;
+    chinaProvincesInflightPromise = fetch(topoUrl)
+      .then((res) => {
+        if (!res.ok)
+          throw new Error(t('editor.geometry.chinaProvincesFailed', { status: res.status }));
+        return res.json() as Promise<ChinaProvincesTopology>;
+      })
+      .then((topo) => {
+        const fc = feature(topo, topo.objects.provinces) as unknown as FeatureCollection<
+          Geometry,
+          SubdivisionFeatureProperties
+        >;
+        cachedChinaProvincesFeatureCollection = fc;
+        return fc;
+      })
+      .catch((err) => {
+        chinaProvincesInflightPromise = null;
+        throw err;
+      });
+  }
+  return chinaProvincesInflightPromise;
+}
+
+async function loadMexicoStatesFeatureCollection() {
+  if (cachedMexicoStatesFeatureCollection) return cachedMexicoStatesFeatureCollection;
+  if (!mexicoStatesInflightPromise) {
+    const topoUrl = `${import.meta.env.BASE_URL}topo/mexico-states-10m-iso3166.json`;
+    mexicoStatesInflightPromise = fetch(topoUrl)
+      .then((res) => {
+        if (!res.ok)
+          throw new Error(t('editor.geometry.mexicoStatesFailed', { status: res.status }));
+        return res.json() as Promise<MexicoStatesTopology>;
+      })
+      .then((topo) => {
+        const fc = feature(topo, topo.objects.states) as unknown as FeatureCollection<
+          Geometry,
+          SubdivisionFeatureProperties
+        >;
+        cachedMexicoStatesFeatureCollection = fc;
+        return fc;
+      })
+      .catch((err) => {
+        mexicoStatesInflightPromise = null;
+        throw err;
+      });
+  }
+  return mexicoStatesInflightPromise;
+}
+
+async function loadIndiaStatesFeatureCollection() {
+  if (cachedIndiaStatesFeatureCollection) return cachedIndiaStatesFeatureCollection;
+  if (!indiaStatesInflightPromise) {
+    const topoUrl = `${import.meta.env.BASE_URL}topo/india-states-50m-iso3166.json`;
+    indiaStatesInflightPromise = fetch(topoUrl)
+      .then((res) => {
+        if (!res.ok)
+          throw new Error(t('editor.geometry.indiaStatesFailed', { status: res.status }));
+        return res.json() as Promise<IndiaStatesTopology>;
+      })
+      .then((topo) => {
+        const fc = feature(topo, topo.objects.states) as unknown as FeatureCollection<
+          Geometry,
+          SubdivisionFeatureProperties
+        >;
+        cachedIndiaStatesFeatureCollection = fc;
+        return fc;
+      })
+      .catch((err) => {
+        indiaStatesInflightPromise = null;
+        throw err;
+      });
+  }
+  return indiaStatesInflightPromise;
+}
+
+async function loadRussiaRegionsFeatureCollection() {
+  if (cachedRussiaRegionsFeatureCollection) return cachedRussiaRegionsFeatureCollection;
+  if (!russiaRegionsInflightPromise) {
+    const topoUrl = `${import.meta.env.BASE_URL}topo/russia-regions-50m-iso3166.json`;
+    russiaRegionsInflightPromise = fetch(topoUrl)
+      .then((res) => {
+        if (!res.ok)
+          throw new Error(t('editor.geometry.russiaRegionsFailed', { status: res.status }));
+        return res.json() as Promise<RussiaRegionsTopology>;
+      })
+      .then((topo) => {
+        const fc = feature(topo, topo.objects.regions) as unknown as FeatureCollection<
+          Geometry,
+          SubdivisionFeatureProperties
+        >;
+        cachedRussiaRegionsFeatureCollection = fc;
+        return fc;
+      })
+      .catch((err) => {
+        russiaRegionsInflightPromise = null;
+        throw err;
+      });
+  }
+  return russiaRegionsInflightPromise;
+}
+
+async function loadItalyRegionsFeatureCollection() {
+  if (cachedItalyRegionsFeatureCollection) return cachedItalyRegionsFeatureCollection;
+  if (!italyRegionsInflightPromise) {
+    const topoUrl = `${import.meta.env.BASE_URL}topo/italy-regions-10m-iso3166.json`;
+    italyRegionsInflightPromise = fetch(topoUrl)
+      .then((res) => {
+        if (!res.ok)
+          throw new Error(t('editor.geometry.italyRegionsFailed', { status: res.status }));
+        return res.json() as Promise<ItalyRegionsTopology>;
+      })
+      .then((topo) => {
+        const fc = feature(topo, topo.objects.regions) as unknown as FeatureCollection<
+          Geometry,
+          SubdivisionFeatureProperties
+        >;
+        cachedItalyRegionsFeatureCollection = fc;
+        return fc;
+      })
+      .catch((err) => {
+        italyRegionsInflightPromise = null;
+        throw err;
+      });
+  }
+  return italyRegionsInflightPromise;
+}
+
+async function loadJapanRegionsFeatureCollection() {
+  if (cachedJapanRegionsFeatureCollection) return cachedJapanRegionsFeatureCollection;
+  if (!japanRegionsInflightPromise) {
+    const topoUrl = `${import.meta.env.BASE_URL}topo/japan-prefectures-10m-iso3166.json`;
+    japanRegionsInflightPromise = fetch(topoUrl)
+      .then((res) => {
+        if (!res.ok)
+          throw new Error(t('editor.geometry.japanPrefecturesFailed', { status: res.status }));
+        return res.json() as Promise<JapanRegionsTopology>;
+      })
+      .then((topo) => {
+        const fc = feature(topo, topo.objects.regions) as unknown as FeatureCollection<
+          Geometry,
+          SubdivisionFeatureProperties
+        >;
+        cachedJapanRegionsFeatureCollection = fc;
+        return fc;
+      })
+      .catch((err) => {
+        japanRegionsInflightPromise = null;
+        throw err;
+      });
+  }
+  return japanRegionsInflightPromise;
+}
+
+async function loadSouthAfricaRegionsFeatureCollection() {
+  if (cachedSouthAfricaRegionsFeatureCollection) return cachedSouthAfricaRegionsFeatureCollection;
+  if (!southAfricaRegionsInflightPromise) {
+    const topoUrl = `${import.meta.env.BASE_URL}topo/south-africa-provinces-10m-iso3166.json`;
+    southAfricaRegionsInflightPromise = fetch(topoUrl)
+      .then((res) => {
+        if (!res.ok)
+          throw new Error(
+            t('editor.geometry.southAfricaProvincesFailed', { status: res.status }),
+          );
+        return res.json() as Promise<SouthAfricaRegionsTopology>;
+      })
+      .then((topo) => {
+        const fc = feature(topo, topo.objects.regions) as unknown as FeatureCollection<
+          Geometry,
+          SubdivisionFeatureProperties
+        >;
+        cachedSouthAfricaRegionsFeatureCollection = fc;
+        return fc;
+      })
+      .catch((err) => {
+        southAfricaRegionsInflightPromise = null;
+        throw err;
+      });
+  }
+  return southAfricaRegionsInflightPromise;
 }
 
 async function loadUsCountiesFeatureCollection() {
@@ -487,6 +841,15 @@ export const ASIA_PROJECT_OPTIONS: ProjectGeometryOptions = {
   clipToViewport: true,
 };
 
+/** The Middle East keeps Bahrain's callout pin. */
+export const MIDDLE_EAST_PROJECT_OPTIONS: ProjectGeometryOptions = {
+  worldProjection: false,
+  includeMicrostates: true,
+  microstateIds: MIDDLE_EAST_MICROSTATE_IDS,
+  fitFrame: MIDDLE_EAST_MAP_FRAME,
+  clipToViewport: true,
+};
+
 /** Oceania is centered on the 180° meridian so the Pacific islands stay together. */
 export const OCEANIA_PROJECT_OPTIONS: ProjectGeometryOptions = {
   worldProjection: false,
@@ -504,6 +867,102 @@ export const US_CANADA_PROJECT_OPTIONS: ProjectGeometryOptions = {
   worldProjection: false,
   includeMicrostates: false,
   fitFrame: { west: -170, south: 18, east: -50, north: 84 },
+  clipToViewport: true,
+};
+
+/** Canada crops the Arctic archipelago and both coasts; the map has no microstate pins. */
+export const CANADA_PROJECT_OPTIONS: ProjectGeometryOptions = {
+  worldProjection: false,
+  includeMicrostates: false,
+  fitFrame: CANADA_MAP_FRAME,
+  clipToViewport: true,
+};
+
+/** Brazil fits the South American country's own bounds; the map has no microstate pins. */
+export const BRAZIL_PROJECT_OPTIONS: ProjectGeometryOptions = {
+  worldProjection: false,
+  includeMicrostates: false,
+  fitFrame: BRAZIL_MAP_FRAME,
+  clipToViewport: true,
+};
+
+/** Argentina fits the tall South American country's own bounds; no microstate pins. */
+export const ARGENTINA_PROJECT_OPTIONS: ProjectGeometryOptions = {
+  worldProjection: false,
+  includeMicrostates: false,
+  fitFrame: ARGENTINA_MAP_FRAME,
+  clipToViewport: true,
+};
+
+/** China fits the mainland's own bounds; the map has no microstate pins. */
+export const CHINA_PROJECT_OPTIONS: ProjectGeometryOptions = {
+  worldProjection: false,
+  includeMicrostates: false,
+  fitFrame: CHINA_MAP_FRAME,
+  clipToViewport: true,
+};
+
+/** Australia fits the continent's own bounds; the map has no microstate pins. */
+export const AUSTRALIA_PROJECT_OPTIONS: ProjectGeometryOptions = {
+  worldProjection: false,
+  includeMicrostates: false,
+  fitFrame: AUSTRALIA_MAP_FRAME,
+  clipToViewport: true,
+};
+
+/** The UK fits Great Britain and Northern Ireland; no microstate pins. */
+export const UK_PROJECT_OPTIONS: ProjectGeometryOptions = {
+  worldProjection: false,
+  includeMicrostates: false,
+  fitFrame: UK_MAP_FRAME,
+  clipToViewport: true,
+};
+
+/** Mexico fits the country's own bounds; the map has no microstate pins. */
+export const MEXICO_PROJECT_OPTIONS: ProjectGeometryOptions = {
+  worldProjection: false,
+  includeMicrostates: false,
+  fitFrame: MEXICO_MAP_FRAME,
+  clipToViewport: true,
+};
+
+/** India fits the subcontinent and its island chains; no microstate pins. */
+export const INDIA_PROJECT_OPTIONS: ProjectGeometryOptions = {
+  worldProjection: false,
+  includeMicrostates: false,
+  fitFrame: INDIA_MAP_FRAME,
+  clipToViewport: true,
+};
+
+/** Russia centers on 100°E so Chukotka's antimeridian span stays on one canvas. */
+export const RUSSIA_PROJECT_OPTIONS: ProjectGeometryOptions = {
+  worldProjection: false,
+  includeMicrostates: false,
+  rotation: RUSSIA_MAP_ROTATION,
+  clipToViewport: true,
+};
+
+/** Italy fits the mainland plus Sicily and Sardinia; no microstate pins. */
+export const ITALY_PROJECT_OPTIONS: ProjectGeometryOptions = {
+  worldProjection: false,
+  includeMicrostates: false,
+  fitFrame: ITALY_MAP_FRAME,
+  clipToViewport: true,
+};
+
+/** Japan fits the main islands plus Okinawa; no microstate pins. */
+export const JAPAN_PROJECT_OPTIONS: ProjectGeometryOptions = {
+  worldProjection: false,
+  includeMicrostates: false,
+  fitFrame: JAPAN_MAP_FRAME,
+  clipToViewport: true,
+};
+
+/** South Africa fits the mainland; the Prince Edward Islands are clipped. */
+export const SOUTH_AFRICA_PROJECT_OPTIONS: ProjectGeometryOptions = {
+  worldProjection: false,
+  includeMicrostates: false,
+  fitFrame: SOUTH_AFRICA_MAP_FRAME,
   clipToViewport: true,
 };
 
@@ -688,8 +1147,9 @@ export function projectUsMapGeometry(
 }
 
 /**
- * County map bundle: one state's counties fitted to the viewport with the composite US
- * projection, so county maps share the visual language of the 50-state map.
+ * County map bundle: a state's counties (or the full national collection) fitted to the
+ * viewport with the composite US projection, so county maps share the visual language of
+ * the 50-state map. Albers USA places Alaska and Hawaii as insets.
  */
 export function projectCountyMapGeometry(
   countiesFc: FeatureCollection<Geometry, LocalRegionFeatureProperties>,
@@ -737,15 +1197,30 @@ export function useWorldGeometry(
 ) {
   const isUsStates = baseMap === 'us_states';
   const isUsCanada = baseMap === 'us_canada';
+  const isCanada = baseMap === 'canada';
+  const isBrazil = baseMap === 'brazil';
+  const isArgentina = baseMap === 'argentina';
+  const isChina = baseMap === 'china';
+  const isAustralia = baseMap === 'australia';
+  const isUk = baseMap === 'uk';
+  const isMexico = baseMap === 'mexico';
+  const isIndia = baseMap === 'india';
+  const isRussia = baseMap === 'russia';
+  const isItaly = baseMap === 'italy';
+  const isJapan = baseMap === 'japan';
+  const isSouthAfrica = baseMap === 'south_africa';
   const isEurope = baseMap === 'europe';
   const isSouthAmerica = baseMap === 'south_america';
   const isNorthAmerica = baseMap === 'north_america';
   const isCaribbean = baseMap === 'caribbean';
   const isAfrica = baseMap === 'africa';
   const isAsia = baseMap === 'asia';
+  const isMiddleEast = baseMap === 'middle_east';
   const isOceania = baseMap === 'oceania';
   const countyMap = countyMapForBaseMap(baseMap);
   const isLocalMap = countyMap !== null;
+  /** The national county map reuses the shared topology unfiltered. */
+  const isAllCounties = baseMap === 'us_counties';
   const isTerritoryMap = isTerritoryBaseMap(baseMap);
   const showUsStates = flags.showUsStates;
   const showCanadaProvinces = flags.showCanadaProvinces;
@@ -753,7 +1228,24 @@ export function useWorldGeometry(
   const showAustraliaStates = flags.showAustraliaStates;
   // Europe reuses the world topology, filtered down to European regions. The US map needs
   // it too when the five territories are shown. Local maps only need their own topology.
-  const needsWorld = (!isUsStates && !isUsCanada && !isLocalMap) || showUsTerritories;
+  const needsWorld =
+    (!isUsStates &&
+      !isUsCanada &&
+      !isCanada &&
+      !isBrazil &&
+      !isArgentina &&
+      !isChina &&
+      !isAustralia &&
+      !isUk &&
+      !isMexico &&
+      !isIndia &&
+      !isRussia &&
+      !isItaly &&
+      !isJapan &&
+      !isSouthAfrica &&
+      !isLocalMap &&
+      !isAllCounties) ||
+    showUsTerritories;
   const needsUsStates = isUsStates || isUsCanada || (baseMap === 'world' && showUsStates);
   // The Europe map can split the UK; the other break-up options stay world-only.
   const needsSubdivisions =
@@ -761,7 +1253,7 @@ export function useWorldGeometry(
       ? showCanadaProvinces || showUkNations || showAustraliaStates
       : isEurope
         ? showUkNations
-        : isUsCanada;
+        : isUsCanada || isCanada || isAustralia || isUk;
 
   const [fc, setFc] = useState<FeatureCollection<Geometry, CountryFeatureProperties> | null>(
     cachedFeatureCollection,
@@ -772,6 +1264,33 @@ export function useWorldGeometry(
   const [subdivisionsFc, setSubdivisionsFc] = useState<
     FeatureCollection<Geometry, SubdivisionFeatureProperties> | null
   >(cachedSubdivisionsFeatureCollection);
+  const [brazilStatesFc, setBrazilStatesFc] = useState<
+    FeatureCollection<Geometry, SubdivisionFeatureProperties> | null
+  >(cachedBrazilStatesFeatureCollection);
+  const [argentinaProvincesFc, setArgentinaProvincesFc] = useState<
+    FeatureCollection<Geometry, SubdivisionFeatureProperties> | null
+  >(cachedArgentinaProvincesFeatureCollection);
+  const [chinaProvincesFc, setChinaProvincesFc] = useState<
+    FeatureCollection<Geometry, SubdivisionFeatureProperties> | null
+  >(cachedChinaProvincesFeatureCollection);
+  const [mexicoStatesFc, setMexicoStatesFc] = useState<
+    FeatureCollection<Geometry, SubdivisionFeatureProperties> | null
+  >(cachedMexicoStatesFeatureCollection);
+  const [indiaStatesFc, setIndiaStatesFc] = useState<
+    FeatureCollection<Geometry, SubdivisionFeatureProperties> | null
+  >(cachedIndiaStatesFeatureCollection);
+  const [russiaRegionsFc, setRussiaRegionsFc] = useState<
+    FeatureCollection<Geometry, SubdivisionFeatureProperties> | null
+  >(cachedRussiaRegionsFeatureCollection);
+  const [italyRegionsFc, setItalyRegionsFc] = useState<
+    FeatureCollection<Geometry, SubdivisionFeatureProperties> | null
+  >(cachedItalyRegionsFeatureCollection);
+  const [japanRegionsFc, setJapanRegionsFc] = useState<
+    FeatureCollection<Geometry, SubdivisionFeatureProperties> | null
+  >(cachedJapanRegionsFeatureCollection);
+  const [southAfricaRegionsFc, setSouthAfricaRegionsFc] = useState<
+    FeatureCollection<Geometry, SubdivisionFeatureProperties> | null
+  >(cachedSouthAfricaRegionsFeatureCollection);
   const [countiesFc, setCountiesFc] = useState<
     FeatureCollection<Geometry, CountyFeatureProperties> | null
   >(cachedCountiesFeatureCollection);
@@ -781,10 +1300,28 @@ export function useWorldGeometry(
   const [error, setError] = useState<string | null>(null);
   const [statesError, setStatesError] = useState<string | null>(null);
   const [subdivisionsError, setSubdivisionsError] = useState<string | null>(null);
+  const [brazilStatesError, setBrazilStatesError] = useState<string | null>(null);
+  const [argentinaProvincesError, setArgentinaProvincesError] = useState<string | null>(null);
+  const [chinaProvincesError, setChinaProvincesError] = useState<string | null>(null);
+  const [mexicoStatesError, setMexicoStatesError] = useState<string | null>(null);
+  const [indiaStatesError, setIndiaStatesError] = useState<string | null>(null);
+  const [russiaRegionsError, setRussiaRegionsError] = useState<string | null>(null);
+  const [italyRegionsError, setItalyRegionsError] = useState<string | null>(null);
+  const [japanRegionsError, setJapanRegionsError] = useState<string | null>(null);
+  const [southAfricaRegionsError, setSouthAfricaRegionsError] = useState<string | null>(null);
   const [countiesError, setCountiesError] = useState<string | null>(null);
   const [territoriesError, setTerritoriesError] = useState<string | null>(null);
   const [statesUnavailable, setStatesUnavailable] = useState(false);
   const [subdivisionsUnavailable, setSubdivisionsUnavailable] = useState(false);
+  const [brazilStatesUnavailable, setBrazilStatesUnavailable] = useState(false);
+  const [argentinaProvincesUnavailable, setArgentinaProvincesUnavailable] = useState(false);
+  const [chinaProvincesUnavailable, setChinaProvincesUnavailable] = useState(false);
+  const [mexicoStatesUnavailable, setMexicoStatesUnavailable] = useState(false);
+  const [indiaStatesUnavailable, setIndiaStatesUnavailable] = useState(false);
+  const [russiaRegionsUnavailable, setRussiaRegionsUnavailable] = useState(false);
+  const [italyRegionsUnavailable, setItalyRegionsUnavailable] = useState(false);
+  const [japanRegionsUnavailable, setJapanRegionsUnavailable] = useState(false);
+  const [southAfricaRegionsUnavailable, setSouthAfricaRegionsUnavailable] = useState(false);
   const [countiesUnavailable, setCountiesUnavailable] = useState(false);
   const [territoriesUnavailable, setTerritoriesUnavailable] = useState(false);
 
@@ -836,10 +1373,10 @@ export function useWorldGeometry(
       })
       .catch((err: unknown) => {
         // Missing subdivision shapes fall back to the whole-country polygons, except on the
-        // US + Canada map where there is nothing else to draw for Canada.
+        // US + Canada and Canada maps where there is nothing else to draw.
         if (active) {
           setSubdivisionsUnavailable(true);
-          if (isUsCanada) {
+          if (isUsCanada || isCanada || isAustralia || isUk) {
             setSubdivisionsError(
               err instanceof Error ? err.message : t('editor.geometry.loadFailed'),
             );
@@ -849,11 +1386,201 @@ export function useWorldGeometry(
     return () => {
       active = false;
     };
-  }, [needsSubdivisions, subdivisionsFc, subdivisionsUnavailable, isUsCanada]);
+  }, [needsSubdivisions, subdivisionsFc, subdivisionsUnavailable, isUsCanada, isCanada, isAustralia, isUk]);
 
   useEffect(() => {
     let active = true;
-    if (!isLocalMap || isTerritoryMap || countiesFc || countiesUnavailable) return;
+    if (!isBrazil || brazilStatesFc || brazilStatesUnavailable) return;
+    loadBrazilStatesFeatureCollection()
+      .then((loaded) => {
+        if (active) setBrazilStatesFc(loaded);
+      })
+      .catch((err: unknown) => {
+        // The Brazil map has nothing else to draw, so a failed fetch is a hard error.
+        if (active) {
+          setBrazilStatesUnavailable(true);
+          setBrazilStatesError(
+            err instanceof Error ? err.message : t('editor.geometry.loadFailed'),
+          );
+        }
+      });
+    return () => {
+      active = false;
+    };
+  }, [isBrazil, brazilStatesFc, brazilStatesUnavailable]);
+
+  useEffect(() => {
+    let active = true;
+    if (!isArgentina || argentinaProvincesFc || argentinaProvincesUnavailable) return;
+    loadArgentinaProvincesFeatureCollection()
+      .then((loaded) => {
+        if (active) setArgentinaProvincesFc(loaded);
+      })
+      .catch((err: unknown) => {
+        // The Argentina map has nothing else to draw, so a failed fetch is a hard error.
+        if (active) {
+          setArgentinaProvincesUnavailable(true);
+          setArgentinaProvincesError(
+            err instanceof Error ? err.message : t('editor.geometry.loadFailed'),
+          );
+        }
+      });
+    return () => {
+      active = false;
+    };
+  }, [isArgentina, argentinaProvincesFc, argentinaProvincesUnavailable]);
+
+  useEffect(() => {
+    let active = true;
+    if (!isChina || chinaProvincesFc || chinaProvincesUnavailable) return;
+    loadChinaProvincesFeatureCollection()
+      .then((loaded) => {
+        if (active) setChinaProvincesFc(loaded);
+      })
+      .catch((err: unknown) => {
+        // The China map has nothing else to draw, so a failed fetch is a hard error.
+        if (active) {
+          setChinaProvincesUnavailable(true);
+          setChinaProvincesError(
+            err instanceof Error ? err.message : t('editor.geometry.loadFailed'),
+          );
+        }
+      });
+    return () => {
+      active = false;
+    };
+  }, [isChina, chinaProvincesFc, chinaProvincesUnavailable]);
+
+  useEffect(() => {
+    let active = true;
+    if (!isMexico || mexicoStatesFc || mexicoStatesUnavailable) return;
+    loadMexicoStatesFeatureCollection()
+      .then((loaded) => {
+        if (active) setMexicoStatesFc(loaded);
+      })
+      .catch((err: unknown) => {
+        // The Mexico map has nothing else to draw, so a failed fetch is a hard error.
+        if (active) {
+          setMexicoStatesUnavailable(true);
+          setMexicoStatesError(
+            err instanceof Error ? err.message : t('editor.geometry.loadFailed'),
+          );
+        }
+      });
+    return () => {
+      active = false;
+    };
+  }, [isMexico, mexicoStatesFc, mexicoStatesUnavailable]);
+
+  useEffect(() => {
+    let active = true;
+    if (!isIndia || indiaStatesFc || indiaStatesUnavailable) return;
+    loadIndiaStatesFeatureCollection()
+      .then((loaded) => {
+        if (active) setIndiaStatesFc(loaded);
+      })
+      .catch((err: unknown) => {
+        // The India map has nothing else to draw, so a failed fetch is a hard error.
+        if (active) {
+          setIndiaStatesUnavailable(true);
+          setIndiaStatesError(
+            err instanceof Error ? err.message : t('editor.geometry.loadFailed'),
+          );
+        }
+      });
+    return () => {
+      active = false;
+    };
+  }, [isIndia, indiaStatesFc, indiaStatesUnavailable]);
+
+  useEffect(() => {
+    let active = true;
+    if (!isRussia || russiaRegionsFc || russiaRegionsUnavailable) return;
+    loadRussiaRegionsFeatureCollection()
+      .then((loaded) => {
+        if (active) setRussiaRegionsFc(loaded);
+      })
+      .catch((err: unknown) => {
+        // The Russia map has nothing else to draw, so a failed fetch is a hard error.
+        if (active) {
+          setRussiaRegionsUnavailable(true);
+          setRussiaRegionsError(
+            err instanceof Error ? err.message : t('editor.geometry.loadFailed'),
+          );
+        }
+      });
+    return () => {
+      active = false;
+    };
+  }, [isRussia, russiaRegionsFc, russiaRegionsUnavailable]);
+
+  useEffect(() => {
+    let active = true;
+    if (!isItaly || italyRegionsFc || italyRegionsUnavailable) return;
+    loadItalyRegionsFeatureCollection()
+      .then((loaded) => {
+        if (active) setItalyRegionsFc(loaded);
+      })
+      .catch((err: unknown) => {
+        // The Italy map has nothing else to draw, so a failed fetch is a hard error.
+        if (active) {
+          setItalyRegionsUnavailable(true);
+          setItalyRegionsError(
+            err instanceof Error ? err.message : t('editor.geometry.loadFailed'),
+          );
+        }
+      });
+    return () => {
+      active = false;
+    };
+  }, [isItaly, italyRegionsFc, italyRegionsUnavailable]);
+
+  useEffect(() => {
+    let active = true;
+    if (!isJapan || japanRegionsFc || japanRegionsUnavailable) return;
+    loadJapanRegionsFeatureCollection()
+      .then((loaded) => {
+        if (active) setJapanRegionsFc(loaded);
+      })
+      .catch((err: unknown) => {
+        // The Japan map has nothing else to draw, so a failed fetch is a hard error.
+        if (active) {
+          setJapanRegionsUnavailable(true);
+          setJapanRegionsError(
+            err instanceof Error ? err.message : t('editor.geometry.loadFailed'),
+          );
+        }
+      });
+    return () => {
+      active = false;
+    };
+  }, [isJapan, japanRegionsFc, japanRegionsUnavailable]);
+
+  useEffect(() => {
+    let active = true;
+    if (!isSouthAfrica || southAfricaRegionsFc || southAfricaRegionsUnavailable) return;
+    loadSouthAfricaRegionsFeatureCollection()
+      .then((loaded) => {
+        if (active) setSouthAfricaRegionsFc(loaded);
+      })
+      .catch((err: unknown) => {
+        // The South Africa map has nothing else to draw, so a failed fetch is a hard error.
+        if (active) {
+          setSouthAfricaRegionsUnavailable(true);
+          setSouthAfricaRegionsError(
+            err instanceof Error ? err.message : t('editor.geometry.loadFailed'),
+          );
+        }
+      });
+    return () => {
+      active = false;
+    };
+  }, [isSouthAfrica, southAfricaRegionsFc, southAfricaRegionsUnavailable]);
+
+  useEffect(() => {
+    let active = true;
+    if (!(isLocalMap || isAllCounties) || isTerritoryMap || countiesFc || countiesUnavailable)
+      return;
     loadUsCountiesFeatureCollection()
       .then((loaded) => {
         if (active) setCountiesFc(loaded);
@@ -870,7 +1597,7 @@ export function useWorldGeometry(
     return () => {
       active = false;
     };
-  }, [isLocalMap, isTerritoryMap, countiesFc, countiesUnavailable]);
+  }, [isLocalMap, isAllCounties, isTerritoryMap, countiesFc, countiesUnavailable]);
 
   useEffect(() => {
     let active = true;
@@ -952,6 +1679,11 @@ export function useWorldGeometry(
     return buildAsiaFeatureCollection(fc);
   }, [isAsia, fc]);
 
+  const middleEastFc = useMemo(() => {
+    if (!isMiddleEast || !fc) return null;
+    return buildMiddleEastFeatureCollection(fc);
+  }, [isMiddleEast, fc]);
+
   const oceaniaFc = useMemo(() => {
     if (!isOceania || !fc) return null;
     return buildOceaniaFeatureCollection(fc);
@@ -962,10 +1694,28 @@ export function useWorldGeometry(
     return buildUsCanadaFeatureCollection(statesFc, subdivisionsFc);
   }, [isUsCanada, statesFc, subdivisionsFc]);
 
+  const canadaFc = useMemo(() => {
+    if (!isCanada) return null;
+    return buildCanadaFeatureCollection(subdivisionsFc);
+  }, [isCanada, subdivisionsFc]);
+
+  const australiaFc = useMemo(() => {
+    if (!isAustralia) return null;
+    return buildAustraliaFeatureCollection(subdivisionsFc);
+  }, [isAustralia, subdivisionsFc]);
+
+  const ukFc = useMemo(() => {
+    if (!isUk) return null;
+    return buildUkFeatureCollection(subdivisionsFc);
+  }, [isUk, subdivisionsFc]);
+
   const localFeatures = useMemo(() => {
-    const stateCode = countyMap?.stateCode ?? null;
     const source = isTerritoryMap ? territoriesFc : countiesFc;
-    if (!stateCode || !source) return null;
+    if (!source) return null;
+    // The national map draws the whole shared collection; state maps filter by FIPS prefix.
+    if (isAllCounties && !isTerritoryMap) return source;
+    const stateCode = countyMap?.stateCode ?? null;
+    if (!stateCode) return null;
     const features: Feature<Geometry, LocalRegionFeatureProperties>[] = [];
     for (const feature of source.features) {
       if (feature.properties.stateCode === stateCode) features.push(feature);
@@ -975,9 +1725,13 @@ export function useWorldGeometry(
       type: 'FeatureCollection',
       features,
     } satisfies FeatureCollection<Geometry, LocalRegionFeatureProperties>;
-  }, [countyMap, isTerritoryMap, countiesFc, territoriesFc]);
+  }, [countyMap, isAllCounties, isTerritoryMap, countiesFc, territoriesFc]);
 
   const geometry = useMemo(() => {
+    if (isAllCounties) {
+      if (!localFeatures) return null;
+      return projectCountyMapGeometry(localFeatures);
+    }
     if (isLocalMap) {
       if (!localFeatures) return null;
       return isTerritoryMap
@@ -997,6 +1751,162 @@ export function useWorldGeometry(
             MAP_VIEWBOX_HEIGHT,
             MAP_PADDING,
             US_CANADA_PROJECT_OPTIONS,
+          )
+        : null;
+    }
+    if (isCanada) {
+      return canadaFc
+        ? projectWorldGeometry(
+            canadaFc,
+            projectionId,
+            null,
+            MAP_VIEWBOX_WIDTH,
+            MAP_VIEWBOX_HEIGHT,
+            MAP_PADDING,
+            CANADA_PROJECT_OPTIONS,
+          )
+        : null;
+    }
+    if (isBrazil) {
+      return brazilStatesFc
+        ? projectWorldGeometry(
+            brazilStatesFc,
+            projectionId,
+            null,
+            MAP_VIEWBOX_WIDTH,
+            MAP_VIEWBOX_HEIGHT,
+            MAP_PADDING,
+            BRAZIL_PROJECT_OPTIONS,
+          )
+        : null;
+    }
+    if (isArgentina) {
+      return argentinaProvincesFc
+        ? projectWorldGeometry(
+            argentinaProvincesFc,
+            projectionId,
+            null,
+            MAP_VIEWBOX_WIDTH,
+            MAP_VIEWBOX_HEIGHT,
+            MAP_PADDING,
+            ARGENTINA_PROJECT_OPTIONS,
+          )
+        : null;
+    }
+    if (isChina) {
+      return chinaProvincesFc
+        ? projectWorldGeometry(
+            chinaProvincesFc,
+            projectionId,
+            null,
+            MAP_VIEWBOX_WIDTH,
+            MAP_VIEWBOX_HEIGHT,
+            MAP_PADDING,
+            CHINA_PROJECT_OPTIONS,
+          )
+        : null;
+    }
+    if (isAustralia) {
+      return australiaFc
+        ? projectWorldGeometry(
+            australiaFc,
+            projectionId,
+            null,
+            MAP_VIEWBOX_WIDTH,
+            MAP_VIEWBOX_HEIGHT,
+            MAP_PADDING,
+            AUSTRALIA_PROJECT_OPTIONS,
+          )
+        : null;
+    }
+    if (isUk) {
+      return ukFc
+        ? projectWorldGeometry(
+            ukFc,
+            projectionId,
+            null,
+            MAP_VIEWBOX_WIDTH,
+            MAP_VIEWBOX_HEIGHT,
+            MAP_PADDING,
+            UK_PROJECT_OPTIONS,
+          )
+        : null;
+    }
+    if (isMexico) {
+      return mexicoStatesFc
+        ? projectWorldGeometry(
+            mexicoStatesFc,
+            projectionId,
+            null,
+            MAP_VIEWBOX_WIDTH,
+            MAP_VIEWBOX_HEIGHT,
+            MAP_PADDING,
+            MEXICO_PROJECT_OPTIONS,
+          )
+        : null;
+    }
+    if (isIndia) {
+      return indiaStatesFc
+        ? projectWorldGeometry(
+            indiaStatesFc,
+            projectionId,
+            null,
+            MAP_VIEWBOX_WIDTH,
+            MAP_VIEWBOX_HEIGHT,
+            MAP_PADDING,
+            INDIA_PROJECT_OPTIONS,
+          )
+        : null;
+    }
+    if (isRussia) {
+      return russiaRegionsFc
+        ? projectWorldGeometry(
+            russiaRegionsFc,
+            projectionId,
+            null,
+            MAP_VIEWBOX_WIDTH,
+            MAP_VIEWBOX_HEIGHT,
+            MAP_PADDING,
+            RUSSIA_PROJECT_OPTIONS,
+          )
+        : null;
+    }
+    if (isItaly) {
+      return italyRegionsFc
+        ? projectWorldGeometry(
+            italyRegionsFc,
+            projectionId,
+            null,
+            MAP_VIEWBOX_WIDTH,
+            MAP_VIEWBOX_HEIGHT,
+            MAP_PADDING,
+            ITALY_PROJECT_OPTIONS,
+          )
+        : null;
+    }
+    if (isJapan) {
+      return japanRegionsFc
+        ? projectWorldGeometry(
+            japanRegionsFc,
+            projectionId,
+            null,
+            MAP_VIEWBOX_WIDTH,
+            MAP_VIEWBOX_HEIGHT,
+            MAP_PADDING,
+            JAPAN_PROJECT_OPTIONS,
+          )
+        : null;
+    }
+    if (isSouthAfrica) {
+      return southAfricaRegionsFc
+        ? projectWorldGeometry(
+            southAfricaRegionsFc,
+            projectionId,
+            null,
+            MAP_VIEWBOX_WIDTH,
+            MAP_VIEWBOX_HEIGHT,
+            MAP_PADDING,
+            SOUTH_AFRICA_PROJECT_OPTIONS,
           )
         : null;
     }
@@ -1078,6 +1988,19 @@ export function useWorldGeometry(
           )
         : null;
     }
+    if (isMiddleEast) {
+      return middleEastFc
+        ? projectWorldGeometry(
+            middleEastFc,
+            projectionId,
+            null,
+            MAP_VIEWBOX_WIDTH,
+            MAP_VIEWBOX_HEIGHT,
+            MAP_PADDING,
+            MIDDLE_EAST_PROJECT_OPTIONS,
+          )
+        : null;
+    }
     if (isOceania) {
       return oceaniaFc
         ? projectWorldGeometry(
@@ -1093,16 +2016,30 @@ export function useWorldGeometry(
     }
     return fc ? projectWorldGeometry(fc, projectionId, subdivisionFeatures) : null;
   }, [
+    isAllCounties,
     isLocalMap,
     isTerritoryMap,
     isUsStates,
     isUsCanada,
+    isCanada,
+    isBrazil,
+    isArgentina,
+    isChina,
+    isAustralia,
+    isUk,
+    isMexico,
+    isIndia,
+    isRussia,
+    isItaly,
+    isJapan,
+    isSouthAfrica,
     isEurope,
     isSouthAmerica,
     isNorthAmerica,
     isCaribbean,
     isAfrica,
     isAsia,
+    isMiddleEast,
     isOceania,
     showUsTerritories,
     localFeatures,
@@ -1112,15 +2049,30 @@ export function useWorldGeometry(
     caribbeanFc,
     africaFc,
     asiaFc,
+    middleEastFc,
     oceaniaFc,
     usCanadaFc,
+    canadaFc,
+    brazilStatesFc,
+    argentinaProvincesFc,
+    chinaProvincesFc,
+    australiaFc,
+    ukFc,
+    mexicoStatesFc,
+    indiaStatesFc,
+    russiaRegionsFc,
+    italyRegionsFc,
+    japanRegionsFc,
+    southAfricaRegionsFc,
     statesFc,
     fc,
     projectionId,
     subdivisionFeatures,
   ]);
 
-  const loading = isLocalMap
+  const loading = isAllCounties
+    ? !localFeatures && !countiesUnavailable
+    : isLocalMap
     ? isTerritoryMap
       ? !localFeatures && !territoriesUnavailable
       : !localFeatures && !countiesUnavailable
@@ -1129,14 +2081,40 @@ export function useWorldGeometry(
       : isUsCanada
         ? (!statesFc && !statesUnavailable) ||
           (!subdivisionsFc && !subdivisionsUnavailable)
-        : !geometry ||
+        : isCanada
+          ? !subdivisionsFc && !subdivisionsUnavailable
+          : isBrazil
+            ? !brazilStatesFc && !brazilStatesUnavailable
+            : isArgentina
+              ? !argentinaProvincesFc && !argentinaProvincesUnavailable
+              : isChina
+                ? !chinaProvincesFc && !chinaProvincesUnavailable
+                : isAustralia
+                  ? !subdivisionsFc && !subdivisionsUnavailable
+                  : isUk
+                    ? !subdivisionsFc && !subdivisionsUnavailable
+                  : isMexico
+                    ? !mexicoStatesFc && !mexicoStatesUnavailable
+                  : isIndia
+                    ? !indiaStatesFc && !indiaStatesUnavailable
+                  : isRussia
+                    ? !russiaRegionsFc && !russiaRegionsUnavailable
+                  : isItaly
+                    ? !italyRegionsFc && !italyRegionsUnavailable
+                  : isJapan
+                    ? !japanRegionsFc && !japanRegionsUnavailable
+                  : isSouthAfrica
+                    ? !southAfricaRegionsFc && !southAfricaRegionsUnavailable
+                  : !geometry ||
           (needsUsStates && !statesFc && !statesUnavailable) ||
           (needsSubdivisions && !subdivisionsFc && !subdivisionsUnavailable);
   return {
     geometry,
-    featureCollection: isUsStates || isUsCanada || isLocalMap ? null : fc,
+    featureCollection: isUsStates || isUsCanada || isLocalMap || isAllCounties ? null : fc,
     loading,
-    error: isLocalMap
+    error: isAllCounties
+      ? countiesError
+      : isLocalMap
       ? isTerritoryMap
         ? territoriesError
         : countiesError
@@ -1144,6 +2122,30 @@ export function useWorldGeometry(
         ? statesError
         : isUsCanada
           ? (statesError ?? subdivisionsError ?? error)
-          : error,
+          : isCanada
+            ? subdivisionsError
+            : isBrazil
+              ? brazilStatesError
+              : isArgentina
+                ? argentinaProvincesError
+                : isChina
+                  ? chinaProvincesError
+                  : isAustralia
+                    ? subdivisionsError
+                    : isUk
+                      ? subdivisionsError
+                      : isMexico
+                        ? mexicoStatesError
+                        : isIndia
+                          ? indiaStatesError
+                          : isRussia
+                            ? russiaRegionsError
+                          : isItaly
+                            ? italyRegionsError
+                          : isJapan
+                            ? japanRegionsError
+                          : isSouthAfrica
+                            ? southAfricaRegionsError
+                    : error,
   };
 }

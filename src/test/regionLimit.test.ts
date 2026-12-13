@@ -7,6 +7,20 @@ import {
   US_STATE_COUNT,
 } from '../lib/subdivisions';
 import { EUROPE_REGION_COUNT, europeRegionCount } from '../geo/europe';
+import { CANADA_REGION_COUNT } from '../geo/canada';
+import { BRAZIL_REGION_COUNT } from '../geo/brazil';
+import { ARGENTINA_REGION_COUNT } from '../geo/argentina';
+import { CHINA_REGION_COUNT } from '../geo/china';
+import { AUSTRALIA_REGION_COUNT } from '../geo/australia';
+import { UK_REGION_COUNT } from '../geo/uk';
+import { MEXICO_REGION_COUNT } from '../geo/mexico';
+import { INDIA_REGION_COUNT } from '../geo/india';
+import { RUSSIA_REGION_COUNT } from '../geo/russia';
+import { US_COUNTY_TOTAL } from '../geo/usCounties';
+import { ITALY_REGION_COUNT } from '../geo/italy';
+import { JAPAN_REGION_COUNT } from '../geo/japan';
+import { MIDDLE_EAST_REGION_COUNT } from '../geo/middleEast';
+import { SOUTH_AFRICA_REGION_COUNT } from '../geo/southAfrica';
 import { usRegionCount } from '../geo/usTerritories';
 import { t } from '../i18n';
 
@@ -40,6 +54,48 @@ describe('AI region budget', () => {
     expect(europeRegionCount(true)).toBe(60);
     expect(isOverAiRegionLimit(EUROPE_REGION_COUNT)).toBe(false);
     expect(isOverAiRegionLimit(europeRegionCount(true))).toBe(false);
+    // The Canada map has a fixed 13-region list.
+    expect(CANADA_REGION_COUNT).toBe(13);
+    expect(isOverAiRegionLimit(CANADA_REGION_COUNT)).toBe(false);
+    // The Brazil map has a fixed 27-region list.
+    expect(BRAZIL_REGION_COUNT).toBe(27);
+    expect(isOverAiRegionLimit(BRAZIL_REGION_COUNT)).toBe(false);
+    // The Argentina map has a fixed 24-region list.
+    expect(ARGENTINA_REGION_COUNT).toBe(24);
+    expect(isOverAiRegionLimit(ARGENTINA_REGION_COUNT)).toBe(false);
+    // The China map has a fixed 31-region list.
+    expect(CHINA_REGION_COUNT).toBe(31);
+    expect(isOverAiRegionLimit(CHINA_REGION_COUNT)).toBe(false);
+    // The Australia map has a fixed 8-region list.
+    expect(AUSTRALIA_REGION_COUNT).toBe(8);
+    expect(isOverAiRegionLimit(AUSTRALIA_REGION_COUNT)).toBe(false);
+    // The United Kingdom map has a fixed 4-region list.
+    expect(UK_REGION_COUNT).toBe(4);
+    expect(isOverAiRegionLimit(UK_REGION_COUNT)).toBe(false);
+    // The Mexico map has a fixed 32-region list.
+    expect(MEXICO_REGION_COUNT).toBe(32);
+    expect(isOverAiRegionLimit(MEXICO_REGION_COUNT)).toBe(false);
+    // The India map has a fixed 36-region list.
+    expect(INDIA_REGION_COUNT).toBe(36);
+    expect(isOverAiRegionLimit(INDIA_REGION_COUNT)).toBe(false);
+    // The Russia map has a fixed 83-region list.
+    expect(RUSSIA_REGION_COUNT).toBe(83);
+    expect(isOverAiRegionLimit(RUSSIA_REGION_COUNT)).toBe(false);
+    // The national county map is manual-only: 3,140 regions exceed the AI budget.
+    expect(US_COUNTY_TOTAL).toBe(3140);
+    expect(isOverAiRegionLimit(US_COUNTY_TOTAL)).toBe(true);
+    // The Italy map has a fixed 20-region list.
+    expect(ITALY_REGION_COUNT).toBe(20);
+    expect(isOverAiRegionLimit(ITALY_REGION_COUNT)).toBe(false);
+    // The Japan map has a fixed 47-region list.
+    expect(JAPAN_REGION_COUNT).toBe(47);
+    expect(isOverAiRegionLimit(JAPAN_REGION_COUNT)).toBe(false);
+    // The Middle East map has a fixed 17-country list.
+    expect(MIDDLE_EAST_REGION_COUNT).toBe(17);
+    expect(isOverAiRegionLimit(MIDDLE_EAST_REGION_COUNT)).toBe(false);
+    // The South Africa map has a fixed 9-province list.
+    expect(SOUTH_AFRICA_REGION_COUNT).toBe(9);
+    expect(isOverAiRegionLimit(SOUTH_AFRICA_REGION_COUNT)).toBe(false);
   });
 
   it('explains the limit in the prompt form and the error state', () => {

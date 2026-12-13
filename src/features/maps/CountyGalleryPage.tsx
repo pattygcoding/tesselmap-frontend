@@ -71,6 +71,19 @@ export function CountyGalleryPage({
           </div>
 
           <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <MapTypeCard
+              preview={
+                <MapPreview
+                  baseMap="us_counties"
+                  ariaLabel={t('maps.counties.previewAllAria')}
+                />
+              }
+              name={t('maps.counties.allName')}
+              meta={t('maps.counties.allMeta')}
+              description={t('maps.counties.allDescription')}
+              actionLabel={t('maps.counties.openAll')}
+              onOpen={() => onOpenCountyMap('us_counties')}
+            />
             {COUNTY_MAPS.map((countyMap) => {
               const stateName = t(countyMap.nameKey);
               return (

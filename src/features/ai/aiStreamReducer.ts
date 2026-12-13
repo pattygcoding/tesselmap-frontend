@@ -33,6 +33,18 @@ export function applyAiStreamEvent(
   const editor = useMapEditorStore.getState();
   const isUsStates = editor.doc.baseMap === 'us_states';
   const isUsTerritories = isUsStates && editor.doc.display.showUsTerritories;
+  const isCanada = editor.doc.baseMap === 'canada';
+  const isBrazil = editor.doc.baseMap === 'brazil';
+  const isArgentina = editor.doc.baseMap === 'argentina';
+  const isChina = editor.doc.baseMap === 'china';
+  const isAustralia = editor.doc.baseMap === 'australia';
+  const isUk = editor.doc.baseMap === 'uk';
+  const isMexico = editor.doc.baseMap === 'mexico';
+  const isIndia = editor.doc.baseMap === 'india';
+  const isRussia = editor.doc.baseMap === 'russia';
+  const isItaly = editor.doc.baseMap === 'italy';
+  const isJapan = editor.doc.baseMap === 'japan';
+  const isSouthAfrica = editor.doc.baseMap === 'south_africa';
   const isEurope = editor.doc.baseMap === 'europe';
   const isCountyMap = isCountyBaseMap(editor.doc.baseMap);
 
@@ -78,9 +90,33 @@ export function applyAiStreamEvent(
               ? isUsTerritories
                 ? 'ai.status.legendReadyUsTerritories'
                 : 'ai.status.legendReadyUs'
-              : isEurope
-                ? 'ai.status.legendReadyEurope'
-                : 'ai.status.legendReady',
+              : isCanada
+                ? 'ai.status.legendReadyCanada'
+                : isBrazil
+                  ? 'ai.status.legendReadyBrazil'
+                  : isArgentina
+                    ? 'ai.status.legendReadyArgentina'
+                    : isChina
+                      ? 'ai.status.legendReadyChina'
+                      : isAustralia
+                        ? 'ai.status.legendReadyAustralia'
+                        : isUk
+                          ? 'ai.status.legendReadyUk'
+                          : isMexico
+                            ? 'ai.status.legendReadyMexico'
+                            : isIndia
+                              ? 'ai.status.legendReadyIndia'
+                              : isRussia
+                                ? 'ai.status.legendReadyRussia'
+                                : isItaly
+                                  ? 'ai.status.legendReadyItaly'
+                                  : isJapan
+                                    ? 'ai.status.legendReadyJapan'
+                                    : isSouthAfrica
+                                      ? 'ai.status.legendReadySouthAfrica'
+                : isEurope
+                  ? 'ai.status.legendReadyEurope'
+                  : 'ai.status.legendReady',
           { count: event.plan.legend.length },
         ),
       });
@@ -133,9 +169,33 @@ export function applyAiStreamEvent(
               ? isUsTerritories
                 ? 'ai.status.populatedUsTerritories'
                 : 'ai.status.populatedUs'
-              : isEurope
-                ? 'ai.status.populatedEurope'
-                : 'ai.status.populated',
+              : isCanada
+                ? 'ai.status.populatedCanada'
+                : isBrazil
+                  ? 'ai.status.populatedBrazil'
+                  : isArgentina
+                    ? 'ai.status.populatedArgentina'
+                    : isChina
+                      ? 'ai.status.populatedChina'
+                      : isAustralia
+                        ? 'ai.status.populatedAustralia'
+                        : isUk
+                          ? 'ai.status.populatedUk'
+                          : isMexico
+                            ? 'ai.status.populatedMexico'
+                            : isIndia
+                              ? 'ai.status.populatedIndia'
+                              : isRussia
+                                ? 'ai.status.populatedRussia'
+                                : isItaly
+                                  ? 'ai.status.populatedItaly'
+                                  : isJapan
+                                    ? 'ai.status.populatedJapan'
+                                    : isSouthAfrica
+                                      ? 'ai.status.populatedSouthAfrica'
+                : isEurope
+                  ? 'ai.status.populatedEurope'
+                  : 'ai.status.populated',
           {
             completed: event.completed,
             total: event.total,

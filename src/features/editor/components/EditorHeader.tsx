@@ -91,7 +91,31 @@ export function EditorHeader({
         ? t('maps.usName')
         : doc.baseMap === 'us_canada'
           ? t('maps.usCanadaName')
-          : doc.baseMap === 'europe'
+          : doc.baseMap === 'canada'
+            ? t('maps.canadaName')
+            : doc.baseMap === 'brazil'
+              ? t('maps.brazilName')
+              : doc.baseMap === 'argentina'
+                ? t('maps.argentinaName')
+                : doc.baseMap === 'china'
+                  ? t('maps.chinaName')
+                  : doc.baseMap === 'australia'
+                    ? t('maps.australiaName')
+                    : doc.baseMap === 'uk'
+                      ? t('maps.ukName')
+                      : doc.baseMap === 'mexico'
+                        ? t('maps.mexicoName')
+                        : doc.baseMap === 'india'
+                          ? t('maps.indiaName')
+                          : doc.baseMap === 'russia'
+                            ? t('maps.russiaName')
+                            : doc.baseMap === 'italy'
+                              ? t('maps.italyName')
+                              : doc.baseMap === 'japan'
+                                ? t('maps.japanName')
+                                : doc.baseMap === 'south_africa'
+                                  ? t('maps.southAfricaName')
+            : doc.baseMap === 'europe'
             ? t('maps.europeName')
           : doc.baseMap === 'south_america'
             ? t('maps.southAmericaName')
@@ -103,11 +127,15 @@ export function EditorHeader({
                   ? t('maps.africaName')
                   : doc.baseMap === 'asia'
                     ? t('maps.asiaName')
+                    : doc.baseMap === 'middle_east'
+                      ? t('maps.middleEastName')
                     : doc.baseMap === 'oceania'
                       ? t('maps.oceaniaName')
-                      : countyMap
-                        ? t(countyMap.nameKey)
-                        : t('maps.worldName');
+              : countyMap
+                ? t(countyMap.nameKey)
+                : doc.baseMap === 'us_counties'
+                  ? t('maps.counties.allName')
+                  : t('maps.worldName');
     downloadMapJson(doc, slugifyFilename(doc.title || fallback));
   };
 

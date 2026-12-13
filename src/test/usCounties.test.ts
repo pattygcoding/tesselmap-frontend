@@ -8,10 +8,13 @@ import type { Feature, FeatureCollection, Geometry } from 'geojson';
 import type { GeometryCollection, Topology } from 'topojson-specification';
 import {
   COUNTY_MAPS,
+  US_COUNTY_TOTAL,
   countyMapForBaseMap,
+  countyRegionCopy,
   countyRegionCount,
   countyStateName,
   isCountyBaseMap,
+  isLocalBaseMapId,
 } from '../geo/usCounties';
 import {
   projectCountyMapGeometry,
@@ -168,6 +171,23 @@ describe('US county maps', () => {
     expect(countyStateName('us_counties_ny')).toBe('New York');
     expect(countyStateName('us_counties_wi')).toBe('Wisconsin');
     expect(countyStateName('us_counties_ky')).toBe('Kentucky');
+  });
+
+  it('exposes the national county map by reusing the shared county list', () => {
+    expect(US_COUNTY_TOTAL).toBe(TOTAL_COUNTY_COUNT);
+    expect(COUNTY_MAPS.reduce((total, map) => total + map.countyCount, 0)).toBe(
+      US_COUNTY_TOTAL,
+    );
+    expect(isCountyBaseMap('us_counties')).toBe(true);
+    expect(isLocalBaseMapId('us_counties')).toBe(true);
+    // The national map has no single state definition; it always draws the shared asset.
+    expect(countyMapForBaseMap('us_counties')).toBeNull();
+    expect(countyRegionCount('us_counties')).toBe(TOTAL_COUNTY_COUNT);
+    expect(countyRegionCopy('us_counties').countKey).toBe('maps.counties.countyCount');
+    expect(countyRegionCopy('us_counties').nameToggleKey).toBe(
+      'editor.style.toggleShowCountyNames',
+    );
+    expect(countyStateName('us_counties')).toBe('United States');
   });
 
   it('ships a topology with exactly the 3,140 supported county-level regions', () => {

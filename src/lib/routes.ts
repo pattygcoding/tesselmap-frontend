@@ -7,13 +7,27 @@ export type AppRoute =
   | 'world-editor'
   | 'us-states-editor'
   | 'us-canada-editor'
+  | 'canada-editor'
+  | 'brazil-editor'
+  | 'argentina-editor'
+  | 'china-editor'
+  | 'australia-editor'
+  | 'uk-editor'
+  | 'mexico-editor'
+  | 'india-editor'
+  | 'russia-editor'
+  | 'italy-editor'
+  | 'japan-editor'
+  | 'south-africa-editor'
   | 'europe-editor'
   | 'south-america-editor'
   | 'north-america-editor'
   | 'caribbean-editor'
   | 'africa-editor'
   | 'asia-editor'
+  | 'middle-east-editor'
   | 'oceania-editor'
+  | 'us-counties-all-editor'
   | 'us-counties-ak-editor'
   | 'us-counties-al-editor'
   | 'us-counties-az-editor'
@@ -74,13 +88,27 @@ export type AppRoute =
 export const EDITOR_ROUTE_BY_BASE_MAP: Readonly<Record<BaseMapId, AppRoute>> = {
   world: 'world-editor',
   us_states: 'us-states-editor',
+  us_counties: 'us-counties-all-editor',
   us_canada: 'us-canada-editor',
+  canada: 'canada-editor',
+  brazil: 'brazil-editor',
+  argentina: 'argentina-editor',
+  china: 'china-editor',
+  australia: 'australia-editor',
+  uk: 'uk-editor',
+  mexico: 'mexico-editor',
+  india: 'india-editor',
+  russia: 'russia-editor',
+  italy: 'italy-editor',
+  japan: 'japan-editor',
+  south_africa: 'south-africa-editor',
   europe: 'europe-editor',
   south_america: 'south-america-editor',
   north_america: 'north-america-editor',
   caribbean: 'caribbean-editor',
   africa: 'africa-editor',
   asia: 'asia-editor',
+  middle_east: 'middle-east-editor',
   oceania: 'oceania-editor',
   us_counties_ak: 'us-counties-ak-editor',
   us_counties_al: 'us-counties-al-editor',
@@ -153,13 +181,27 @@ const PATH_BY_ROUTE: Readonly<Record<AppRoute, string>> = {
   'territories-gallery': 'map/us-territories',
   'world-editor': 'map/world',
   'us-states-editor': 'map/us-states',
+  'us-counties-all-editor': 'map/us-counties/all',
   'us-canada-editor': 'map/us-canada',
+  'canada-editor': 'map/canada',
+  'brazil-editor': 'map/brazil',
+  'argentina-editor': 'map/argentina',
+  'china-editor': 'map/china',
+  'australia-editor': 'map/australia',
+  'uk-editor': 'map/uk',
+  'mexico-editor': 'map/mexico',
+  'india-editor': 'map/india',
+  'russia-editor': 'map/russia',
+  'italy-editor': 'map/italy',
+  'japan-editor': 'map/japan',
+  'south-africa-editor': 'map/south-africa',
   'europe-editor': 'map/europe',
   'south-america-editor': 'map/south-america',
   'north-america-editor': 'map/north-america',
   'caribbean-editor': 'map/caribbean',
   'africa-editor': 'map/africa',
   'asia-editor': 'map/asia',
+  'middle-east-editor': 'map/middle-east',
   'oceania-editor': 'map/oceania',
   'us-counties-ak-editor': 'map/us-counties/ak',
   'us-counties-al-editor': 'map/us-counties/al',

@@ -10,6 +10,18 @@ export function AiLoadingOverlay() {
   const s = useAiGenerationStore();
   const baseMap = useMapEditorStore((state) => state.doc.baseMap);
   const isUsStates = baseMap === 'us_states';
+  const isCanada = baseMap === 'canada';
+  const isBrazil = baseMap === 'brazil';
+  const isArgentina = baseMap === 'argentina';
+  const isChina = baseMap === 'china';
+  const isAustralia = baseMap === 'australia';
+  const isUk = baseMap === 'uk';
+  const isMexico = baseMap === 'mexico';
+  const isIndia = baseMap === 'india';
+  const isRussia = baseMap === 'russia';
+  const isItaly = baseMap === 'italy';
+  const isJapan = baseMap === 'japan';
+  const isSouthAfrica = baseMap === 'south_africa';
   const isCounty = isCountyBaseMap(baseMap);
   const showUsTerritories = useMapEditorStore((state) => state.doc.display.showUsTerritories);
   const [elapsedSec, setElapsedSec] = useState(0);
@@ -36,14 +48,62 @@ export function AiLoadingOverlay() {
         ? showUsTerritories
           ? 'ai.loading.mapReadyUsTerritories'
           : 'ai.loading.mapReadyUs'
-        : 'ai.loading.mapReady';
+        : isCanada
+          ? 'ai.loading.mapReadyCanada'
+          : isBrazil
+            ? 'ai.loading.mapReadyBrazil'
+            : isArgentina
+              ? 'ai.loading.mapReadyArgentina'
+              : isChina
+                ? 'ai.loading.mapReadyChina'
+                : isAustralia
+                  ? 'ai.loading.mapReadyAustralia'
+                  : isUk
+                    ? 'ai.loading.mapReadyUk'
+                    : isMexico
+                      ? 'ai.loading.mapReadyMexico'
+                      : isIndia
+                        ? 'ai.loading.mapReadyIndia'
+                        : isRussia
+                          ? 'ai.loading.mapReadyRussia'
+                          : isItaly
+                            ? 'ai.loading.mapReadyItaly'
+                            : isJapan
+                              ? 'ai.loading.mapReadyJapan'
+                              : isSouthAfrica
+                                ? 'ai.loading.mapReadySouthAfrica'
+          : 'ai.loading.mapReady';
     const detailsKey: MessageKey = isCounty
       ? 'ai.loading.readyDetailsCounties'
       : isUsStates
         ? showUsTerritories
           ? 'ai.loading.readyDetailsUsTerritories'
           : 'ai.loading.readyDetailsUs'
-        : 'ai.loading.readyDetails';
+        : isCanada
+          ? 'ai.loading.readyDetailsCanada'
+          : isBrazil
+            ? 'ai.loading.readyDetailsBrazil'
+            : isArgentina
+              ? 'ai.loading.readyDetailsArgentina'
+              : isChina
+                ? 'ai.loading.readyDetailsChina'
+                : isAustralia
+                  ? 'ai.loading.readyDetailsAustralia'
+                  : isUk
+                    ? 'ai.loading.readyDetailsUk'
+                    : isMexico
+                      ? 'ai.loading.readyDetailsMexico'
+                      : isIndia
+                        ? 'ai.loading.readyDetailsIndia'
+                        : isRussia
+                          ? 'ai.loading.readyDetailsRussia'
+                          : isItaly
+                            ? 'ai.loading.readyDetailsItaly'
+                            : isJapan
+                              ? 'ai.loading.readyDetailsJapan'
+                              : isSouthAfrica
+                                ? 'ai.loading.readyDetailsSouthAfrica'
+          : 'ai.loading.readyDetails';
     return (
       <div
         role="status"
