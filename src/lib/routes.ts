@@ -1,6 +1,7 @@
 import type { BaseMapId } from './contract/mapContract';
 
 export type AppRoute =
+  | 'landing'
   | 'maps'
   | 'counties-gallery'
   | 'territories-gallery'
@@ -176,7 +177,8 @@ export const EDITOR_BASE_MAP_BY_ROUTE: Readonly<Partial<Record<AppRoute, BaseMap
   ) as Partial<Record<AppRoute, BaseMapId>>;
 
 const PATH_BY_ROUTE: Readonly<Record<AppRoute, string>> = {
-  maps: '',
+  landing: '',
+  maps: 'maps',
   'counties-gallery': 'map/us-counties',
   'territories-gallery': 'map/us-territories',
   'world-editor': 'map/world',
@@ -273,7 +275,7 @@ export function parseAppRoute(hash: string): AppRoute {
     .replace(/^#\/?/, '')
     .replace(/\/+$/, '')
     .trim();
-  return ROUTE_BY_PATH.get(path) ?? 'maps';
+  return ROUTE_BY_PATH.get(path) ?? 'landing';
 }
 
 export function routeToHash(route: AppRoute): string {

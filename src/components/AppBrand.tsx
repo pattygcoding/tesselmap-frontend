@@ -3,21 +3,37 @@ import { t } from '../i18n';
 
 interface AppBrandProps {
   subtitle: string;
+  /** Makes the brand lockup a button that returns to the public landing page. */
+  onOpenHome?: () => void;
 }
 
-export function AppBrand({ subtitle }: AppBrandProps) {
-  return (
-    <div className="flex items-center gap-2.5">
-      <div className="flex h-8 w-8 shrink-0 items-center justify-center bg-mean-500 text-white">
-        <Globe2 className="h-4 w-4" />
-      </div>
-      <div className="min-w-0">
-        <div className="flex items-center gap-2">
+export function AppBrand({ subtitle, onOpenHome }: AppBrandProps) {
+  const content = (
+    <>
+      <span className="flex h-8 w-8 shrink-0 items-center justify-center bg-mean-500 text-white">
+        <Globe2 className="h-4 w-4" aria-hidden="true" />
+      </span>
+      <span className="block min-w-0">
+        <span className="flex items-center gap-2">
           <span className="text-sm font-bold tracking-tight text-paper">{t('app.name')}</span>
           <span className="chip chip-accent">{t('app.betaBadge')}</span>
-        </div>
-        <p className="truncate text-[11px] text-warm-400">{subtitle}</p>
-      </div>
-    </div>
+        </span>
+        <span className="block truncate text-[11px] text-warm-400">{subtitle}</span>
+      </span>
+    </>
   );
+
+  if (onOpenHome) {
+    return (
+      <button
+        type="button"
+        onClick={onOpenHome}
+        className="flex min-w-0 items-center gap-2.5 text-start"
+      >
+        {content}
+      </button>
+    );
+  }
+
+  return <div className="flex min-w-0 items-center gap-2.5">{content}</div>;
 }

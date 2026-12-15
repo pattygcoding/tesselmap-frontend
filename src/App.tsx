@@ -1,4 +1,5 @@
 import { useAppRoute } from './lib/useAppRoute';
+import { LandingPage } from './features/landing/LandingPage';
 import { MapGalleryPage } from './features/maps/MapGalleryPage';
 import { CountyGalleryPage } from './features/maps/CountyGalleryPage';
 import { TerritoryGalleryPage } from './features/maps/TerritoryGalleryPage';
@@ -9,11 +10,16 @@ import { EDITOR_BASE_MAP_BY_ROUTE, EDITOR_ROUTE_BY_BASE_MAP } from './lib/routes
 export function App() {
   const { route, navigate } = useAppRoute();
 
+  if (route === 'landing') {
+    return <LandingPage onNavigate={navigate} />;
+  }
+
   const editorBaseMap = EDITOR_BASE_MAP_BY_ROUTE[route];
   if (editorBaseMap) {
     return (
       <EditorPage
         mapType={editorBaseMap}
+        onOpenHome={() => navigate('landing')}
         onBackToMaps={() =>
           navigate(
             isTerritoryBaseMap(editorBaseMap)
@@ -30,6 +36,7 @@ export function App() {
   if (route === 'counties-gallery') {
     return (
       <CountyGalleryPage
+        onOpenHome={() => navigate('landing')}
         onBackToMaps={() => navigate('maps')}
         onOpenCountyMap={(baseMap) => navigate(EDITOR_ROUTE_BY_BASE_MAP[baseMap])}
         onMapImported={(baseMap) => navigate(EDITOR_ROUTE_BY_BASE_MAP[baseMap])}
@@ -40,6 +47,7 @@ export function App() {
   if (route === 'territories-gallery') {
     return (
       <TerritoryGalleryPage
+        onOpenHome={() => navigate('landing')}
         onBackToMaps={() => navigate('maps')}
         onOpenTerritoryMap={(baseMap) => navigate(EDITOR_ROUTE_BY_BASE_MAP[baseMap])}
         onMapImported={(baseMap) => navigate(EDITOR_ROUTE_BY_BASE_MAP[baseMap])}
@@ -49,6 +57,7 @@ export function App() {
 
   return (
     <MapGalleryPage
+      onOpenHome={() => navigate('landing')}
       onOpenWorldMap={() => navigate('world-editor')}
       onOpenUsStatesMap={() => navigate('us-states-editor')}
       onOpenUsCanadaMap={() => navigate('us-canada-editor')}

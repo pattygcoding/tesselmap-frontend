@@ -29,6 +29,7 @@ interface EditorHeaderProps {
   geometry: WorldGeometryBundle | null;
   onOpenPrompt?: () => void;
   onBackToMaps: () => void;
+  onOpenHome: () => void;
   onImportError: (message: string | null) => void;
 }
 
@@ -42,6 +43,7 @@ export function EditorHeader({
   geometry,
   onOpenPrompt,
   onBackToMaps,
+  onOpenHome,
   onImportError,
 }: EditorHeaderProps) {
   const [exporting, setExporting] = useState(false);
@@ -151,7 +153,10 @@ export function EditorHeader({
         >
           <ArrowLeft className="h-4 w-4" />
         </button>
-        <AppBrand subtitle={t('editor.header.paintedCount', { count: paintedCount })} />
+        <AppBrand
+          subtitle={t('editor.header.paintedCount', { count: paintedCount })}
+          onOpenHome={onOpenHome}
+        />
       </div>
 
       <div className="flex flex-wrap items-center gap-2">

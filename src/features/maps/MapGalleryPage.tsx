@@ -12,6 +12,7 @@ import { MoreMapsBanner } from './MoreMapsBanner';
 import { t } from '../../i18n';
 
 interface MapGalleryPageProps {
+  onOpenHome: () => void;
   onOpenWorldMap: () => void;
   onOpenUsStatesMap: () => void;
   onOpenUsCanadaMap: () => void;
@@ -41,6 +42,7 @@ interface MapGalleryPageProps {
 }
 
 export function MapGalleryPage({
+  onOpenHome,
   onOpenWorldMap,
   onOpenUsStatesMap,
   onOpenUsCanadaMap,
@@ -102,7 +104,7 @@ export function MapGalleryPage({
   return (
     <div className="flex h-dvh flex-col overflow-hidden bg-ink-950 text-paper-dim">
       <header className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-ink-700 px-4 py-2.5">
-        <AppBrand subtitle={t('app.tagline')} />
+        <AppBrand subtitle={t('app.tagline')} onOpenHome={onOpenHome} />
         <MapImportButton
           disabled={isGenerating}
           onError={setImportError}

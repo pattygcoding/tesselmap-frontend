@@ -84,15 +84,17 @@ describe('app routes', () => {
     ['map/us-territories/mp', 'us-territories-mp-editor'],
   ];
 
-  it('maps hashes to the gallery, the county gallery, or an editor', () => {
-    expect(parseAppRoute('')).toBe('maps');
-    expect(parseAppRoute('#')).toBe('maps');
-    expect(parseAppRoute('#/')).toBe('maps');
+  it('maps hashes to the landing page, gallery, county gallery, or an editor', () => {
+    expect(parseAppRoute('')).toBe('landing');
+    expect(parseAppRoute('#')).toBe('landing');
+    expect(parseAppRoute('#/')).toBe('landing');
+    expect(parseAppRoute('#/maps')).toBe('maps');
+    expect(parseAppRoute('#/maps/')).toBe('maps');
     expect(parseAppRoute('#/map/us-counties')).toBe('counties-gallery');
     expect(parseAppRoute('#/map/us-counties/')).toBe('counties-gallery');
     expect(parseAppRoute('#/map/us-territories')).toBe('territories-gallery');
     expect(parseAppRoute('#/map/us-territories/')).toBe('territories-gallery');
-    expect(parseAppRoute('#/unknown')).toBe('maps');
+    expect(parseAppRoute('#/unknown')).toBe('landing');
 
     for (const [path, route] of EDITOR_CASES) {
       expect(parseAppRoute(`#/${path}`)).toBe(route);
@@ -101,7 +103,8 @@ describe('app routes', () => {
   });
 
   it('builds stable hashes for navigation', () => {
-    expect(routeToHash('maps')).toBe('#/');
+    expect(routeToHash('landing')).toBe('#/');
+    expect(routeToHash('maps')).toBe('#/maps');
     expect(routeToHash('counties-gallery')).toBe('#/map/us-counties');
     expect(routeToHash('territories-gallery')).toBe('#/map/us-territories');
     for (const [path, route] of EDITOR_CASES) {

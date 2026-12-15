@@ -27,9 +27,10 @@ const TABS: { id: SidebarTab; labelKey: MessageKey; icon: typeof Layers }[] = [
 interface EditorPageProps {
   mapType: BaseMapId;
   onBackToMaps: () => void;
+  onOpenHome: () => void;
 }
 
-export function EditorPage({ mapType, onBackToMaps }: EditorPageProps) {
+export function EditorPage({ mapType, onBackToMaps, onOpenHome }: EditorPageProps) {
   const docBaseMap = useMapEditorStore((s) => s.doc.baseMap);
 
   // Switch to (and load) this map type's draft before paint, so the previous map type's
@@ -51,15 +52,16 @@ export function EditorPage({ mapType, onBackToMaps }: EditorPageProps) {
     );
   }
 
-  return <EditorWorkspace mapType={mapType} onBackToMaps={onBackToMaps} />;
+  return <EditorWorkspace mapType={mapType} onBackToMaps={onBackToMaps} onOpenHome={onOpenHome} />;
 }
 
 interface EditorWorkspaceProps {
   mapType: BaseMapId;
   onBackToMaps: () => void;
+  onOpenHome: () => void;
 }
 
-function EditorWorkspace({ mapType, onBackToMaps }: EditorWorkspaceProps) {
+function EditorWorkspace({ mapType, onBackToMaps, onOpenHome }: EditorWorkspaceProps) {
   const [activeTab, setActiveTab] = useState<SidebarTab>('prompt');
   const [focusRequest, setFocusRequest] = useState<FocusRequest | null>(null);
   const [importError, setImportError] = useState<string | null>(null);
@@ -124,6 +126,7 @@ function EditorWorkspace({ mapType, onBackToMaps }: EditorWorkspaceProps) {
         geometry={geometry}
         onOpenPrompt={() => setActiveTab('prompt')}
         onBackToMaps={onBackToMaps}
+        onOpenHome={onOpenHome}
         onImportError={setImportError}
       />
 

@@ -92,6 +92,37 @@ body,
   }
 }
 
+/* Landing-page entrance: one short rise per section, no glow or blur. */
+@keyframes landing-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.landing-rise {
+  animation: landing-rise 180ms ease-out both;
+}
+
+.landing-faq summary::-webkit-details-marker {
+  display: none;
+}
+
+.landing-faq[open] .landing-faq-chevron {
+  transform: rotate(180deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landing-rise {
+    animation: none;
+  }
+}
+
 @layer components {
   /* Uppercase section label, used above headings and in list headers. */
   .eyebrow {

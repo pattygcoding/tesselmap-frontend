@@ -13,12 +13,14 @@ import { MoreMapsBanner } from './MoreMapsBanner';
 import { t } from '../../i18n';
 
 interface CountyGalleryPageProps {
+  onOpenHome: () => void;
   onBackToMaps: () => void;
   onOpenCountyMap: (baseMap: CountyBaseMapId) => void;
   onMapImported: (baseMap: BaseMapId) => void;
 }
 
 export function CountyGalleryPage({
+  onOpenHome,
   onBackToMaps,
   onOpenCountyMap,
   onMapImported,
@@ -39,7 +41,7 @@ export function CountyGalleryPage({
           >
             <ArrowLeft className="h-4 w-4" />
           </button>
-          <AppBrand subtitle={t('app.tagline')} />
+          <AppBrand subtitle={t('app.tagline')} onOpenHome={onOpenHome} />
         </div>
         <MapImportButton
           disabled={isGenerating}
