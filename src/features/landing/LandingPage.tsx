@@ -213,6 +213,8 @@ export function LandingPage({ onNavigate }: LandingPageProps) {
       return;
     }
     document.getElementById(section)?.scrollIntoView({ behavior, block: 'start' });
+    const heading = document.getElementById(`${section}-heading`);
+    heading?.focus({ preventScroll: true });
   };
 
   return (
@@ -419,6 +421,7 @@ export function LandingPage({ onNavigate }: LandingPageProps) {
         <section id="features" className="scroll-mt-24 border-t border-ink-800 py-16 sm:py-20">
           <div className="mx-auto max-w-6xl px-4 sm:px-6">
             <LandingSectionHeading
+              headingId="features-heading"
               tag={t('landing.bento.tag')}
               title={t('landing.bento.title')}
               description={t('landing.bento.description')}
@@ -431,6 +434,7 @@ export function LandingPage({ onNavigate }: LandingPageProps) {
         <section id="maps" className="scroll-mt-24 border-t border-ink-800 py-16 sm:py-20">
           <div className="mx-auto max-w-6xl px-4 sm:px-6">
             <LandingSectionHeading
+              headingId="maps-heading"
               tag={t('landing.maps.tag')}
               title={t('landing.maps.title', { count: GALLERY_MAP_COUNT })}
               description={t('landing.maps.description')}
@@ -489,6 +493,7 @@ export function LandingPage({ onNavigate }: LandingPageProps) {
         <section id="pricing" className="scroll-mt-24 border-t border-ink-800 py-16 sm:py-20">
           <div className="mx-auto max-w-6xl px-4 sm:px-6">
             <LandingSectionHeading
+              headingId="pricing-heading"
               tag={t('landing.pricing.tag')}
               title={t('landing.pricing.title')}
               description={t('landing.pricing.description')}
@@ -582,6 +587,7 @@ export function LandingPage({ onNavigate }: LandingPageProps) {
         <section id="faq" className="scroll-mt-24 border-t border-ink-800 py-16 sm:py-20">
           <div className="mx-auto grid max-w-6xl gap-8 px-4 sm:px-6 lg:grid-cols-[0.9fr_1.1fr]">
             <LandingSectionHeading
+              headingId="faq-heading"
               tag={t('landing.faq.tag')}
               title={t('landing.faq.title')}
               description={t('landing.faq.description')}

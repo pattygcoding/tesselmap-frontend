@@ -40,7 +40,8 @@ export function LandingHeader({ onNavigate, onScrollTo }: LandingHeaderProps) {
 
   const scroll = (section: LandingSectionId) => {
     setMobileOpen(false);
-    onScrollTo(section);
+    // Wait for the mobile panel to leave the layout before measuring the scroll target.
+    window.requestAnimationFrame(() => onScrollTo(section));
   };
 
   return (
