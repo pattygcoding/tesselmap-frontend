@@ -174,13 +174,13 @@ export function AiPromptForm() {
   return (
     <>
       {!s.backendReachable && (
-        <div className="rounded-lg border border-red-500/30 bg-red-500/10 p-2.5 text-[11px] text-red-200">
+        <div className="border border-red-500/30 bg-red-500/10 p-2.5 text-[11px] text-red-200">
           {t('ai.form.backendOffline', { port: 3001, command: 'tesselmap-backend' })}
         </div>
       )}
 
       {s.backendReachable && s.backendStatus && !s.backendStatus.configured && (
-        <div className="flex items-start gap-2 rounded-lg border border-amber-500/30 bg-amber-500/10 p-2.5 text-[11px] text-amber-200">
+        <div className="flex items-start gap-2 border border-amber-500/30 bg-amber-500/10 p-2.5 text-[11px] text-amber-200">
           <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-400" />
           <span>{t('ai.form.apiKeyHint', { path: 'tesselmap-backend/.env' })}</span>
         </div>
@@ -194,7 +194,7 @@ export function AiPromptForm() {
           rows={3}
           placeholder={t('ai.form.promptPlaceholder')}
           aria-label={t('ai.form.promptAria')}
-          className="w-full resize-none rounded-xl border border-slate-700 bg-slate-950 p-2.5 text-xs text-slate-100 placeholder:text-slate-500 focus:border-emerald-400 focus:outline-none disabled:opacity-60"
+          className="field resize-none text-xs disabled:opacity-60"
         />
 
         <div className="flex flex-wrap gap-1">
@@ -204,43 +204,43 @@ export function AiPromptForm() {
               type="button"
               disabled={s.isGenerating}
               onClick={() => s.setPrompt(t(key))}
-              className="rounded-md border border-slate-800 bg-slate-950/90 px-2 py-1 text-left text-[10px] text-slate-300 transition hover:border-emerald-500/50 hover:text-emerald-200 disabled:opacity-40"
+              className="border border-ink-700 bg-ink-950 px-2 py-1 text-left text-[10px] text-warm-400 transition hover:border-mean-500/60 hover:text-mean-200 disabled:opacity-40"
             >
               {t(key)}
             </button>
           ))}
         </div>
 
-        <div className="grid grid-cols-2 gap-1.5 rounded-xl border border-slate-800 bg-slate-950/80 p-2 text-[11px]">
-          <label className="flex cursor-pointer items-center gap-1.5 text-slate-300">
+        <div className="grid grid-cols-2 gap-1.5 border border-ink-700 bg-ink-900 p-2 text-[11px]">
+          <label className="flex cursor-pointer items-center gap-1.5 text-paper-muted">
             <input
               type="checkbox"
               checked={s.enableWebSearch}
               disabled={s.isGenerating}
               onChange={(e) => s.setEnableWebSearch(e.target.checked)}
-              className="h-3.5 w-3.5 accent-emerald-500"
+              className="h-3.5 w-3.5 accent-mean-500"
             />
-            <Globe2 className="h-3 w-3 text-emerald-400" />
+            <Globe2 className="h-3 w-3 text-mean-300" />
             <span title={t('ai.form.webResearchHint')}>{t('ai.form.webResearch')}</span>
           </label>
-          <label className="flex cursor-pointer items-center gap-1.5 text-slate-300">
+          <label className="flex cursor-pointer items-center gap-1.5 text-paper-muted">
             <input
               type="checkbox"
               checked={s.enableThinking}
               disabled={s.isGenerating}
               onChange={(e) => s.setEnableThinking(e.target.checked)}
-              className="h-3.5 w-3.5 accent-emerald-500"
+              className="h-3.5 w-3.5 accent-mean-500"
             />
-            <Brain className="h-3 w-3 text-green-400" />
+            <Brain className="h-3 w-3 text-mean-300" />
             <span title={t('ai.form.reasoningHint')}>{t('ai.form.reasoning')}</span>
           </label>
 
           {isCountyLevel ? (
-            <div className="flex items-center rounded-lg border border-slate-800 bg-slate-900 px-2 py-1 text-[11px] text-slate-300">
+            <div className="flex items-center border border-ink-700 bg-ink-900 px-2 py-1 text-[11px] text-warm-400">
               {t(countyRegionCopy(baseMap).scopeKey, { count: regionCount })}
             </div>
           ) : baseMap === 'us_states' ? (
-            <div className="flex items-center rounded-lg border border-slate-800 bg-slate-900 px-2 py-1 text-[11px] text-slate-300">
+            <div className="flex items-center border border-ink-700 bg-ink-900 px-2 py-1 text-[11px] text-warm-400">
               {usTerritories
                 ? t('ai.form.scopeUsStatesTerritories', {
                     states: US_STATE_COUNT,
@@ -249,87 +249,87 @@ export function AiPromptForm() {
                 : t('ai.form.scopeUsStates')}
             </div>
           ) : baseMap === 'us_canada' ? (
-            <div className="flex items-center rounded-lg border border-slate-800 bg-slate-900 px-2 py-1 text-[11px] text-slate-300">
+            <div className="flex items-center border border-ink-700 bg-ink-900 px-2 py-1 text-[11px] text-warm-400">
               {t('ai.form.scopeUsCanada', { count: regionCount })}
             </div>
           ) : baseMap === 'canada' ? (
-            <div className="flex items-center rounded-lg border border-slate-800 bg-slate-900 px-2 py-1 text-[11px] text-slate-300">
+            <div className="flex items-center border border-ink-700 bg-ink-900 px-2 py-1 text-[11px] text-warm-400">
               {t('ai.form.scopeCanada', { count: regionCount })}
             </div>
           ) : baseMap === 'brazil' ? (
-            <div className="flex items-center rounded-lg border border-slate-800 bg-slate-900 px-2 py-1 text-[11px] text-slate-300">
+            <div className="flex items-center border border-ink-700 bg-ink-900 px-2 py-1 text-[11px] text-warm-400">
               {t('ai.form.scopeBrazil', { count: regionCount })}
             </div>
           ) : baseMap === 'argentina' ? (
-            <div className="flex items-center rounded-lg border border-slate-800 bg-slate-900 px-2 py-1 text-[11px] text-slate-300">
+            <div className="flex items-center border border-ink-700 bg-ink-900 px-2 py-1 text-[11px] text-warm-400">
               {t('ai.form.scopeArgentina', { count: regionCount })}
             </div>
           ) : baseMap === 'china' ? (
-            <div className="flex items-center rounded-lg border border-slate-800 bg-slate-900 px-2 py-1 text-[11px] text-slate-300">
+            <div className="flex items-center border border-ink-700 bg-ink-900 px-2 py-1 text-[11px] text-warm-400">
               {t('ai.form.scopeChina', { count: regionCount })}
             </div>
           ) : baseMap === 'australia' ? (
-            <div className="flex items-center rounded-lg border border-slate-800 bg-slate-900 px-2 py-1 text-[11px] text-slate-300">
+            <div className="flex items-center border border-ink-700 bg-ink-900 px-2 py-1 text-[11px] text-warm-400">
               {t('ai.form.scopeAustralia', { count: regionCount })}
             </div>
           ) : baseMap === 'uk' ? (
-            <div className="flex items-center rounded-lg border border-slate-800 bg-slate-900 px-2 py-1 text-[11px] text-slate-300">
+            <div className="flex items-center border border-ink-700 bg-ink-900 px-2 py-1 text-[11px] text-warm-400">
               {t('ai.form.scopeUk', { count: regionCount })}
             </div>
           ) : baseMap === 'mexico' ? (
-            <div className="flex items-center rounded-lg border border-slate-800 bg-slate-900 px-2 py-1 text-[11px] text-slate-300">
+            <div className="flex items-center border border-ink-700 bg-ink-900 px-2 py-1 text-[11px] text-warm-400">
               {t('ai.form.scopeMexico', { count: regionCount })}
             </div>
           ) : baseMap === 'india' ? (
-            <div className="flex items-center rounded-lg border border-slate-800 bg-slate-900 px-2 py-1 text-[11px] text-slate-300">
+            <div className="flex items-center border border-ink-700 bg-ink-900 px-2 py-1 text-[11px] text-warm-400">
               {t('ai.form.scopeIndia', { count: regionCount })}
             </div>
           ) : baseMap === 'russia' ? (
-            <div className="flex items-center rounded-lg border border-slate-800 bg-slate-900 px-2 py-1 text-[11px] text-slate-300">
+            <div className="flex items-center border border-ink-700 bg-ink-900 px-2 py-1 text-[11px] text-warm-400">
               {t('ai.form.scopeRussia', { count: regionCount })}
             </div>
           ) : baseMap === 'italy' ? (
-            <div className="flex items-center rounded-lg border border-slate-800 bg-slate-900 px-2 py-1 text-[11px] text-slate-300">
+            <div className="flex items-center border border-ink-700 bg-ink-900 px-2 py-1 text-[11px] text-warm-400">
               {t('ai.form.scopeItaly', { count: regionCount })}
             </div>
           ) : baseMap === 'japan' ? (
-            <div className="flex items-center rounded-lg border border-slate-800 bg-slate-900 px-2 py-1 text-[11px] text-slate-300">
+            <div className="flex items-center border border-ink-700 bg-ink-900 px-2 py-1 text-[11px] text-warm-400">
               {t('ai.form.scopeJapan', { count: regionCount })}
             </div>
           ) : baseMap === 'south_africa' ? (
-            <div className="flex items-center rounded-lg border border-slate-800 bg-slate-900 px-2 py-1 text-[11px] text-slate-300">
+            <div className="flex items-center border border-ink-700 bg-ink-900 px-2 py-1 text-[11px] text-warm-400">
               {t('ai.form.scopeSouthAfrica', { count: regionCount })}
             </div>
           ) : baseMap === 'europe' ? (
-            <div className="flex items-center rounded-lg border border-slate-800 bg-slate-900 px-2 py-1 text-[11px] text-slate-300">
+            <div className="flex items-center border border-ink-700 bg-ink-900 px-2 py-1 text-[11px] text-warm-400">
               {t('ai.form.scopeEurope', { count: regionCount })}
             </div>
           ) : baseMap === 'south_america' ? (
-            <div className="flex items-center rounded-lg border border-slate-800 bg-slate-900 px-2 py-1 text-[11px] text-slate-300">
+            <div className="flex items-center border border-ink-700 bg-ink-900 px-2 py-1 text-[11px] text-warm-400">
               {t('ai.form.scopeSouthAmerica', { count: regionCount })}
             </div>
           ) : baseMap === 'north_america' ? (
-            <div className="flex items-center rounded-lg border border-slate-800 bg-slate-900 px-2 py-1 text-[11px] text-slate-300">
+            <div className="flex items-center border border-ink-700 bg-ink-900 px-2 py-1 text-[11px] text-warm-400">
               {t('ai.form.scopeNorthAmerica', { count: regionCount })}
             </div>
           ) : baseMap === 'caribbean' ? (
-            <div className="flex items-center rounded-lg border border-slate-800 bg-slate-900 px-2 py-1 text-[11px] text-slate-300">
+            <div className="flex items-center border border-ink-700 bg-ink-900 px-2 py-1 text-[11px] text-warm-400">
               {t('ai.form.scopeCaribbean', { count: regionCount })}
             </div>
           ) : baseMap === 'africa' ? (
-            <div className="flex items-center rounded-lg border border-slate-800 bg-slate-900 px-2 py-1 text-[11px] text-slate-300">
+            <div className="flex items-center border border-ink-700 bg-ink-900 px-2 py-1 text-[11px] text-warm-400">
               {t('ai.form.scopeAfrica', { count: regionCount })}
             </div>
           ) : baseMap === 'asia' ? (
-            <div className="flex items-center rounded-lg border border-slate-800 bg-slate-900 px-2 py-1 text-[11px] text-slate-300">
+            <div className="flex items-center border border-ink-700 bg-ink-900 px-2 py-1 text-[11px] text-warm-400">
               {t('ai.form.scopeAsia', { count: regionCount })}
             </div>
           ) : baseMap === 'middle_east' ? (
-            <div className="flex items-center rounded-lg border border-slate-800 bg-slate-900 px-2 py-1 text-[11px] text-slate-300">
+            <div className="flex items-center border border-ink-700 bg-ink-900 px-2 py-1 text-[11px] text-warm-400">
               {t('ai.form.scopeMiddleEast', { count: regionCount })}
             </div>
           ) : baseMap === 'oceania' ? (
-            <div className="flex items-center rounded-lg border border-slate-800 bg-slate-900 px-2 py-1 text-[11px] text-slate-300">
+            <div className="flex items-center border border-ink-700 bg-ink-900 px-2 py-1 text-[11px] text-warm-400">
               {t('ai.form.scopeOceania', { count: regionCount })}
             </div>
           ) : (
@@ -338,7 +338,7 @@ export function AiPromptForm() {
               value={s.scope}
               disabled={s.isGenerating}
               onChange={(e) => s.setScope(e.target.value as 'countries' | 'all_regions')}
-              className="rounded-lg border border-slate-800 bg-slate-900 px-2 py-1 text-[11px] text-slate-200 focus:border-emerald-400 focus:outline-none"
+              className="field px-2 py-1 text-[11px]"
             >
               <option value="countries">{t('ai.form.scopeCountries')}</option>
               <option value="all_regions">{t('ai.form.scopeAllRegions')}</option>
@@ -349,7 +349,7 @@ export function AiPromptForm() {
             aria-label={t('ai.form.displayModeAria')}
             value={s.displayMode}
             onChange={(e) => s.setDisplayMode(e.target.value as 'realtime' | 'loading_screen')}
-            className="rounded-lg border border-slate-800 bg-slate-900 px-2 py-1 text-[11px] text-slate-200 focus:border-emerald-400 focus:outline-none"
+            className="field px-2 py-1 text-[11px]"
           >
             <option value="realtime">{t('ai.form.displayRealtime')}</option>
             <option value="loading_screen">{t('ai.form.displayLoadingScreen')}</option>
@@ -357,18 +357,18 @@ export function AiPromptForm() {
         </div>
 
         {baseMap === 'us_states' && (
-          <fieldset className="rounded-xl border border-slate-800 bg-slate-950/80 p-2">
-            <legend className="flex items-center gap-1 px-1 text-[10px] font-semibold tracking-wide text-slate-500 uppercase">
-              <Flag className="h-3 w-3 text-emerald-400" />
+          <fieldset className="border border-ink-700 bg-ink-900 p-2">
+            <legend className="flex items-center gap-1 px-1 text-[10px] font-bold tracking-[0.14em] text-warm-400 uppercase">
+              <Flag className="h-3 w-3 text-mean-300" />
               {t('ai.form.territoriesHeading')}
             </legend>
-            <label className="flex cursor-pointer items-center gap-1.5 text-[11px] text-slate-300">
+            <label className="flex cursor-pointer items-center gap-1.5 text-[11px] text-paper-muted">
               <input
                 type="checkbox"
                 checked={usTerritories}
                 disabled={s.isGenerating}
                 onChange={(e) => updateDisplay({ showUsTerritories: e.target.checked })}
-                className="h-3.5 w-3.5 accent-emerald-500"
+                className="h-3.5 w-3.5 accent-mean-500"
               />
               <span title={t('ai.form.territoriesHint')}>{t('ai.form.territories')}</span>
             </label>
@@ -376,20 +376,20 @@ export function AiPromptForm() {
         )}
 
         {(baseMap === 'world' || baseMap === 'europe') && (
-          <fieldset className="rounded-xl border border-slate-800 bg-slate-950/80 p-2">
-            <legend className="flex items-center gap-1 px-1 text-[10px] font-semibold tracking-wide text-slate-500 uppercase">
-              <Flag className="h-3 w-3 text-emerald-400" />
+          <fieldset className="border border-ink-700 bg-ink-900 p-2">
+            <legend className="flex items-center gap-1 px-1 text-[10px] font-bold tracking-[0.14em] text-warm-400 uppercase">
+              <Flag className="h-3 w-3 text-mean-300" />
               {t('ai.form.breakUpHeading')}
             </legend>
             <div className="grid grid-cols-2 gap-x-2 gap-y-1 text-[11px]">
               {visibleBreakUpOptions.map(({ id, labelKey, hintKey, checked, onChange }) => (
-                <label key={id} className="flex cursor-pointer items-center gap-1.5 text-slate-300">
+                <label key={id} className="flex cursor-pointer items-center gap-1.5 text-paper-muted">
                   <input
                     type="checkbox"
                     checked={checked}
                     disabled={s.isGenerating}
                     onChange={(e) => onChange(e.target.checked)}
-                    className="h-3.5 w-3.5 accent-emerald-500"
+                    className="h-3.5 w-3.5 accent-mean-500"
                   />
                   <span title={t(hintKey)}>{t(labelKey)}</span>
                 </label>
@@ -399,7 +399,7 @@ export function AiPromptForm() {
         )}
 
         <p
-          className={`text-[10px] ${overRegionLimit ? 'font-semibold text-amber-300' : 'text-slate-500'}`}
+          className={`text-[10px] ${overRegionLimit ? 'font-semibold text-amber-300' : 'text-warm-400'}`}
         >
           {t('ai.form.regionBudget', { count: regionCount, limit: AI_REGION_LIMIT })}
         </p>
@@ -407,7 +407,7 @@ export function AiPromptForm() {
         {overRegionLimit && (
           <div
             role="alert"
-            className="flex items-start gap-2 rounded-lg border border-amber-500/40 bg-amber-500/10 p-2.5 text-[11px] text-amber-200"
+            className="flex items-start gap-2 border border-amber-500/40 bg-amber-500/10 p-2.5 text-[11px] text-amber-200"
           >
             <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-400" />
             <span>
@@ -427,7 +427,7 @@ export function AiPromptForm() {
             disabled={
               s.isGenerating || s.prompt.trim().length < 3 || overRegionLimit
             }
-            className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-emerald-500 to-green-500 px-3 py-2 text-xs font-bold text-slate-950 shadow-md transition hover:brightness-110 disabled:opacity-45"
+            className="btn btn-primary flex-1 px-3 py-2"
           >
             {s.isGenerating ? (
               <>
@@ -494,7 +494,7 @@ export function AiPromptForm() {
               type="button"
               onClick={s.cancelGeneration}
               title={t('ai.form.stopHint')}
-              className="inline-flex items-center gap-1 rounded-xl border border-red-500/40 bg-red-500/15 px-3 py-2 text-xs font-semibold text-red-200 hover:bg-red-500/25"
+              className="btn btn-danger px-3 py-2"
             >
               <Square className="h-3 w-3 fill-current" />
               {t('common.stop')}

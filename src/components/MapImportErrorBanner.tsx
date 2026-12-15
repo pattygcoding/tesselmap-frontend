@@ -20,7 +20,7 @@ export function MapImportErrorBanner({ message, onDismiss }: MapImportErrorBanne
         onClick={onDismiss}
         aria-label={t('common.dismiss')}
         title={t('common.dismiss')}
-        className="flex h-6 w-6 shrink-0 items-center justify-center rounded text-red-300 transition hover:bg-red-500/20 hover:text-red-100 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-red-300"
+        className="btn btn-ghost h-6 w-6 shrink-0 p-0 text-red-300 hover:bg-red-500/20 hover:text-red-100"
       >
         <X className="h-3.5 w-3.5" />
       </button>

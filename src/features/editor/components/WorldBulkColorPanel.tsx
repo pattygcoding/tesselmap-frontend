@@ -70,15 +70,13 @@ export function WorldBulkColorPanel({
   };
 
   return (
-    <section className="rounded-xl border border-slate-800 bg-slate-900/50 p-2.5">
+    <section className="border border-ink-700 bg-ink-900 p-2.5">
       <div className="flex items-center justify-between gap-2">
-        <h3 className="text-[10px] font-bold tracking-wider text-slate-400 uppercase">
-          {t('editor.countries.bulkHeading')}
-        </h3>
+        <h3 className="micro-label">{t('editor.countries.bulkHeading')}</h3>
         {targetCategory && (
-          <span className="inline-flex min-w-0 items-center gap-1.5 text-[10px] text-slate-400">
+          <span className="inline-flex min-w-0 items-center gap-1.5 text-[10px] text-warm-400">
             <span
-              className="h-2.5 w-2.5 shrink-0 rounded-sm ring-1 ring-white/20"
+              className="h-2.5 w-2.5 shrink-0 ring-1 ring-ink-600"
               style={{ backgroundColor: targetCategory.color }}
             />
             <span className="truncate">{targetCategory.label || t('common.untitled')}</span>
@@ -97,7 +95,7 @@ export function WorldBulkColorPanel({
           }
         }}
         aria-label={t('editor.countries.bulkScopeAria')}
-        className="mt-2 w-full rounded-lg border border-slate-800 bg-slate-950 px-2 py-1.5 text-xs text-slate-100 focus:border-emerald-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-300"
+        className="field mt-2"
       >
         <option value="all">
           {t('editor.countries.bulkSelectAll')} ({catalog.length})
@@ -114,7 +112,7 @@ export function WorldBulkColorPanel({
         disabled={!targetCategory || scopedRegionIds.length === 0}
         onClick={apply}
         title={applyHint}
-        className="mt-2 inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-emerald-500 px-2.5 py-1.5 text-[11px] font-bold text-slate-950 transition hover:bg-emerald-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-300 disabled:cursor-not-allowed disabled:bg-slate-800 disabled:text-slate-500"
+        className="btn btn-primary mt-2 w-full px-2.5 py-1.5 text-[11px] disabled:bg-ink-800 disabled:text-warm-500 disabled:opacity-100"
       >
         <Paintbrush className="h-3.5 w-3.5" />
         {applyLabel}

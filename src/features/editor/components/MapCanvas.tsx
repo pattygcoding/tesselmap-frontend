@@ -145,9 +145,9 @@ export function MapCanvas({ geometry, focusRequest }: MapCanvasProps) {
                     y={territory.frame.y}
                     width={territory.frame.width}
                     height={territory.frame.height}
-                    rx={8}
+                    rx={0}
                     fill="none"
-                    stroke="#475569"
+                    stroke="#3B475C"
                     strokeWidth={1}
                     strokeDasharray="4 4"
                     pointerEvents="none"
@@ -158,7 +158,7 @@ export function MapCanvas({ geometry, focusRequest }: MapCanvasProps) {
                     textAnchor="middle"
                     fontSize={11}
                     fontWeight={600}
-                    fill="#CBD5E1"
+                    fill="#B9B5A9"
                     pointerEvents="none"
                   >
                     {territory.name}
@@ -211,12 +211,12 @@ export function MapCanvas({ geometry, focusRequest }: MapCanvasProps) {
         )}
       </svg>
 
-      <div className="absolute right-4 bottom-4 z-10 flex flex-col gap-1 rounded-xl border border-slate-700/80 bg-slate-950/85 p-1.5 shadow-lg backdrop-blur-md">
+      <div className="absolute right-4 bottom-4 z-10 flex flex-col gap-1 border border-ink-600 bg-ink-950/90 p-1 shadow-lg backdrop-blur-md">
         <button
           type="button"
           onClick={() => zoomBy(1.45)}
           title={t('editor.map.zoomIn')}
-          className="rounded-lg p-1.5 text-slate-200 hover:bg-slate-800"
+          className="btn btn-ghost p-1.5"
         >
           <Plus className="h-4 w-4" />
         </button>
@@ -224,7 +224,7 @@ export function MapCanvas({ geometry, focusRequest }: MapCanvasProps) {
           type="button"
           onClick={() => zoomBy(1 / 1.45)}
           title={t('editor.map.zoomOut')}
-          className="rounded-lg p-1.5 text-slate-200 hover:bg-slate-800"
+          className="btn btn-ghost p-1.5"
         >
           <Minus className="h-4 w-4" />
         </button>
@@ -232,7 +232,7 @@ export function MapCanvas({ geometry, focusRequest }: MapCanvasProps) {
           type="button"
           onClick={resetView}
           title={t('editor.map.resetView')}
-          className="rounded-lg p-1.5 text-slate-200 hover:bg-slate-800"
+          className="btn btn-ghost p-1.5"
         >
           <Crosshair className="h-4 w-4" />
         </button>

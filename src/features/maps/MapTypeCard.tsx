@@ -1,49 +1,40 @@
-import { type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { ArrowRight, Globe2 } from 'lucide-react';
-import {
-  MAP_VIEWBOX_HEIGHT,
-  MAP_VIEWBOX_WIDTH,
-  useWorldGeometry,
-} from '../../geo/useWorldGeometry';
-import type { BaseMapId, ProjectionId } from '../../lib/contract/mapContract';
-import { isCountyBaseMap, isTerritoryBaseMap } from '../../geo/usCounties';
-import { NO_SUBDIVISIONS } from '../../lib/subdivisions';
+import type { BaseMapId } from '../../lib/contract/mapContract';
 import { t } from '../../i18n';
 
-/** Shared preview and card used by the map gallery and the county gallery subpage. */
+/**
+ * Gallery preview for a base map. Static JPEGs live in public/previews and are captured from
+ * the live projection, so gallery cards never fetch topology or mount the geometry pipeline.
+ */
 export function MapPreview({ baseMap, ariaLabel }: { baseMap: BaseMapId; ariaLabel: string }) {
-  const projection: ProjectionId = isTerritoryBaseMap(baseMap)
-    ? 'mercator'
-    : baseMap === 'us_states' || isCountyBaseMap(baseMap)
-      ? 'albersUsa'
-      : 'naturalEarth1';
-  const { geometry } = useWorldGeometry(projection, NO_SUBDIVISIONS, baseMap);
+  const [failed, setFailed] = useState(false);
 
   return (
-    <div className="relative border-b border-slate-800 bg-[#07130D]">
-      {geometry ? (
-        <svg
-          viewBox={`0 0 ${MAP_VIEWBOX_WIDTH} ${MAP_VIEWBOX_HEIGHT}`}
+    <div
+      className="relative border-b border-ink-700 bg-[#07130D]"
+      data-preview-base-map={baseMap}
+    >
+      {failed ? (
+        <div
           role="img"
           aria-label={ariaLabel}
-          className="h-44 w-full"
+          className="flex h-44 w-full items-center justify-center"
         >
-          <g fill="#94A3B8" stroke="#0B1220" strokeWidth={0.7} strokeLinejoin="round">
-            {geometry.countries.map((country) => (
-              <path key={country.iso3} d={country.d} />
-            ))}
-            {geometry.subdivisions.map((subdivision) => (
-              <path key={subdivision.iso3} d={subdivision.d} />
-            ))}
-          </g>
-          {geometry.microstatePins.map((pin) => (
-            <circle key={pin.iso3} cx={pin.x} cy={pin.y} r={1.4} fill="#CBD5E1" />
-          ))}
-        </svg>
-      ) : (
-        <div className="flex h-44 items-center justify-center">
-          <Globe2 className="h-8 w-8 animate-pulse text-slate-700" />
+          <Globe2 className="h-8 w-8 text-ink-600" aria-hidden="true" />
         </div>
+      ) : (
+        <img
+          src={`${import.meta.env.BASE_URL}previews/${baseMap}.jpg`}
+          alt={ariaLabel}
+          width={720}
+          height={384}
+          loading="lazy"
+          decoding="async"
+          draggable={false}
+          className="h-44 w-full object-contain select-none"
+          onError={() => setFailed(true)}
+        />
       )}
     </div>
   );
@@ -52,46 +43,88 @@ export function MapPreview({ baseMap, ariaLabel }: { baseMap: BaseMapId; ariaLab
 interface MapTypeCardProps {
   preview: ReactNode;
   name: string;
-  meta: string;
   description: string;
   actionLabel: string;
   onOpen: () => void;
+  /** ISO 3166-1 alpha-2 code for single-country maps; omitted for regional/global maps. */
+  flagCode?: string;
   /** Cards are h2 on flat sub-galleries and h3 under the gallery's continent sections. */
   headingLevel?: 2 | 3;
+}
+
+/**
+ * Map identity badge. Country maps show their flag from the flag-icons set used on PG-Website;
+ * regional and world maps show a globe. Decorative: the heading names the map, and a failed flag
+ * request falls back to the globe.
+ */
+function MapFlagBadge({ flagCode }: { flagCode?: string }) {
+  const [flagFailed, setFlagFailed] = useState(false);
+  const code = flagCode?.toLowerCase();
+  const frameClass =
+    'inline-flex h-6 w-8 shrink-0 items-center justify-center overflow-hidden border border-ink-700 bg-ink-950';
+
+  if (code && !flagFailed) {
+    return (
+      <span className={frameClass} aria-hidden="true">
+        <img
+          src={`https://cdn.jsdelivr.net/gh/lipis/flag-icons/flags/4x3/${code}.svg`}
+          alt=""
+          width={32}
+          height={24}
+          loading="lazy"
+          decoding="async"
+          draggable={false}
+          className="h-full w-full object-cover"
+          onError={() => setFlagFailed(true)}
+        />
+      </span>
+    );
+  }
+
+  return (
+    <span className={frameClass} aria-hidden="true">
+      <Globe2 className="h-3.5 w-3.5 text-mean-300" aria-hidden="true" />
+    </span>
+  );
 }
 
 export function MapTypeCard({
   preview,
   name,
-  meta,
   description,
   actionLabel,
   onOpen,
+  flagCode,
   headingLevel = 2,
 }: MapTypeCardProps) {
   const Heading = headingLevel === 3 ? 'h3' : 'h2';
   return (
-    <article className="flex flex-col overflow-hidden rounded-2xl border border-slate-800 bg-slate-900/60">
+    <article className="group relative flex flex-col overflow-hidden border border-ink-700 bg-ink-900 transition-colors hover:border-ink-600 has-[button:focus-visible]:outline-2 has-[button:focus-visible]:outline-offset-2 has-[button:focus-visible]:outline-mean-400">
       {preview}
-      <div className="flex flex-1 flex-col gap-3 p-4">
-        <div className="flex items-start justify-between gap-2">
-          <div>
-            <Heading className="text-sm font-bold text-white">{name}</Heading>
-            <p className="mt-0.5 text-[11px] text-slate-400">{meta}</p>
+      <div className="flex flex-1 flex-col gap-2.5 p-3.5">
+        <div className="flex items-center justify-between gap-2">
+          <div className="min-w-0">
+            <Heading className="truncate text-sm font-bold tracking-[-0.01em] text-paper">{name}</Heading>
           </div>
-          <span className="shrink-0 rounded-full border border-emerald-400/30 bg-emerald-400/10 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-300">
-            {t('maps.available')}
-          </span>
+          <MapFlagBadge flagCode={flagCode} />
         </div>
-        <p className="text-xs leading-relaxed text-slate-400">{description}</p>
+        <p className="text-xs leading-relaxed text-warm-400">{description}</p>
+        <div className="mt-auto flex items-center gap-2">
+          <span className="chip chip-accent shrink-0">{t('maps.available')}</span>
+        </div>
+        <span
+          aria-hidden="true"
+          className="btn btn-outline pointer-events-none w-full justify-between px-2.5 py-2 text-[11px] tracking-[0.08em] uppercase group-hover:border-mean-500/70 group-hover:bg-mean-500/10 group-hover:text-mean-200"
+        >
+          {actionLabel}
+          <ArrowRight className="h-3.5 w-3.5 shrink-0" />
+        </span>
         <button
           type="button"
           onClick={onOpen}
-          className="mt-auto inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-emerald-500 px-3 py-2 text-xs font-bold text-slate-950 transition hover:bg-emerald-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-300"
-        >
-          {actionLabel}
-          <ArrowRight className="h-3.5 w-3.5" />
-        </button>
+          aria-label={actionLabel}
+          className="absolute inset-0 z-10 cursor-pointer focus-visible:outline-none"
+        />
       </div>
     </article>
   );

@@ -2,11 +2,11 @@ import { readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
+import { geoPath } from 'd3-geo';
 import { feature } from 'topojson-client';
 import type { GeometryCollection, Topology } from 'topojson-specification';
 import type { FeatureCollection, Geometry } from 'geojson';
 import {
-  ASIA_MAP_FRAME,
   ASIA_MICROSTATE_IDS,
   ASIA_REGION_COUNT,
   ASIA_REGION_IDS,
@@ -17,6 +17,7 @@ import {
   MAP_PADDING,
   MAP_VIEWBOX_HEIGHT,
   MAP_VIEWBOX_WIDTH,
+  createWorldProjection,
   projectWorldGeometry,
   type CountryFeatureProperties,
 } from '../geo/useWorldGeometry';
@@ -97,10 +98,23 @@ describe('Asia base map', () => {
     expect(bundle.labelCandidates).toHaveLength(52);
   });
 
-  it('frames the Levant through the Bering Strait and Siberia', () => {
-    expect(ASIA_MAP_FRAME.west).toBeLessThanOrEqual(26);
-    expect(ASIA_MAP_FRAME.east).toBeGreaterThanOrEqual(179);
-    expect(ASIA_MAP_FRAME.south).toBeLessThanOrEqual(-11);
-    expect(ASIA_MAP_FRAME.north).toBeGreaterThanOrEqual(81);
+  it('fits the region shapes to the viewport instead of a wide empty frame', () => {
+    const asiaFc = buildAsiaFeatureCollection(worldFc);
+    const projection = createWorldProjection(
+      'naturalEarth1',
+      asiaFc,
+      MAP_VIEWBOX_WIDTH,
+      MAP_VIEWBOX_HEIGHT,
+      MAP_PADDING,
+      false,
+      ASIA_PROJECT_OPTIONS,
+    );
+    const bounds = geoPath(projection).bounds(asiaFc);
+    const width = bounds[1][0] - bounds[0][0];
+    const height = bounds[1][1] - bounds[0][1];
+    // The region fills the padded viewport height; the old rectangular frame left it at ~66%.
+    expect(height).toBeGreaterThan((MAP_VIEWBOX_HEIGHT - MAP_PADDING * 2) * 0.95);
+    expect(width).toBeGreaterThan(MAP_VIEWBOX_WIDTH * 0.55);
+    expect(width).toBeLessThanOrEqual(MAP_VIEWBOX_WIDTH - MAP_PADDING * 2 + 1);
   });
 });

@@ -115,21 +115,19 @@ export function ColorGradientPicker({ value, onChange, onClose }: ColorGradientP
 
   return (
     <div
-      className="mt-2 space-y-2 rounded-lg border border-slate-700 bg-slate-950/95 p-2.5"
+      className="mt-2 space-y-2 border border-ink-600 bg-ink-900 p-2.5"
       onClick={(e) => e.stopPropagation()}
     >
       <div className="flex items-center justify-between gap-2">
-        <span className="text-[10px] font-bold tracking-wider text-slate-400 uppercase">
-          {t('editor.colorPicker.heading')}
-        </span>
+        <span className="micro-label">{t('editor.colorPicker.heading')}</span>
         <div className="flex items-center gap-1.5">
-          <span className="font-mono text-[10px] text-slate-300">{currentHex}</span>
+          <span className="font-mono text-[10px] text-paper-muted">{currentHex}</span>
           <button
             type="button"
             onClick={onClose}
             aria-label={t('editor.colorPicker.close')}
             title={t('editor.colorPicker.close')}
-            className="rounded p-0.5 text-slate-400 transition hover:bg-slate-800 hover:text-slate-100"
+            className="btn btn-ghost p-0.5"
           >
             <X className="h-3 w-3" />
           </button>
@@ -149,7 +147,7 @@ export function ColorGradientPicker({ value, onChange, onClose }: ColorGradientP
           brightness: Math.round(hsv.v * 100),
           hex: currentHex,
         })}
-        className="relative h-28 w-full touch-none overflow-hidden rounded-md ring-1 ring-white/15 focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:outline-none"
+        className="relative h-28 w-full touch-none overflow-hidden ring-1 ring-ink-600 focus-visible:ring-2 focus-visible:ring-mean-400 focus-visible:outline-none"
         style={{ backgroundColor: hsvToHex({ h: hsv.h, s: 1, v: 1 }) }}
         onPointerDown={(e) => {
           e.preventDefault();
@@ -173,7 +171,7 @@ export function ColorGradientPicker({ value, onChange, onClose }: ColorGradientP
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-white to-transparent" />
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black to-transparent" />
         <span
-          className="pointer-events-none absolute h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white shadow-[0_0_0_1px_rgba(15,23,42,0.8)]"
+          className="pointer-events-none absolute h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white shadow-[0_0_0_1px_rgba(11,15,25,0.9)]"
           style={{ left: svCursorLeft, top: svCursorTop }}
         />
       </div>
@@ -187,7 +185,7 @@ export function ColorGradientPicker({ value, onChange, onClose }: ColorGradientP
         aria-valuemax={360}
         aria-valuenow={Math.round(hsv.h)}
         aria-valuetext={t('editor.colorPicker.hueValue', { hue: Math.round(hsv.h), hex: currentHex })}
-        className="relative h-3 w-full touch-none cursor-pointer rounded-full ring-1 ring-white/15 focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:outline-none"
+        className="relative h-3 w-full touch-none cursor-pointer ring-1 ring-ink-600 focus-visible:ring-2 focus-visible:ring-mean-400 focus-visible:outline-none"
         style={{ background: HUE_GRADIENT }}
         onPointerDown={(e) => {
           e.preventDefault();
@@ -209,13 +207,13 @@ export function ColorGradientPicker({ value, onChange, onClose }: ColorGradientP
         onKeyDown={onHueKeyDown}
       >
         <span
-          className="pointer-events-none absolute top-1/2 h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white shadow-[0_0_0_1px_rgba(15,23,42,0.8)]"
+          className="pointer-events-none absolute top-1/2 h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white shadow-[0_0_0_1px_rgba(11,15,25,0.9)]"
           style={{ left: hueCursorLeft }}
         />
       </div>
 
       <label className="flex items-center gap-2">
-        <span className="shrink-0 text-[10px] text-slate-400">{t('editor.colorPicker.hex')}</span>
+        <span className="shrink-0 text-[10px] text-warm-400">{t('editor.colorPicker.hex')}</span>
         <input
           type="text"
           value={hexText}
@@ -229,15 +227,13 @@ export function ColorGradientPicker({ value, onChange, onClose }: ColorGradientP
               commitHex();
             }
           }}
-          className="min-w-0 flex-1 rounded-md border border-slate-700 bg-slate-900 px-2 py-1 font-mono text-[11px] text-slate-100 focus:border-emerald-400 focus:outline-none"
+          className="field min-w-0 flex-1 px-2 py-1 font-mono text-[11px]"
         />
       </label>
 
       {recentColors.length > 0 && (
         <div className="space-y-1">
-          <span className="block text-[10px] font-semibold tracking-wider text-slate-500 uppercase">
-            {t('editor.colorPicker.recent')}
-          </span>
+          <span className="micro-label block">{t('editor.colorPicker.recent')}</span>
           <div className="flex flex-wrap gap-1">
             {recentColors.map((color) => (
               <button
@@ -246,10 +242,10 @@ export function ColorGradientPicker({ value, onChange, onClose }: ColorGradientP
                 onClick={() => applyHsv(hexToHsv(color), true)}
                 aria-label={t('editor.legend.swatchAria', { color })}
                 title={color}
-                className={`h-4 w-4 rounded-full transition hover:scale-110 ${
+                className={`h-4 w-4 transition hover:scale-110 ${
                   currentHex === color
-                    ? 'ring-2 ring-white ring-offset-1 ring-offset-slate-950'
-                    : 'ring-1 ring-white/20'
+                    ? 'ring-2 ring-paper ring-offset-1 ring-offset-ink-900'
+                    : 'ring-1 ring-ink-600'
                 }`}
                 style={{ backgroundColor: color }}
               />

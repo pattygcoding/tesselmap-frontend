@@ -28,45 +28,57 @@ one with a rule that can be reviewed.
 
 ## 1. TesselMap baseline (use these, don't invent near-duplicates)
 
-The app is a dark, dense editor. The palette is already established; extend it, don't fork it.
+The app is a dark, dense editor styled after the Takeoff Engine shell: ink-navy surfaces, warm paper
+neutrals, Segoe UI, square chrome, thin rules, uppercase micro-labels, and show-all-states
+type. The single brand accent is North Texas green (UNT Mean Green `#00853E`) where Takeoff Engine
+uses blue. Tokens live in `src/index.css` (`ink-*`, `paper-*`, `warm-*`, `mean-*`) with shared
+classes (`.btn`, `.field`, `.chip`, `.eyebrow`, `.micro-label`). Extend them, don't fork them.
+Gallery cards render static JPEG previews from `public/previews/` and must not mount the live
+geometry pipeline.
 
 ### 1.1 Color tokens
 
 | Role | Token | Notes |
 | :--- | :--- | :--- |
-| App background | `bg-slate-950` (`#020617`) / map ocean `#07130D` | Never pure black; never a second near-black |
-| Sidebar / panel surface | `bg-slate-900/95` | One surface step above the app |
-| Card / inset surface | `bg-slate-900/70`, `bg-slate-950/80` | Choose fill *or* border, not both plus shadow |
-| Default border | `border-slate-800` | 1 px, no colored glow |
-| Emphasis border | `border-slate-700` | Hover / active containers |
-| Primary text | `text-slate-100`, `text-white` for headings only | |
-| Secondary text | `text-slate-300` | |
-| Muted text | `text-slate-400` | Must still hit 4.5:1 on `slate-950` |
-| Faint text / placeholder | `text-slate-500` | Never used for essential information |
-| Accent | `emerald-400 #34D399`, `emerald-500 #10B981`, hover `emerald-300` | The only brand accent |
-| Brand gradient | `from-emerald-500 to-green-500` | Brand mark, favicon, one primary CTA. Nothing else |
-| Success | `emerald-400` | Semantic only; shares the accent hue family, never decorative |
-| Warning | `amber-400` | Semantic only |
-| Danger / destructive | `red-500` (`bg-red-500/15`, `text-red-200` on dark) | Semantic only |
+| App background | `bg-ink-950` (`#0B0F19`) / map ocean `#07130D` | Never pure black; never a second near-black |
+| Sidebar / panel surface | `bg-ink-900` (`#111827`) | One surface step above the app |
+| Field / raised surface | `bg-ink-800` (`#2A3446`) | Inputs, selects, textareas via `.field` |
+| Hover fill step | `bg-ink-850` | Row and ghost-button hover |
+| Default border | `border-ink-700` (`#3B475C`) | 1 px, no colored glow |
+| Emphasis border | `border-ink-600` | Hover / active containers |
+| Primary text | `text-paper` (`#F2F0E9`), `text-paper-dim` (`#E5E7EB`) | Warm off-white, not pure white |
+| Secondary text | `text-paper-muted` (`#B9B5A9`) | Form labels |
+| Muted text | `text-warm-400` (`#A3A29A`) | Takeoff Engine warm gray; hits 4.5:1 on `ink-950` and `ink-900` |
+| Faint text / placeholder | `text-warm-500` (`#8A8880`) | Never used for essential information; field placeholders use `warm-400` |
+| Accent | `mean-500 #00853E` solid fills, `mean-600` hover, `mean-300 #63C393` accent text/icons on dark, `mean-200` chip text | North Texas green; the only brand accent |
+| Brand mark | Solid square `bg-mean-500` + `text-white` icon | Favicon + brand tile; no gradient |
+| Success | `mean-300` / `mean-400` | Semantic only; shares the accent hue family, never decorative |
+| Warning | `amber-300` / `amber-400` | Semantic only |
+| Danger / destructive | `red-500` (`bg-red-500/15`, `text-red-200`/`red-300` on dark) | Semantic only |
+
+**North Texas green:** `#00853E` is UNT Mean Green. On dark surfaces use `mean-300`/`mean-400` for
+text and icons; `mean-500` with white text is the solid call-to-action and brand tile fill.
 
 **Banned color families:** blue accents (`sky`, `blue`, `indigo`), `purple`, `violet`, `fuchsia`,
 `pink`, and `rose` used decoratively. Data colors the user chooses may use any hue.
 
 **Banned effects:** radial "aurora" blobs, `bg-clip-text` gradient text, neon text shadows, glows
-behind hero content, animated gradient borders, glassmorphism on more than two stacked layers.
+behind hero content, animated gradient borders, brand gradients on controls, glassmorphism on more
+than two stacked layers. (The color picker's saturation/hue tracks are functional gradients, not
+branding.)
 
 ### 1.2 Shape, spacing, type
 
 | Concern | Rule |
 | :--- | :--- |
-| Radius | `rounded-lg` (8 px) controls, `rounded-xl` (12 px) cards, `rounded-2xl` (16 px) overlays, `rounded-full` chips. No `rounded-3xl` on panels |
+| Radius | Square chrome: `rounded-none` (0 px) for buttons, cards, dialogs, tabs, chips. Inputs use `.field` with `rounded-lg` (8 px). Color swatches and picker handles follow their control. Never `rounded-3xl` |
 | Spacing | 4 px grid. Control padding 4-10 px, card padding 10-14 px, section gap 12-16 px. No `mt-[7px]` one-offs |
 | Control heights | 28 px compact icon buttons, 32 px standard, 36 px primary. Never mix within one row |
-| Type scale | 10 px uppercase micro-label (`tracking-wider`, slate-400), 11 px helper, 12 px control/body, 13-14 px section title, 18-20 px map title |
+| Typography | Segoe UI stack (`font-sans`); data/IDs/versions use `font-mono` + `tabular-nums`. Scale: 10-11 px uppercase micro-label (`.micro-label` warm-400, `.eyebrow` mean-300, `tracking-[0.14em]` to `[0.18em]`), 11 px helper, 12 px control/body, 13-14 px section title, 24-28 px page heading with negative tracking (-0.02em) |
 | Arbitrary type | Stop adding new `text-[13px]` / `text-[9px]`. If a step is missing, add a named utility instead of a one-off |
 | Numbers | `tabular-nums` in counters, progress, and the country checklist |
 | Elevation | Border-first. `shadow-lg`/`shadow-2xl` only on floating overlays (popovers, toasts, modals) |
-| Focus | `focus-visible:ring-2 ring-emerald-400 ring-offset-2 ring-offset-slate-950`. Never `outline-none` without a ring |
+| Focus | Global `:focus-visible` outline: 2 px solid `mean-400`, offset 2 px. Never `outline-none` without an equally visible treatment |
 | Motion | 120-200 ms `ease-out`; spinners only for indeterminate work; no bounce, float, or pulse decoration |
 
 ### 1.3 Iconography
@@ -87,12 +99,13 @@ behind hero content, animated gradient borders, glassmorphism on more than two s
 it was in the template.
 
 **Rules**
-- One accent: emerald green. The brand gradient (`emerald-500 → green-500`) and the favicon are the
-  only places a second green step appears.
-- Gradients: two stops, same hue family, at most 10% of the visible surface, never on text, never as a
-  background behind content.
-- Hover/pressed states use a solid shade step, not a second gradient.
+- One accent: North Texas green (`mean-500 #00853E` for solid fills, `mean-300` for accent text and
+  icons on dark). The favicon and brand tile are solid `mean-500` / `mean-400` squares, no gradient.
+- No gradients on buttons, headlines, borders, or disabled controls. Hover/pressed states use a
+  solid shade step. (The color picker's saturation and hue fields are functional gradients.)
 - Do not gradient a border of a card. Do not gradient a disabled control.
+- The Takeoff Engine shell is the reference: ink surfaces, warm paper text, square chrome, thin
+  rules, uppercase micro-labels, and Segoe UI. Scale it; do not decorate it.
 
 **Check:** cover the screen with your hand. If the gradient is what you remember, it is too loud.
 
@@ -102,7 +115,7 @@ it was in the template.
 does not sell anything.
 
 **Rules**
-- No decorative light sources. The background is flat `slate-950`.
+- No decorative light sources. The background is flat `bg-ink-950`.
 - Allowed "light": focus rings, hover fill steps, and one soft shadow on a floating surface.
 - Do not stack `backdrop-blur` more than two layers; blur over animated content is a repaint tax.
 - If a glow communicates state (e.g., a pulsing "live" dot), it must be paired with text.
@@ -195,10 +208,10 @@ should not read like a brochure)
 
 ### 3.3 App icons and favicons
 
-- The repo ships a branded `public/favicon.svg` (globe mark, emerald-to-green gradient on `#07130D`).
+- The repo ships a branded `public/favicon.svg` (square globe mark, `#2FA96D` on `#0B0F19`).
   Keep it; do not replace it with a framework default or an AI-generated raster.
-- Verify legibility at 16×16 and 32×32. No thin strokes below 2 px at 16 px, no text, no gradients with
-  more than two stops.
+- Verify legibility at 16×16 and 32×32. No thin strokes below 2 px at 16 px, no text, solid fills
+  only (no more than two stops if a gradient is ever required).
 - Provide a maskable icon if the app is ever installed; keep 24 px padding inside the safe zone.
 - Never ship default `vite.svg`, `react.svg`, or Lovable-style placeholder art.
 
@@ -307,15 +320,15 @@ slate text disappears on a dark panel, and maps are hover-only.
 | Icons, borders that carry meaning, focus rings, chart areas | 3:1 |
 | Disabled controls | exempt, but must still look disabled (opacity, not low contrast alone) |
 
-- `text-slate-400` on `slate-950` passes; `text-slate-500` is only for non-essential hints. If you need
-  a hint to understand a control, it is essential: use `slate-400`.
+- `text-warm-400` on `ink-950` and `ink-900` passes; `text-warm-500` is only for non-essential hints. If you need
+  a hint to understand a control, it is essential: use `warm-400`.
 - Never signal state with hue alone: pair with text, icon shape, or weight.
 - Do not use color to distinguish two categories that are otherwise identical in a legend.
 
 ### 5.2 Focus and keyboard
 
 - Every interactive element is reachable in DOM order; no `tabIndex` above 0.
-- Visible `:focus-visible` ring, 2 px, `emerald-400`, plus a `ring-offset` on dark surfaces.
+- Visible `:focus-visible` ring, 2 px, `mean-400`, plus a `ring-offset` on dark surfaces.
 - Do not remove outlines globally. If you customize, replace with an equally visible ring.
 - Dialogs and popovers: focus moves in on open, is trapped while open, returns to the trigger on close.
   `Escape` closes. A backdrop click closes only when it cannot lose data; otherwise confirm or ignore.
@@ -427,10 +440,10 @@ Each row is something that ships in vibe-coded UIs. The "do instead" column is t
 
 | Anti-pattern | Why it hurts | Do instead |
 | :--- | :--- | :--- |
-| Gradient text on headings | Reads as a template, breaks contrast unpredictably | Solid `slate-100` heading, one accent word at most |
+| Gradient text on headings | Reads as a template, breaks contrast unpredictably | Solid `text-paper` heading, one accent word at most |
 | Aurora/glow blobs behind content | Adds noise, tanks contrast, costs paint time | Flat background, hierarchy from type and spacing |
 | Glassmorphism on every panel | Blur stacks are expensive and reduce legibility | Opaque surfaces; blur only on floating overlays |
-| `rounded-3xl` on small cards | Oversized radius fights density | `rounded-xl` cards, `rounded-lg` controls |
+| `rounded-3xl` on small cards | Oversized radius fights density | Square chrome (`rounded-none`); 8 px inputs via `.field` |
 | Borders + fill + shadow on one card | Triple elevation cue, muddy edges | Pick one; default to border |
 | Mixed icon sets (lucide + emoji + PNG) | Visual noise, inconsistent stroke weights | lucide only, fixed sizes |
 | Decorative grid/dot/beam backgrounds | Screams "AI landing page" | Plain surface; separators only where needed |
@@ -578,7 +591,7 @@ multi-step or streaming interactions. Screenshots without the failing state are 
 - [ ] No string concatenation, no hard-coded dates, numbers, or pluralization by suffix.
 
 **Visual**
-- [ ] Slate neutrals + emerald accent + semantic colors only; no blue/purple/pink accents.
+- [ ] Ink/paper neutrals + North Texas green accent + semantic colors only; no blue/purple/pink accents; chrome is square.
 - [ ] No decorative glow, gradient text, glassmorphism stack, or neon palette.
 - [ ] Max two card nesting levels; one elevation strategy per surface.
 - [ ] Spacing on the 4 px grid; one control height per row; icon and text baselines aligned.
@@ -697,7 +710,7 @@ These exist today and are tolerated. New code must not add more of them.
 
 | Deviation | Where | Status |
 | :--- | :--- | :--- |
-| Primary CTA uses the emerald→green brand gradient | `AiPromptForm` | Allowed exception (brand + single CTA) |
+| Inputs keep 8 px radius while all other chrome is square | `.field` | Intentional; Takeoff Engine practice |
 | Dense micro-labels use `text-[10px]` / `text-[11px]` | Sidebar and overlays | Legacy; define a named scale step before adding a new arbitrary size |
 | `backdrop-blur` on floating overlays over the map | Loading overlay, tooltips | Accepted; do not add blur to static panels |
 | Physical spacing utilities (`left-*`, `right-*`) | Older components | Legacy; new code uses logical properties |

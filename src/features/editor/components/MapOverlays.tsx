@@ -39,11 +39,11 @@ export function MapOverlays({ geometry, tooltipPos }: MapOverlaysProps) {
     <>
       {display.showTitle && title.trim() && (
         <div className="pointer-events-none absolute inset-x-0 top-3 z-10 flex flex-col items-center px-6 text-center">
-          <h1 className="rounded-lg bg-slate-950/65 px-4 py-1 text-lg font-bold tracking-tight text-slate-50 shadow-sm backdrop-blur-sm sm:text-xl">
+          <h1 className="bg-ink-950/80 px-4 py-1 text-lg font-bold tracking-[-0.01em] text-paper backdrop-blur-sm sm:text-xl">
             {title}
           </h1>
           {display.showSubtitle && subtitle?.trim() && (
-            <p className="mt-1 rounded-md bg-slate-950/50 px-3 py-0.5 text-xs text-slate-300 backdrop-blur-sm sm:text-sm">
+            <p className="mt-1 bg-ink-950/70 px-3 py-0.5 text-xs text-warm-400 backdrop-blur-sm sm:text-sm">
               {subtitle}
             </p>
           )}
@@ -52,14 +52,14 @@ export function MapOverlays({ geometry, tooltipPos }: MapOverlaysProps) {
 
       {display.showLegend && legend.length > 0 && (
         <aside
-          className={`absolute z-10 max-h-72 w-60 overflow-y-auto rounded-xl border border-slate-700/80 bg-slate-950/88 p-3 shadow-xl backdrop-blur-md ${LEGEND_POSITION_CLASS[display.legendPosition]}`}
+          className={`absolute z-10 max-h-72 w-60 overflow-y-auto border border-ink-600 bg-ink-950/95 p-3 shadow-xl backdrop-blur-md ${LEGEND_POSITION_CLASS[display.legendPosition]}`}
           aria-label={t('editor.overlays.legendAria')}
         >
           <div className="mb-2 flex items-center justify-between">
-            <span className="text-[11px] font-bold tracking-wider text-slate-400 uppercase">
+            <span className="micro-label">
               {t('editor.overlays.legendHeading')}
             </span>
-            <span className="text-[10px] text-slate-500">{t('editor.overlays.legendHint')}</span>
+            <span className="text-[10px] text-warm-400">{t('editor.overlays.legendHint')}</span>
           </div>
           <ul className="space-y-1.5">
             {legend.map((cat) => {
@@ -69,14 +69,14 @@ export function MapOverlays({ geometry, tooltipPos }: MapOverlaysProps) {
                   <button
                     type="button"
                     onClick={() => setActiveCategoryId(cat.id)}
-                    className={`flex w-full items-center gap-2.5 rounded-lg px-2 py-1 text-left text-xs transition ${
+                    className={`flex w-full items-center gap-2.5 px-2 py-1 text-left text-xs transition ${
                       active
-                        ? 'bg-emerald-500/20 text-white ring-1 ring-emerald-400/60'
-                        : 'text-slate-200 hover:bg-slate-800/80'
+                        ? 'bg-mean-500/15 text-paper ring-1 ring-mean-500/50'
+                        : 'text-paper-dim hover:bg-ink-850'
                     }`}
                   >
                     <span
-                      className="h-3.5 w-3.5 shrink-0 rounded-sm ring-1 ring-white/25"
+                      className="h-3.5 w-3.5 shrink-0 ring-1 ring-white/25"
                       style={{ backgroundColor: cat.color }}
                     />
                     <span className="truncate font-medium">{cat.label || t('common.untitled')}</span>
@@ -89,35 +89,35 @@ export function MapOverlays({ geometry, tooltipPos }: MapOverlaysProps) {
       )}
 
       {display.showCaveat && caveat?.trim() && (
-        <div className="pointer-events-none absolute bottom-3 left-1/2 z-10 max-w-xl -translate-x-1/2 rounded-lg border border-slate-700/70 bg-slate-950/80 px-3 py-1 text-center text-[11px] text-slate-300 backdrop-blur-sm">
+        <div className="pointer-events-none absolute bottom-3 left-1/2 z-10 max-w-xl -translate-x-1/2 border border-ink-600 bg-ink-950/85 px-3 py-1 text-center text-[11px] text-warm-400 backdrop-blur-sm">
           {caveat}
         </div>
       )}
 
       {hoveredRegionId && hoveredName && tooltipPos && (
         <div
-          className="pointer-events-none fixed z-50 max-w-xs rounded-lg border border-slate-700 bg-slate-950/95 px-3 py-2 text-xs text-slate-100 shadow-2xl"
+          className="pointer-events-none fixed z-50 max-w-xs border border-ink-600 bg-ink-950/95 px-3 py-2 text-xs text-paper-dim shadow-2xl"
           style={{ left: tooltipPos.x + 14, top: tooltipPos.y + 14 }}
         >
           <div className="flex items-center gap-2">
             <span className="font-semibold">{hoveredName}</span>
-            <span className="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-[10px] text-slate-400">
+            <span className="border border-ink-700 bg-ink-900 px-1.5 py-0.5 font-mono text-[10px] text-warm-400">
               {hoveredRegionId}
             </span>
           </div>
           {hoveredCategory ? (
-            <div className="mt-1 flex items-center gap-1.5 text-slate-300">
+            <div className="mt-1 flex items-center gap-1.5 text-warm-400">
               <span
-                className="inline-block h-2.5 w-2.5 rounded-sm"
+                className="inline-block h-2.5 w-2.5"
                 style={{ backgroundColor: hoveredCategory.color }}
               />
               <span>{hoveredCategory.label}</span>
             </div>
           ) : (
-            <div className="mt-0.5 text-slate-400">{t('common.unassigned')}</div>
+            <div className="mt-0.5 text-warm-400">{t('common.unassigned')}</div>
           )}
           {hoveredAssignment?.note && (
-            <p className="mt-1 border-t border-slate-800 pt-1 text-[11px] leading-snug text-slate-300">
+            <p className="mt-1 border-t border-ink-700 pt-1 text-[11px] leading-snug text-warm-400">
               {hoveredAssignment.note}
             </p>
           )}

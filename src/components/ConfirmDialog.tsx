@@ -77,24 +77,24 @@ export function ConfirmDialog({
       onClick={(event) => {
         if (event.target === dialogRef.current) onCancel();
       }}
-      className="m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl border border-slate-700 bg-slate-900 p-0 text-slate-100 shadow-2xl backdrop:bg-slate-950/80"
+      className="m-auto w-[calc(100%-2rem)] max-w-md border border-ink-600 bg-ink-900 p-0 text-paper-dim shadow-2xl backdrop:bg-ink-950/80"
     >
       <div className="p-5">
         <div className="flex items-start gap-3">
           <span
-            className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${
+            className={`inline-flex h-9 w-9 shrink-0 items-center justify-center border ${
               isDanger
-                ? 'bg-red-500/15 text-red-300 ring-1 ring-red-500/30'
-                : 'bg-emerald-500/15 text-emerald-300 ring-1 ring-emerald-500/30'
+                ? 'border-red-500/30 bg-red-500/15 text-red-300'
+                : 'border-mean-500/40 bg-mean-500/10 text-mean-300'
             }`}
           >
             <AlertTriangle className="h-4 w-4" />
           </span>
           <div className="min-w-0">
-            <h2 id={titleId} className="text-sm font-bold text-white">
+            <h2 id={titleId} className="text-sm font-bold text-paper">
               {title}
             </h2>
-            <p id={descriptionId} className="mt-1 text-xs leading-relaxed text-slate-300">
+            <p id={descriptionId} className="mt-1 text-xs leading-relaxed text-warm-400">
               {description}
             </p>
           </div>
@@ -105,7 +105,7 @@ export function ConfirmDialog({
             type="button"
             autoFocus
             onClick={onCancel}
-            className="rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-semibold text-slate-200 transition hover:border-slate-500 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-300"
+            className="btn btn-outline px-3 py-1.5"
           >
             {cancelLabel}
           </button>
@@ -115,11 +115,7 @@ export function ConfirmDialog({
               confirmedRef.current = true;
               onConfirm();
             }}
-            className={`rounded-lg px-3 py-1.5 text-xs font-bold transition focus-visible:outline-2 focus-visible:outline-offset-2 ${
-              isDanger
-                ? 'bg-red-500 text-white hover:bg-red-400 focus-visible:outline-red-300'
-                : 'bg-emerald-500 text-slate-950 hover:bg-emerald-400 focus-visible:outline-emerald-300'
-            }`}
+            className={`btn px-3 py-1.5 font-bold ${isDanger ? 'btn-danger' : 'btn-primary'}`}
           >
             {confirmLabel}
           </button>

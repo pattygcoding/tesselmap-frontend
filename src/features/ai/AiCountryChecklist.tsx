@@ -56,17 +56,15 @@ export function AiCountryChecklist({
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-2">
       <div className="flex items-center justify-between">
-        <span className="text-[11px] font-bold tracking-wider text-slate-400 uppercase">
-          {t('ai.checklist.heading')}
-        </span>
-        <span className="rounded-full bg-slate-800 px-2 py-0.5 font-mono text-[11px] font-semibold text-emerald-300">
+        <span className="micro-label">{t('ai.checklist.heading')}</span>
+        <span className="border border-ink-700 bg-ink-900 px-1.5 py-0.5 font-mono text-[11px] font-semibold text-mean-200 tabular-nums">
           {t('common.countOfTotal', { completed, total })}
         </span>
       </div>
 
       <div className="flex items-center gap-1.5">
         <div className="relative flex-1">
-          <Search className="pointer-events-none absolute top-1/2 left-2 h-3 w-3 -translate-y-1/2 text-slate-500" />
+          <Search className="pointer-events-none absolute top-1/2 left-2 h-3 w-3 -translate-y-1/2 text-warm-400" />
           <input
             type="search"
             value={filter}
@@ -82,19 +80,19 @@ export function AiCountryChecklist({
                     ? 'ai.checklist.filterPlaceholderEurope'
                     : 'ai.checklist.filterPlaceholder',
             )}
-            className="w-full rounded-lg border border-slate-800 bg-slate-950 py-1 pr-2 pl-7 text-[11px] text-slate-100 placeholder:text-slate-500 focus:border-emerald-400 focus:outline-none"
+            className="field py-1 pr-2 pl-7 text-[11px]"
           />
         </div>
-        <div className="flex rounded-lg bg-slate-950 p-0.5 text-[10px]">
+        <div className="flex border border-ink-700 bg-ink-950 p-0.5 text-[10px]">
           {STATUS_FILTERS.map(({ id, labelKey }) => (
             <button
               key={id}
               type="button"
               onClick={() => setStatusFilter(id)}
-              className={`rounded-md px-1.5 py-0.5 font-medium transition ${
+              className={`px-1.5 py-0.5 font-bold tracking-[0.06em] uppercase transition ${
                 statusFilter === id
-                  ? 'bg-slate-800 text-white'
-                  : 'text-slate-400 hover:text-slate-200'
+                  ? 'bg-mean-500/15 text-mean-200'
+                  : 'text-warm-400 hover:text-paper'
               }`}
             >
               {t(labelKey)}
@@ -123,33 +121,33 @@ export function AiCountryChecklist({
                 setSelectedRegionId(item.iso3);
                 onSelectCountry?.(item.iso3);
               }}
-              className="flex w-full flex-col gap-0.5 rounded-lg border border-slate-800/70 bg-slate-950/70 px-2.5 py-1.5 text-left transition hover:border-slate-700 hover:bg-slate-900"
+              className="flex w-full flex-col gap-0.5 border border-ink-700 bg-ink-950 px-2.5 py-1.5 text-left transition hover:border-ink-600 hover:bg-ink-850"
             >
               <div className="flex items-center gap-1.5">
                 {item.status === 'done' ? (
-                  <CheckCircle2 className="h-3 w-3 shrink-0 text-emerald-400" />
+                  <CheckCircle2 className="h-3 w-3 shrink-0 text-mean-300" />
                 ) : (
-                  <Clock className="h-3 w-3 shrink-0 text-slate-600" />
+                  <Clock className="h-3 w-3 shrink-0 text-warm-500" />
                 )}
-                <span className="truncate font-sans text-xs font-medium text-slate-100">
+                <span className="truncate font-sans text-xs font-medium text-paper-dim">
                   {item.name}:
                 </span>
                 {item.status === 'done' && item.categoryLabel ? (
-                  <span className="ml-auto inline-flex max-w-[54%] items-center gap-1.5 rounded-full bg-slate-900 px-2 py-0.5 font-sans text-[10px] font-semibold text-slate-100 ring-1 ring-white/10">
+                  <span className="ml-auto inline-flex max-w-[54%] items-center gap-1.5 border border-ink-700 bg-ink-900 px-2 py-0.5 font-sans text-[10px] font-semibold text-paper-dim">
                     <span
-                      className="h-2 w-2 shrink-0 rounded-full"
-                      style={{ backgroundColor: item.color ?? '#34D399' }}
+                      className="h-2 w-2 shrink-0"
+                      style={{ backgroundColor: item.color ?? '#2FA96D' }}
                     />
                     <span className="truncate">{item.categoryLabel}</span>
                   </span>
                 ) : (
-                  <span className="ml-auto font-sans text-[10px] text-slate-500 italic">
+                  <span className="ml-auto font-sans text-[10px] text-warm-500 italic">
                     {t('common.waiting')}
                   </span>
                 )}
               </div>
               {item.note && (
-                <p className="line-clamp-2 pl-4.5 font-sans text-[10px] leading-snug text-slate-400">
+                <p className="line-clamp-2 pl-4.5 font-sans text-[10px] leading-snug text-warm-400">
                   {item.note}
                 </p>
               )}
@@ -157,7 +155,7 @@ export function AiCountryChecklist({
           </li>
         ))}
         {visible.length === 0 && (
-          <li className="py-4 text-center font-sans text-xs text-slate-500">
+          <li className="py-4 text-center font-sans text-xs text-warm-400">
             {t(
               isCounty
                 ? 'ai.checklist.emptyCounties'

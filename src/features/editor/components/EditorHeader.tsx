@@ -140,14 +140,14 @@ export function EditorHeader({
   };
 
   return (
-    <header className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 bg-slate-950 px-4 py-2.5">
+    <header className="flex flex-wrap items-center justify-between gap-2 border-b border-ink-700 bg-ink-950 px-4 py-2.5">
       <div className="flex items-center gap-2.5">
         <button
           type="button"
           onClick={onBackToMaps}
           aria-label={t('editor.header.backToMaps')}
           title={t('editor.header.backToMaps')}
-          className="rounded-lg border border-slate-800 bg-slate-900 p-1.5 text-slate-300 transition hover:border-slate-700 hover:bg-slate-800 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-300"
+          className="btn btn-outline h-8 w-8 p-0"
         >
           <ArrowLeft className="h-4 w-4" />
         </button>
@@ -159,32 +159,35 @@ export function EditorHeader({
           <button
             type="button"
             onClick={onOpenPrompt}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-400/40 bg-emerald-500/15 px-2.5 py-1.5 text-xs font-semibold text-emerald-200 transition hover:bg-emerald-500/25"
+            className="btn btn-outline h-8 border-mean-500/40 bg-mean-500/10 px-2.5 py-0 text-mean-200 hover:border-mean-500/60 hover:bg-mean-500/20 hover:text-mean-100"
           >
             {isGenerating ? (
               <>
-                <Loader2 className="h-3.5 w-3.5 animate-spin text-emerald-300" />
+                <Loader2 className="h-3.5 w-3.5 animate-spin text-mean-300" />
                 <span>
                   {t('editor.header.aiProgress', { completed: aiCompleted, total: aiTotal })}
                 </span>
               </>
             ) : (
               <>
-                <Sparkles className="h-3.5 w-3.5 text-emerald-300" />
+                <Sparkles className="h-3.5 w-3.5 text-mean-300" />
                 <span>{t('editor.header.aiPrompt')}</span>
               </>
             )}
           </button>
         )}
 
-        <div className="flex items-center rounded-lg border border-slate-800 bg-slate-900 p-0.5">
+        <div className="flex items-center border border-ink-700 bg-ink-900 p-0.5">
           {TOOLS.map(({ id, labelKey, icon: Icon }) => (
             <button
               key={id}
               type="button"
               onClick={() => setActiveTool(id)}
-              className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition ${
-                activeTool === id ? 'bg-emerald-500 text-slate-950' : 'text-slate-300 hover:text-white'
+              aria-pressed={activeTool === id}
+              className={`inline-flex h-7 items-center gap-1.5 px-2.5 py-0 text-[11px] font-semibold tracking-[0.06em] uppercase transition ${
+                activeTool === id
+                  ? 'bg-mean-500 text-white'
+                  : 'text-warm-400 hover:bg-ink-850 hover:text-paper'
               }`}
             >
               <Icon className="h-3.5 w-3.5" />
@@ -193,11 +196,11 @@ export function EditorHeader({
           ))}
         </div>
 
-        <div className="flex items-center rounded-lg border border-slate-800 bg-slate-900 p-0.5">
-          <button ref={undoButtonRef} type="button" disabled={!canUndo} onClick={undo} title={t('editor.header.undoHint')} className="rounded-md p-1.5 text-slate-300 hover:bg-slate-800 hover:text-white disabled:opacity-30">
+        <div className="flex items-center border border-ink-700 bg-ink-900 p-0.5">
+          <button ref={undoButtonRef} type="button" disabled={!canUndo} onClick={undo} title={t('editor.header.undoHint')} className="btn btn-ghost h-7 w-7 p-0">
             <Undo2 className="h-3.5 w-3.5" />
           </button>
-          <button type="button" disabled={!canRedo} onClick={redo} title={t('editor.header.redoHint')} className="rounded-md p-1.5 text-slate-300 hover:bg-slate-800 hover:text-white disabled:opacity-30">
+          <button type="button" disabled={!canRedo} onClick={redo} title={t('editor.header.redoHint')} className="btn btn-ghost h-7 w-7 p-0">
             <Redo2 className="h-3.5 w-3.5" />
           </button>
         </div>
@@ -208,17 +211,17 @@ export function EditorHeader({
           onClick={() => setConfirmingClear(true)}
           title={t('editor.header.clearHint')}
           aria-label={t('editor.header.clearHint')}
-          className="inline-flex items-center gap-1 rounded-lg border border-slate-800 bg-slate-900 px-2.5 py-1.5 text-xs text-slate-300 hover:border-red-500/40 hover:text-red-300 disabled:opacity-35"
+          className="btn btn-outline h-8 px-2.5 py-0 font-medium hover:border-red-500/40 hover:text-red-300"
         >
           <Trash2 className="h-3.5 w-3.5" />
           <span className="hidden sm:inline">{t('common.clear')}</span>
         </button>
 
-        <button type="button" onClick={resetMap} title={t('editor.header.resetHint')} className="rounded-lg border border-slate-800 bg-slate-900 p-1.5 text-slate-300 hover:text-white">
+        <button type="button" onClick={resetMap} title={t('editor.header.resetHint')} className="btn btn-outline h-8 w-8 p-0">
           <RotateCcw className="h-3.5 w-3.5" />
         </button>
 
-        <div className="h-5 w-px bg-slate-800" />
+        <div className="h-5 w-px bg-ink-700" />
 
         <button
           type="button"
@@ -226,7 +229,7 @@ export function EditorHeader({
           onClick={onSaveJson}
           title={t('maps.import.exportHint')}
           aria-label={t('maps.import.exportHint')}
-          className="inline-flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs font-medium text-slate-200 hover:border-slate-500 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-300 disabled:cursor-not-allowed disabled:opacity-40"
+          className="btn btn-outline h-8 px-2.5 py-0 font-medium"
         >
           <FileJson className="h-3.5 w-3.5" />
           <span className="hidden sm:inline">{t('maps.import.export')}</span>
@@ -247,7 +250,7 @@ export function EditorHeader({
           type="button"
           disabled={!geometry || exporting}
           onClick={onPng}
-          className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-500 px-3 py-1.5 text-xs font-semibold text-slate-950 transition hover:bg-emerald-400 disabled:opacity-40"
+          className="btn btn-primary h-8 px-3 py-0"
         >
           <Download className="h-3.5 w-3.5" />
           {exporting ? t('common.exporting') : t('common.png')}
@@ -256,7 +259,7 @@ export function EditorHeader({
           type="button"
           disabled={!geometry}
           onClick={onSvg}
-          className="inline-flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs font-medium text-slate-200 hover:border-slate-500 hover:text-white disabled:opacity-40"
+          className="btn btn-outline h-8 px-2.5 py-0 font-medium"
         >
           {t('common.svg')}
         </button>

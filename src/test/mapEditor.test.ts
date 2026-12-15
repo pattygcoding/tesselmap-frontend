@@ -102,7 +102,7 @@ describe('TesselMap world editor store & microstates', () => {
 
     const svg = composeExportSvg({ doc, geometry: mockGeometry, includeWatermark: true });
     expect(svg).toContain('<svg');
-    expect(svg).toContain('#2563EB');
+    expect(svg).toContain('#00853E');
     expect(svg).toContain('Category A');
     expect(svg).toContain('made with tesselmap.com');
   });

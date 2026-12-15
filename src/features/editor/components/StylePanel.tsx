@@ -76,8 +76,7 @@ const COLORS: ReadonlyArray<{
   },
 ];
 
-const INPUT_CLS =
-  'w-full rounded-lg border border-slate-800 bg-slate-950 px-2.5 py-1.5 text-slate-100 placeholder:text-slate-500 focus:border-emerald-400 focus:outline-none';
+const INPUT_CLS = 'field';
 
 export function StylePanel() {
   const doc = useMapEditorStore((s) => s.doc);
@@ -140,15 +139,15 @@ export function StylePanel() {
   return (
     <div className="space-y-4 text-xs">
       <section className="space-y-2">
-        <h2 className="text-[11px] font-bold tracking-wider text-slate-400 uppercase">
+        <h2 className="micro-label border-b border-ink-700 pb-1.5">
           {t('editor.style.labelsHeading')}
         </h2>
         <label className="block space-y-1">
-          <span className="text-slate-300">{t('editor.style.title')}</span>
+          <span className="text-paper-muted">{t('editor.style.title')}</span>
           <input type="text" value={doc.title} onChange={(e) => setTitle(e.target.value)} className={INPUT_CLS} />
         </label>
         <label className="block space-y-1">
-          <span className="text-slate-300">{t('editor.style.subtitle')}</span>
+          <span className="text-paper-muted">{t('editor.style.subtitle')}</span>
           <input
             type="text"
             value={doc.subtitle ?? ''}
@@ -158,7 +157,7 @@ export function StylePanel() {
           />
         </label>
         <label className="block space-y-1">
-          <span className="text-slate-300">{t('editor.style.caveat')}</span>
+          <span className="text-paper-muted">{t('editor.style.caveat')}</span>
           <textarea
             value={doc.caveat ?? ''}
             onChange={(e) => setCaveat(e.target.value)}
@@ -170,19 +169,19 @@ export function StylePanel() {
       </section>
 
       <section className="space-y-2">
-        <h2 className="text-[11px] font-bold tracking-wider text-slate-400 uppercase">
+        <h2 className="micro-label border-b border-ink-700 pb-1.5">
           {t('editor.style.layoutHeading')}
         </h2>
         {hasFixedUsProjection ? (
           <div className="block space-y-1">
-            <span className="text-slate-300">{t('editor.style.projection')}</span>
-            <div className={`${INPUT_CLS} flex items-center text-slate-300`}>
+            <span className="text-paper-muted">{t('editor.style.projection')}</span>
+            <div className={`${INPUT_CLS} flex items-center text-paper-muted`}>
               {isTerritory ? t('editor.style.projectionMercatorRegional') : t('editor.style.projectionAlbersUsa')}
             </div>
           </div>
         ) : (
           <label className="block space-y-1">
-            <span className="text-slate-300">{t('editor.style.projection')}</span>
+            <span className="text-paper-muted">{t('editor.style.projection')}</span>
             <select
               value={doc.projection}
               onChange={(e) => setProjection(e.target.value as ProjectionId)}
@@ -197,7 +196,7 @@ export function StylePanel() {
           </label>
         )}
         <label className="block space-y-1">
-          <span className="text-slate-300">{t('editor.style.legendPosition')}</span>
+          <span className="text-paper-muted">{t('editor.style.legendPosition')}</span>
           <select
             value={doc.display.legendPosition}
             onChange={(e) => setLegendPosition(e.target.value as LegendPosition)}
@@ -213,7 +212,7 @@ export function StylePanel() {
       </section>
 
       <section className="space-y-1.5">
-        <h2 className="text-[11px] font-bold tracking-wider text-slate-400 uppercase">
+        <h2 className="micro-label border-b border-ink-700 pb-1.5">
           {t('editor.style.visibilityHeading')}
         </h2>
         {TOGGLES.filter(
@@ -222,7 +221,7 @@ export function StylePanel() {
             (!isCounty && baseMap !== 'us_states' && microstatePinCount > 0),
         ).map(({ key, labelKey }) => (
           <label key={key} className="flex cursor-pointer items-center justify-between gap-2 py-0.5">
-            <span className="text-slate-300">
+            <span className="text-paper-muted">
               {key === 'showCountryNames' &&
               (baseMap === 'us_states' || baseMap === 'brazil' || baseMap === 'mexico')
                 ? t('editor.style.toggleShowStateNames')
@@ -259,7 +258,7 @@ export function StylePanel() {
               type="checkbox"
               checked={doc.display[key]}
               onChange={(e) => updateDisplay({ [key]: e.target.checked })}
-              className="h-4 w-4 rounded border-slate-700 bg-slate-900 accent-emerald-500"
+              className="h-4 w-4 accent-mean-500"
             />
           </label>
         ))}
@@ -267,21 +266,21 @@ export function StylePanel() {
 
       {baseMap === 'us_states' && (
         <section className="space-y-1.5">
-          <h2 className="text-[11px] font-bold tracking-wider text-slate-400 uppercase">
+          <h2 className="micro-label border-b border-ink-700 pb-1.5">
             {t('editor.style.territoriesHeading')}
           </h2>
-          <p className="text-[10px] leading-snug text-slate-500">
+          <p className="text-[10px] leading-snug text-warm-400">
             {t('editor.style.territoriesHint')}
           </p>
           <label className="flex cursor-pointer items-center justify-between gap-2 py-0.5">
-            <span className="text-slate-300">
+            <span className="text-paper-muted">
               {t('editor.style.toggleShowUsTerritories', { count: US_TERRITORY_COUNT })}
             </span>
             <input
               type="checkbox"
               checked={doc.display.showUsTerritories}
               onChange={(e) => updateDisplay({ showUsTerritories: e.target.checked })}
-              className="h-4 w-4 rounded border-slate-700 bg-slate-900 accent-emerald-500"
+              className="h-4 w-4 accent-mean-500"
             />
           </label>
         </section>
@@ -289,22 +288,22 @@ export function StylePanel() {
 
       {(baseMap === 'world' || baseMap === 'europe') && !isCounty && (
         <section className="space-y-1.5">
-          <h2 className="text-[11px] font-bold tracking-wider text-slate-400 uppercase">
+          <h2 className="micro-label border-b border-ink-700 pb-1.5">
             {t('editor.style.subdivisionsHeading')}
           </h2>
-          <p className="text-[10px] leading-snug text-slate-500">
+          <p className="text-[10px] leading-snug text-warm-400">
             {t('editor.style.subdivisionsHint')}
           </p>
           {SUBDIVISION_TOGGLES.filter(
             ({ key }) => baseMap === 'world' || key === 'showUkNations',
           ).map(({ key, labelKey }) => (
             <label key={key} className="flex cursor-pointer items-center justify-between gap-2 py-0.5">
-              <span className="text-slate-300">{t(labelKey)}</span>
+              <span className="text-paper-muted">{t(labelKey)}</span>
               <input
                 type="checkbox"
                 checked={doc.display[key]}
                 onChange={(e) => updateDisplay({ [key]: e.target.checked })}
-                className="h-4 w-4 rounded border-slate-700 bg-slate-900 accent-emerald-500"
+                className="h-4 w-4 accent-mean-500"
               />
             </label>
           ))}
@@ -312,7 +311,7 @@ export function StylePanel() {
       )}
 
       <section className="space-y-2">
-        <h2 className="text-[11px] font-bold tracking-wider text-slate-400 uppercase">
+        <h2 className="micro-label border-b border-ink-700 pb-1.5">
           {t('editor.style.colorsHeading')}
         </h2>
         <div className="grid grid-cols-3 gap-2">
@@ -324,17 +323,17 @@ export function StylePanel() {
               aria-expanded={openColorKey === key}
               aria-label={t(ariaKey)}
               title={t(ariaKey)}
-              className={`flex cursor-pointer flex-col items-center gap-1 rounded-lg border p-2 transition ${
+              className={`flex cursor-pointer flex-col items-center gap-1 border p-2 transition ${
                 openColorKey === key
-                  ? 'border-emerald-400/60 bg-emerald-500/10'
-                  : 'border-slate-800 bg-slate-950 hover:border-slate-700'
+                  ? 'border-mean-500/60 bg-mean-500/10'
+                  : 'border-ink-700 bg-ink-800 hover:border-ink-600'
               }`}
             >
               <span
-                className="h-6 w-full rounded ring-1 ring-white/15"
+                className="h-6 w-full ring-1 ring-ink-600"
                 style={{ backgroundColor: doc.display[key] }}
               />
-              <span className="text-[10px] text-slate-400">{t(labelKey)}</span>
+              <span className="text-[10px] text-warm-400">{t(labelKey)}</span>
             </button>
           ))}
         </div>

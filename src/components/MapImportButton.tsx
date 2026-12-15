@@ -17,8 +17,7 @@ interface MapImportButtonProps {
   className?: string;
 }
 
-const DEFAULT_BUTTON_CLASS =
-  'inline-flex items-center gap-1.5 rounded-lg border border-slate-800 bg-slate-900 px-2.5 py-1.5 text-xs font-medium text-slate-200 transition hover:border-slate-600 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-300 disabled:cursor-not-allowed disabled:opacity-40';
+const DEFAULT_BUTTON_CLASS = 'btn btn-outline h-8 px-2.5 py-0 font-medium';
 
 export function MapImportButton({
   onImported,

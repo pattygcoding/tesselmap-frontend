@@ -130,7 +130,6 @@ export type CountyRegionKind =
   | 'island';
 
 export interface RegionKindCopy {
-  countKey: MessageKey;
   scopeKey: MessageKey;
   titleKey: MessageKey;
   subtitleKey: MessageKey;
@@ -139,42 +138,36 @@ export interface RegionKindCopy {
 
 const REGION_KIND_COPY: Readonly<Record<CountyRegionKind, RegionKindCopy>> = {
   county: {
-    countKey: 'maps.counties.countyCount',
     scopeKey: 'ai.form.scopeCounties',
     titleKey: 'editor.defaults.countyTitle',
     subtitleKey: 'editor.defaults.countySubtitle',
     nameToggleKey: 'editor.style.toggleShowCountyNames',
   },
   parish: {
-    countKey: 'maps.counties.parishCount',
     scopeKey: 'ai.form.scopeParishes',
     titleKey: 'editor.defaults.parishTitle',
     subtitleKey: 'editor.defaults.parishSubtitle',
     nameToggleKey: 'editor.style.toggleShowParishNames',
   },
   borough: {
-    countKey: 'maps.counties.boroughCount',
     scopeKey: 'ai.form.scopeBoroughs',
     titleKey: 'editor.defaults.boroughTitle',
     subtitleKey: 'editor.defaults.boroughSubtitle',
     nameToggleKey: 'editor.style.toggleShowBoroughNames',
   },
   municipio: {
-    countKey: 'maps.counties.municipioCount',
     scopeKey: 'ai.form.scopeMunicipios',
     titleKey: 'editor.defaults.municipioTitle',
     subtitleKey: 'editor.defaults.municipioSubtitle',
     nameToggleKey: 'editor.style.toggleShowMunicipioNames',
   },
   municipality: {
-    countKey: 'maps.counties.municipalityCount',
     scopeKey: 'ai.form.scopeMunicipalities',
     titleKey: 'editor.defaults.municipalityTitle',
     subtitleKey: 'editor.defaults.municipalitySubtitle',
     nameToggleKey: 'editor.style.toggleShowMunicipalityNames',
   },
   island: {
-    countKey: 'maps.counties.islandCount',
     scopeKey: 'ai.form.scopeIslands',
     titleKey: 'editor.defaults.islandTitle',
     subtitleKey: 'editor.defaults.islandSubtitle',

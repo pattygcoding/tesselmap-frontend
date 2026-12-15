@@ -86,7 +86,6 @@ describe('map gallery sections', () => {
         section.titleKey,
         ...section.cards.flatMap((card) => [
           card.nameKey,
-          card.metaKey,
           card.descriptionKey,
           card.actionKey,
           card.previewAriaKey,

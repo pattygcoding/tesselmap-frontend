@@ -64,13 +64,13 @@ export function CountriesPanel({ geometry, baseMap, onFocusRegion }: CountriesPa
 
       <div className="space-y-2">
         <div className="relative">
-          <Search className="pointer-events-none absolute top-1/2 left-2.5 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+          <Search className="pointer-events-none absolute top-1/2 left-2.5 h-3.5 w-3.5 -translate-y-1/2 text-warm-400" />
           <input
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={t('editor.countries.searchPlaceholder')}
-            className="w-full rounded-lg border border-slate-800 bg-slate-950 py-1.5 pr-3 pl-8 text-xs text-slate-100 placeholder:text-slate-500 focus:border-emerald-400 focus:outline-none"
+            className="field py-1.5 pr-3 pl-8 text-xs"
           />
         </div>
 
@@ -82,7 +82,7 @@ export function CountriesPanel({ geometry, baseMap, onFocusRegion }: CountriesPa
           />
         )}
 
-        <div className="grid grid-cols-3 gap-1 rounded-lg bg-slate-950 p-1 text-[11px]">
+        <div className="grid grid-cols-3 gap-1 border border-ink-700 bg-ink-950 p-1 text-[10px]">
           {(
             [
               { id: 'all', labelKey: 'editor.countries.filterAll', count: filterCounts.all },
@@ -94,10 +94,10 @@ export function CountriesPanel({ geometry, baseMap, onFocusRegion }: CountriesPa
               key={id}
               type="button"
               onClick={() => setFilterMode(id)}
-              className={`rounded-md py-1 font-medium transition ${
+              className={`px-1 py-1 font-bold tracking-[0.06em] uppercase transition ${
                 filterMode === id
-                  ? 'bg-slate-800 text-white'
-                  : 'text-slate-400 hover:text-slate-200'
+                  ? 'bg-mean-500/15 text-mean-200'
+                  : 'text-warm-400 hover:text-paper'
               }`}
             >
               {t(labelKey, { count })}
@@ -115,10 +115,10 @@ export function CountriesPanel({ geometry, baseMap, onFocusRegion }: CountriesPa
           return (
             <li
               key={item.iso3}
-              className={`flex items-center gap-2 rounded-lg border px-2 py-1.5 text-xs transition ${
+              className={`flex items-center gap-2 border px-2 py-1.5 text-xs transition ${
                 isSelected
-                  ? 'border-emerald-400/60 bg-emerald-500/10'
-                  : 'border-transparent bg-slate-900/50 hover:border-slate-800 hover:bg-slate-900'
+                  ? 'border-mean-500/60 bg-mean-500/10'
+                  : 'border-transparent hover:border-ink-700 hover:bg-ink-850'
               }`}
             >
               <button
@@ -136,14 +136,14 @@ export function CountriesPanel({ geometry, baseMap, onFocusRegion }: CountriesPa
                 className="flex min-w-0 flex-1 items-center gap-2 text-left"
               >
                 <span
-                  className="h-3.5 w-3.5 shrink-0 rounded-sm ring-1 ring-white/20"
+                  className="h-3.5 w-3.5 shrink-0 ring-1 ring-ink-600"
                   style={{ backgroundColor: cat?.color ?? '#475569' }}
                 />
-                <span className="truncate font-medium text-slate-100">{item.name}</span>
+                <span className="truncate font-medium text-paper-dim">{item.name}</span>
                 {item.isMicrostate && (
                   <Sparkles className="h-3 w-3 shrink-0 text-amber-400" aria-label={t('editor.countries.microstateAria')} />
                 )}
-                <span className="ml-auto font-mono text-[10px] text-slate-500">{item.iso3}</span>
+                <span className="ml-auto font-mono text-[10px] text-warm-500">{item.iso3}</span>
               </button>
 
               {item.isMicrostate && (
@@ -154,7 +154,7 @@ export function CountriesPanel({ geometry, baseMap, onFocusRegion }: CountriesPa
                     onFocusRegion(item.iso3);
                   }}
                   title={t('editor.countries.zoomHint')}
-                  className="rounded p-1 text-slate-400 hover:bg-slate-800 hover:text-emerald-300"
+                  className="btn btn-ghost p-1 hover:text-mean-300"
                 >
                   <Crosshair className="h-3.5 w-3.5" />
                 </button>
@@ -163,7 +163,7 @@ export function CountriesPanel({ geometry, baseMap, onFocusRegion }: CountriesPa
           );
         })}
         {filtered.length === 0 && (
-          <li className="py-6 text-center text-xs text-slate-500">{t('editor.countries.empty')}</li>
+          <li className="py-6 text-center text-xs text-warm-400">{t('editor.countries.empty')}</li>
         )}
       </ul>
     </div>

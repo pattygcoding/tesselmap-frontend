@@ -25,16 +25,32 @@ export const ASIA_MICROSTATE_IDS: ReadonlySet<string> = new Set(
 );
 
 /**
- * Lon/lat frame the Asia projection fits to. It runs from Turkey and the Levant to the Bering
- * Strait and from Indonesia to the Siberian Arctic. Russia west of 25°E (Kaliningrad) is
- * outside the frame and clipped.
+ * Lon/lat outline used to fit the Asia projection. A rectangle spanning 25°E–180°E made
+ * Natural Earth 1 include the empty North Pacific and Arctic corners, so Asia rendered at
+ * about 44% of the viewport width and 66% of its height. This ring hugs the continent's
+ * extremes: Turkey and the Levant, Siberia, Chukotka, Japan, Indonesia, and Arabia.
  */
-export const ASIA_MAP_FRAME = {
-  west: 25,
-  south: -12,
-  east: 180,
-  north: 82,
-} as const;
+export const ASIA_FIT_POLYGON = [
+  [25, 36],
+  [28, 70],
+  [60, 80],
+  [105, 82],
+  [180, 66],
+  [170, 60],
+  [155, 50],
+  [145, 44],
+  [131, 31],
+  [141, -10],
+  [119, -10],
+  [103, -5],
+  [94, 6],
+  [80, 5],
+  [73, 3],
+  [60, 12],
+  [43, 12],
+  [35, 28],
+  [25, 36],
+] as const;
 
 export function buildAsiaFeatureCollection(
   fc: FeatureCollection<Geometry, CountryFeatureProperties>,

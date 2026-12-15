@@ -36,10 +36,10 @@ export function LegendCategoryRow({
   return (
     <li
       onClick={onSelect}
-      className={`cursor-pointer rounded-xl border p-2.5 transition ${
+      className={`cursor-pointer border p-2.5 transition ${
         isActive
-          ? 'border-emerald-400/70 bg-emerald-500/10 ring-1 ring-emerald-400/40'
-          : 'border-slate-800 bg-slate-900/70 hover:border-slate-700'
+          ? 'border-mean-500/60 bg-mean-500/10 ring-1 ring-mean-500/30'
+          : 'border-ink-700 bg-ink-900 hover:border-ink-600'
       }`}
     >
       <div className="flex items-center gap-2">
@@ -48,7 +48,7 @@ export function LegendCategoryRow({
           aria-label={t('editor.colorPicker.openAria', { label: cat.label })}
           aria-expanded={pickerOpen}
           title={t('editor.colorPicker.open')}
-          className="h-7 w-7 shrink-0 rounded-lg ring-1 ring-white/25 transition hover:ring-white/60 focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:outline-none"
+          className="h-7 w-7 shrink-0 ring-1 ring-ink-600 transition hover:ring-paper-muted"
           style={{ backgroundColor: cat.color }}
           onClick={(e) => {
             e.stopPropagation();
@@ -65,11 +65,11 @@ export function LegendCategoryRow({
           onFocus={onSelect}
           onChange={(e) => onUpdate({ label: e.target.value })}
           placeholder={t('editor.legend.labelPlaceholder')}
-          className="min-w-0 flex-1 rounded-md border border-transparent bg-transparent px-1.5 py-1 text-xs font-medium text-slate-100 focus:border-slate-600 focus:bg-slate-950 focus:outline-none"
+          className="min-w-0 flex-1 border border-transparent bg-transparent px-1.5 py-1 text-xs font-medium text-paper focus:border-ink-600 focus:bg-ink-800 focus:outline-none"
         />
 
         <span
-          className="shrink-0 rounded-full bg-slate-800 px-2 py-0.5 font-mono text-[10px] text-slate-300"
+          className="shrink-0 border border-ink-700 bg-ink-950 px-1.5 py-0.5 font-mono text-[10px] tabular-nums text-warm-400"
           title={t('editor.legend.countHint', { count })}
         >
           {count}
@@ -90,10 +90,10 @@ export function LegendCategoryRow({
                 onUpdate({ color: swatch });
               }}
               aria-label={t('editor.legend.swatchAria', { color: swatch })}
-              className={`h-3.5 w-3.5 rounded-full transition hover:scale-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400 ${
+              className={`h-3.5 w-3.5 transition hover:scale-110 ${
                 cat.color.toUpperCase() === swatch
-                  ? 'ring-2 ring-white ring-offset-1 ring-offset-slate-900'
-                  : 'ring-1 ring-white/15'
+                  ? 'ring-2 ring-paper ring-offset-1 ring-offset-ink-900'
+                  : 'ring-1 ring-ink-600'
               }`}
               style={{ backgroundColor: swatch }}
             />
@@ -104,8 +104,8 @@ export function LegendCategoryRow({
             aria-label={t('editor.colorPicker.open')}
             aria-expanded={pickerOpen}
             title={t('editor.colorPicker.open')}
-            className={`h-3.5 w-3.5 rounded-full ring-1 transition hover:scale-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400 ${
-              pickerOpen ? 'ring-2 ring-emerald-300' : 'ring-white/25'
+            className={`h-3.5 w-3.5 ring-1 transition hover:scale-110 ${
+              pickerOpen ? 'ring-2 ring-mean-300' : 'ring-ink-600'
             }`}
             style={{
               background:
@@ -120,7 +120,7 @@ export function LegendCategoryRow({
             disabled={index === 0}
             onClick={() => onMove(-1)}
             title={t('editor.legend.moveUp')}
-            className="rounded p-1 text-slate-400 hover:bg-slate-800 hover:text-slate-100 disabled:opacity-30"
+            className="btn btn-ghost p-1"
           >
             <ArrowUp className="h-3 w-3" />
           </button>
@@ -129,7 +129,7 @@ export function LegendCategoryRow({
             disabled={index === total - 1}
             onClick={() => onMove(1)}
             title={t('editor.legend.moveDown')}
-            className="rounded p-1 text-slate-400 hover:bg-slate-800 hover:text-slate-100 disabled:opacity-30"
+            className="btn btn-ghost p-1"
           >
             <ArrowDown className="h-3 w-3" />
           </button>
@@ -137,7 +137,7 @@ export function LegendCategoryRow({
             type="button"
             onClick={onDelete}
             title={t('editor.legend.delete')}
-            className="rounded p-1 text-slate-400 hover:bg-red-500/20 hover:text-red-300"
+            className="btn btn-ghost p-1 hover:bg-red-500/20 hover:text-red-300"
           >
             <Trash2 className="h-3 w-3" />
           </button>

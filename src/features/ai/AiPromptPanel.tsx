@@ -36,21 +36,21 @@ export function AiPromptPanel({ onSelectCountry }: AiPromptPanelProps) {
     <div className="flex min-h-0 flex-1 flex-col gap-3">
       <div className="flex items-center justify-between gap-2">
         <div>
-          <h2 className="flex items-center gap-1.5 text-xs font-bold tracking-wider text-slate-200 uppercase">
-            <Sparkles className="h-3.5 w-3.5 text-emerald-400" />
+          <h2 className="micro-label flex items-center gap-1.5">
+            <Sparkles className="h-3.5 w-3.5 text-mean-300" />
             {t('ai.panel.heading')}
           </h2>
-          <p className="text-[11px] text-slate-400">
+          <p className="text-[11px] text-warm-400">
             {t('ai.panel.poweredBy', { model: modelLabel })}
           </p>
         </div>
         <span
-          className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+          className={`chip ${
             !backendReachable
-              ? 'bg-red-500/15 text-red-300 ring-1 ring-red-500/30'
+              ? 'border-red-500/40 bg-red-500/10 text-red-300'
               : backendStatus?.configured
-                ? 'bg-emerald-500/15 text-emerald-300 ring-1 ring-emerald-500/30'
-                : 'bg-amber-500/15 text-amber-300 ring-1 ring-amber-500/30'
+                ? 'chip-accent'
+                : 'border-amber-500/40 bg-amber-500/10 text-amber-300'
           }`}
         >
           {!backendReachable
@@ -64,19 +64,19 @@ export function AiPromptPanel({ onSelectCountry }: AiPromptPanelProps) {
       <AiPromptForm />
 
       {(isGenerating || phase === 'done' || error) && (
-        <div className="rounded-xl border border-slate-800 bg-slate-950/90 p-2.5 text-xs">
+        <div className="border border-ink-700 bg-ink-900 p-2.5 text-xs">
           <div className="flex items-center justify-between gap-2">
-            <span className="truncate text-[11px] font-medium text-slate-200">
+            <span className="truncate text-[11px] font-medium text-paper-dim">
               {error ? t('ai.panel.generationFailed') : statusMessage || t('common.ready')}
             </span>
-            <span className="shrink-0 font-mono text-[11px] font-bold text-emerald-300">
+            <span className="shrink-0 font-mono text-[11px] font-bold text-mean-200 tabular-nums">
               {t('ai.panel.progress', { completed, total, pct })}
             </span>
           </div>
-          <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-slate-800">
+          <div className="mt-1.5 h-1 w-full overflow-hidden bg-ink-800">
             <div
-              className={`h-full rounded-full transition-all duration-200 ${
-                error ? 'bg-red-500' : phase === 'done' ? 'bg-emerald-400' : 'bg-lime-300'
+              className={`h-full transition-all duration-200 ${
+                error ? 'bg-red-500' : 'bg-mean-500'
               }`}
               style={{ width: `${pct}%` }}
             />

@@ -23,17 +23,15 @@ export function LegendPanel() {
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between gap-2">
         <div>
-          <h2 className="text-xs font-bold tracking-wider text-slate-300 uppercase">
-            {t('editor.legend.heading')}
-          </h2>
-          <p className="text-[11px] text-slate-400">{t('editor.legend.subheading')}</p>
+          <h2 className="micro-label">{t('editor.legend.heading')}</h2>
+          <p className="text-[11px] text-warm-400">{t('editor.legend.subheading')}</p>
         </div>
         <button
           type="button"
           onClick={() => addCategory()}
-          className="inline-flex items-center gap-1 rounded-lg bg-emerald-500 px-2.5 py-1.5 text-xs font-semibold text-slate-950 transition hover:bg-emerald-400"
+          className="btn btn-primary px-2.5 py-1.5"
         >
           <Plus className="h-3.5 w-3.5" />
           {t('common.add')}
@@ -41,7 +39,7 @@ export function LegendPanel() {
       </div>
 
       {legend.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-slate-700 p-4 text-center text-xs text-slate-400">
+        <div className="border border-dashed border-ink-700 p-4 text-center text-xs text-warm-400">
           {t('editor.legend.emptyPrefix')}
           <strong>{t('editor.legend.emptyAction')}</strong>
           {t('editor.legend.emptySuffix')}

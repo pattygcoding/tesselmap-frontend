@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { Layers } from 'lucide-react';
 import { AppBrand } from '../../components/AppBrand';
 import { AppFooter } from '../../components/AppFooter';
 import { MapImportButton } from '../../components/MapImportButton';
@@ -9,6 +8,7 @@ import { GALLERY_SECTIONS, type GalleryCardId } from '../../lib/gallerySections'
 import { useAiGenerationStore } from '../ai/useAiGenerationStore';
 import { useMapEditorStore } from '../editor/store/useMapEditorStore';
 import { MapPreview, MapTypeCard } from './MapTypeCard';
+import { MoreMapsBanner } from './MoreMapsBanner';
 import { t } from '../../i18n';
 
 interface MapGalleryPageProps {
@@ -100,8 +100,8 @@ export function MapGalleryPage({
   };
 
   return (
-    <div className="flex h-dvh flex-col overflow-hidden bg-slate-950 text-slate-100">
-      <header className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-slate-800 px-4 py-2.5">
+    <div className="flex h-dvh flex-col overflow-hidden bg-ink-950 text-paper-dim">
+      <header className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-ink-700 px-4 py-2.5">
         <AppBrand subtitle={t('app.tagline')} />
         <MapImportButton
           disabled={isGenerating}
@@ -124,12 +124,12 @@ export function MapGalleryPage({
 
       <main className="min-h-0 flex-1 overflow-y-auto">
         <div className="mx-auto w-full max-w-7xl px-4 py-8 sm:py-10">
-          <div className="max-w-2xl space-y-1.5">
-            <p className="text-[10px] font-bold tracking-wider text-emerald-300 uppercase">
-              {t('maps.eyebrow')}
-            </p>
-            <h1 className="text-2xl font-bold tracking-tight text-white">{t('maps.heading')}</h1>
-            <p className="text-sm leading-relaxed text-slate-400">{t('maps.subheading')}</p>
+          <div className="max-w-2xl space-y-2">
+            <p className="eyebrow">{t('maps.eyebrow')}</p>
+            <h1 className="text-[28px] leading-tight font-bold tracking-[-0.02em] text-paper">
+              {t('maps.heading')}
+            </h1>
+            <p className="text-sm leading-relaxed text-warm-400">{t('maps.subheading')}</p>
           </div>
 
           {GALLERY_SECTIONS.map((section) => (
@@ -140,11 +140,11 @@ export function MapGalleryPage({
             >
               <h2
                 id={`gallery-${section.id}`}
-                className="border-b border-slate-800 pb-2 text-lg font-bold tracking-tight text-white"
+                className="border-b border-ink-700 pb-2 text-[11px] font-bold tracking-[0.16em] text-warm-400 uppercase"
               >
                 {t(section.titleKey)}
               </h2>
-              <div className="mt-4 grid gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
+              <div className="mt-4 grid gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
                 {section.cards.map((card) => (
                   <MapTypeCard
                     key={card.id}
@@ -156,7 +156,7 @@ export function MapGalleryPage({
                       />
                     }
                     name={t(card.nameKey)}
-                    meta={t(card.metaKey)}
+                    flagCode={card.flagCode}
                     description={t(card.descriptionKey)}
                     actionLabel={t(card.actionKey)}
                     onOpen={openByCard[card.id]}
@@ -166,13 +166,7 @@ export function MapGalleryPage({
             </section>
           ))}
 
-          <aside className="mt-10 flex items-center gap-3 rounded-2xl border border-dashed border-slate-800 p-4">
-            <Layers className="h-5 w-5 shrink-0 text-slate-500" />
-            <div>
-              <h2 className="text-sm font-semibold text-slate-200">{t('maps.moreTitle')}</h2>
-              <p className="mt-1 text-xs leading-relaxed text-slate-500">{t('maps.moreBody')}</p>
-            </div>
-          </aside>
+          <MoreMapsBanner />
         </div>
       </main>
 

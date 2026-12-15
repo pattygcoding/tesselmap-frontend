@@ -34,7 +34,8 @@ export interface GalleryCardDefinition {
   /** Base map drawn in the card preview. */
   previewBaseMap: BaseMapId;
   nameKey: MessageKey;
-  metaKey: MessageKey;
+  /** ISO 3166-1 alpha-2 flag for single-country maps; omit for regional/global maps. */
+  flagCode?: string;
   descriptionKey: MessageKey;
   actionKey: MessageKey;
   previewAriaKey: MessageKey;
@@ -72,7 +73,6 @@ export const GALLERY_SECTIONS: readonly GallerySectionDefinition[] = [
         id: 'world',
         previewBaseMap: 'world',
         nameKey: 'maps.worldName',
-        metaKey: 'maps.worldMeta',
         descriptionKey: 'maps.worldDescription',
         actionKey: 'maps.openWorld',
         previewAriaKey: 'maps.previewAria',
@@ -87,7 +87,6 @@ export const GALLERY_SECTIONS: readonly GallerySectionDefinition[] = [
         id: 'africa',
         previewBaseMap: 'africa',
         nameKey: 'maps.africaName',
-        metaKey: 'maps.africaMeta',
         descriptionKey: 'maps.africaDescription',
         actionKey: 'maps.openAfrica',
         previewAriaKey: 'maps.previewAfricaAria',
@@ -95,8 +94,8 @@ export const GALLERY_SECTIONS: readonly GallerySectionDefinition[] = [
       {
         id: 'south_africa',
         previewBaseMap: 'south_africa',
+        flagCode: 'za',
         nameKey: 'maps.southAfricaName',
-        metaKey: 'maps.southAfricaMeta',
         descriptionKey: 'maps.southAfricaDescription',
         actionKey: 'maps.openSouthAfrica',
         previewAriaKey: 'maps.previewSouthAfricaAria',
@@ -111,7 +110,6 @@ export const GALLERY_SECTIONS: readonly GallerySectionDefinition[] = [
         id: 'asia',
         previewBaseMap: 'asia',
         nameKey: 'maps.asiaName',
-        metaKey: 'maps.asiaMeta',
         descriptionKey: 'maps.asiaDescription',
         actionKey: 'maps.openAsia',
         previewAriaKey: 'maps.previewAsiaAria',
@@ -119,8 +117,8 @@ export const GALLERY_SECTIONS: readonly GallerySectionDefinition[] = [
       {
         id: 'china',
         previewBaseMap: 'china',
+        flagCode: 'cn',
         nameKey: 'maps.chinaName',
-        metaKey: 'maps.chinaMeta',
         descriptionKey: 'maps.chinaDescription',
         actionKey: 'maps.openChina',
         previewAriaKey: 'maps.previewChinaAria',
@@ -128,8 +126,8 @@ export const GALLERY_SECTIONS: readonly GallerySectionDefinition[] = [
       {
         id: 'india',
         previewBaseMap: 'india',
+        flagCode: 'in',
         nameKey: 'maps.indiaName',
-        metaKey: 'maps.indiaMeta',
         descriptionKey: 'maps.indiaDescription',
         actionKey: 'maps.openIndia',
         previewAriaKey: 'maps.previewIndiaAria',
@@ -137,8 +135,8 @@ export const GALLERY_SECTIONS: readonly GallerySectionDefinition[] = [
       {
         id: 'japan',
         previewBaseMap: 'japan',
+        flagCode: 'jp',
         nameKey: 'maps.japanName',
-        metaKey: 'maps.japanMeta',
         descriptionKey: 'maps.japanDescription',
         actionKey: 'maps.openJapan',
         previewAriaKey: 'maps.previewJapanAria',
@@ -147,7 +145,6 @@ export const GALLERY_SECTIONS: readonly GallerySectionDefinition[] = [
         id: 'middle_east',
         previewBaseMap: 'middle_east',
         nameKey: 'maps.middleEastName',
-        metaKey: 'maps.middleEastMeta',
         descriptionKey: 'maps.middleEastDescription',
         actionKey: 'maps.openMiddleEast',
         previewAriaKey: 'maps.previewMiddleEastAria',
@@ -162,7 +159,6 @@ export const GALLERY_SECTIONS: readonly GallerySectionDefinition[] = [
         id: 'europe',
         previewBaseMap: 'europe',
         nameKey: 'maps.europeName',
-        metaKey: 'maps.europeMeta',
         descriptionKey: 'maps.europeDescription',
         actionKey: 'maps.openEurope',
         previewAriaKey: 'maps.previewEuropeAria',
@@ -170,8 +166,8 @@ export const GALLERY_SECTIONS: readonly GallerySectionDefinition[] = [
       {
         id: 'italy',
         previewBaseMap: 'italy',
+        flagCode: 'it',
         nameKey: 'maps.italyName',
-        metaKey: 'maps.italyMeta',
         descriptionKey: 'maps.italyDescription',
         actionKey: 'maps.openItaly',
         previewAriaKey: 'maps.previewItalyAria',
@@ -179,8 +175,8 @@ export const GALLERY_SECTIONS: readonly GallerySectionDefinition[] = [
       {
         id: 'russia',
         previewBaseMap: 'russia',
+        flagCode: 'ru',
         nameKey: 'maps.russiaName',
-        metaKey: 'maps.russiaMeta',
         descriptionKey: 'maps.russiaDescription',
         actionKey: 'maps.openRussia',
         previewAriaKey: 'maps.previewRussiaAria',
@@ -188,8 +184,8 @@ export const GALLERY_SECTIONS: readonly GallerySectionDefinition[] = [
       {
         id: 'uk',
         previewBaseMap: 'uk',
+        flagCode: 'gb',
         nameKey: 'maps.ukName',
-        metaKey: 'maps.ukMeta',
         descriptionKey: 'maps.ukDescription',
         actionKey: 'maps.openUk',
         previewAriaKey: 'maps.previewUkAria',
@@ -204,7 +200,6 @@ export const GALLERY_SECTIONS: readonly GallerySectionDefinition[] = [
         id: 'north_america',
         previewBaseMap: 'north_america',
         nameKey: 'maps.northAmericaName',
-        metaKey: 'maps.northAmericaMeta',
         descriptionKey: 'maps.northAmericaDescription',
         actionKey: 'maps.openNorthAmerica',
         previewAriaKey: 'maps.previewNorthAmericaAria',
@@ -212,8 +207,8 @@ export const GALLERY_SECTIONS: readonly GallerySectionDefinition[] = [
       {
         id: 'canada',
         previewBaseMap: 'canada',
+        flagCode: 'ca',
         nameKey: 'maps.canadaName',
-        metaKey: 'maps.canadaMeta',
         descriptionKey: 'maps.canadaDescription',
         actionKey: 'maps.openCanada',
         previewAriaKey: 'maps.previewCanadaAria',
@@ -222,7 +217,6 @@ export const GALLERY_SECTIONS: readonly GallerySectionDefinition[] = [
         id: 'caribbean',
         previewBaseMap: 'caribbean',
         nameKey: 'maps.caribbeanName',
-        metaKey: 'maps.caribbeanMeta',
         descriptionKey: 'maps.caribbeanDescription',
         actionKey: 'maps.openCaribbean',
         previewAriaKey: 'maps.previewCaribbeanAria',
@@ -230,8 +224,8 @@ export const GALLERY_SECTIONS: readonly GallerySectionDefinition[] = [
       {
         id: 'mexico',
         previewBaseMap: 'mexico',
+        flagCode: 'mx',
         nameKey: 'maps.mexicoName',
-        metaKey: 'maps.mexicoMeta',
         descriptionKey: 'maps.mexicoDescription',
         actionKey: 'maps.openMexico',
         previewAriaKey: 'maps.previewMexicoAria',
@@ -239,8 +233,8 @@ export const GALLERY_SECTIONS: readonly GallerySectionDefinition[] = [
       {
         id: 'us_states',
         previewBaseMap: 'us_states',
+        flagCode: 'us',
         nameKey: 'maps.usName',
-        metaKey: 'maps.usMeta',
         descriptionKey: 'maps.usDescription',
         actionKey: 'maps.openUsStates',
         previewAriaKey: 'maps.previewUsAria',
@@ -249,7 +243,6 @@ export const GALLERY_SECTIONS: readonly GallerySectionDefinition[] = [
         id: 'us_canada',
         previewBaseMap: 'us_canada',
         nameKey: 'maps.usCanadaName',
-        metaKey: 'maps.usCanadaMeta',
         descriptionKey: 'maps.usCanadaDescription',
         actionKey: 'maps.openUsCanada',
         previewAriaKey: 'maps.previewUsCanadaAria',
@@ -257,8 +250,8 @@ export const GALLERY_SECTIONS: readonly GallerySectionDefinition[] = [
       {
         id: 'us_counties',
         previewBaseMap: 'us_counties_ca',
+        flagCode: 'us',
         nameKey: 'maps.countiesName',
-        metaKey: 'maps.countiesMeta',
         descriptionKey: 'maps.countiesDescription',
         actionKey: 'maps.openCounties',
         previewAriaKey: 'maps.previewCountiesAria',
@@ -266,8 +259,8 @@ export const GALLERY_SECTIONS: readonly GallerySectionDefinition[] = [
       {
         id: 'us_territories',
         previewBaseMap: 'us_territories_pr',
+        flagCode: 'us',
         nameKey: 'maps.territoriesName',
-        metaKey: 'maps.territoriesMeta',
         descriptionKey: 'maps.territoriesDescription',
         actionKey: 'maps.openTerritories',
         previewAriaKey: 'maps.previewTerritoriesAria',
@@ -282,7 +275,6 @@ export const GALLERY_SECTIONS: readonly GallerySectionDefinition[] = [
         id: 'oceania',
         previewBaseMap: 'oceania',
         nameKey: 'maps.oceaniaName',
-        metaKey: 'maps.oceaniaMeta',
         descriptionKey: 'maps.oceaniaDescription',
         actionKey: 'maps.openOceania',
         previewAriaKey: 'maps.previewOceaniaAria',
@@ -290,8 +282,8 @@ export const GALLERY_SECTIONS: readonly GallerySectionDefinition[] = [
       {
         id: 'australia',
         previewBaseMap: 'australia',
+        flagCode: 'au',
         nameKey: 'maps.australiaName',
-        metaKey: 'maps.australiaMeta',
         descriptionKey: 'maps.australiaDescription',
         actionKey: 'maps.openAustralia',
         previewAriaKey: 'maps.previewAustraliaAria',
@@ -306,7 +298,6 @@ export const GALLERY_SECTIONS: readonly GallerySectionDefinition[] = [
         id: 'south_america',
         previewBaseMap: 'south_america',
         nameKey: 'maps.southAmericaName',
-        metaKey: 'maps.southAmericaMeta',
         descriptionKey: 'maps.southAmericaDescription',
         actionKey: 'maps.openSouthAmerica',
         previewAriaKey: 'maps.previewSouthAmericaAria',
@@ -314,8 +305,8 @@ export const GALLERY_SECTIONS: readonly GallerySectionDefinition[] = [
       {
         id: 'argentina',
         previewBaseMap: 'argentina',
+        flagCode: 'ar',
         nameKey: 'maps.argentinaName',
-        metaKey: 'maps.argentinaMeta',
         descriptionKey: 'maps.argentinaDescription',
         actionKey: 'maps.openArgentina',
         previewAriaKey: 'maps.previewArgentinaAria',
@@ -323,8 +314,8 @@ export const GALLERY_SECTIONS: readonly GallerySectionDefinition[] = [
       {
         id: 'brazil',
         previewBaseMap: 'brazil',
+        flagCode: 'br',
         nameKey: 'maps.brazilName',
-        metaKey: 'maps.brazilMeta',
         descriptionKey: 'maps.brazilDescription',
         actionKey: 'maps.openBrazil',
         previewAriaKey: 'maps.previewBrazilAria',

@@ -9,7 +9,6 @@ import type { GeometryCollection, Topology } from 'topojson-specification';
 import {
   TERRITORY_MAPS,
   countyMapForBaseMap,
-  countyRegionCopy,
   countyRegionKind,
   isTerritoryBaseMap,
 } from '../geo/usCounties';
@@ -62,9 +61,6 @@ describe('US territory maps', () => {
     expect(isTerritoryBaseMap('us_territories_pr')).toBe(true);
     expect(isTerritoryBaseMap('us_counties_ga')).toBe(false);
     expect(countyMapForBaseMap('us_territories_vi')?.nameKey).toBe('maps.territories.viName');
-    expect(countyRegionCopy('us_territories_pr').countKey).toBe(
-      'maps.counties.municipioCount',
-    );
   });
 
   it('ships a topology with the correct subdivisions per territory', () => {

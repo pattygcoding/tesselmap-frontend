@@ -183,7 +183,6 @@ describe('US county maps', () => {
     // The national map has no single state definition; it always draws the shared asset.
     expect(countyMapForBaseMap('us_counties')).toBeNull();
     expect(countyRegionCount('us_counties')).toBe(TOTAL_COUNTY_COUNT);
-    expect(countyRegionCopy('us_counties').countKey).toBe('maps.counties.countyCount');
     expect(countyRegionCopy('us_counties').nameToggleKey).toBe(
       'editor.style.toggleShowCountyNames',
     );

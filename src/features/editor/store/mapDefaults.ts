@@ -13,7 +13,7 @@ import {
 import { t } from '../../../i18n';
 
 export const PRESET_PALETTE = [
-  '#2563EB',
+  '#00853E',
   '#DC2626',
   '#16A34A',
   '#D97706',
@@ -119,7 +119,7 @@ const STORAGE_KEY_BY_BASE_MAP: Record<BaseMapId, string> = {
   us_territories_mp: 'tesselmap:us-territories-mp-draft:v1',
 };
 
-export function normalizeHex(hex: string, fallback = '#2563EB'): string {
+export function normalizeHex(hex: string, fallback = '#00853E'): string {
   const clean = hex.trim().toUpperCase();
   if (/^#[0-9A-F]{6}$/.test(clean)) return clean;
   if (/^#[0-9A-F]{3}$/.test(clean)) {
@@ -341,9 +341,9 @@ export function createDefaultMapDocument(baseMap: BaseMapId = 'world'): Canonica
           : 'bottom-left',
     },
     legend: [
-      { id: 'cat_1', label: t('editor.defaults.categoryA'), color: '#2563EB', description: null },
+      { id: 'cat_1', label: t('editor.defaults.categoryA'), color: '#00853E', description: null },
       { id: 'cat_2', label: t('editor.defaults.categoryB'), color: '#DC2626', description: null },
-      { id: 'cat_3', label: t('editor.defaults.categoryC'), color: '#16A34A', description: null },
+      { id: 'cat_3', label: t('editor.defaults.categoryC'), color: '#D97706', description: null },
     ],
     regions: {},
   };

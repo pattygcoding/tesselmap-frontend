@@ -42,8 +42,8 @@ export function EditorPage({ mapType, onBackToMaps }: EditorPageProps) {
 
   if (docBaseMap !== mapType) {
     return (
-      <div className="flex h-dvh flex-col overflow-hidden bg-slate-950 text-slate-100">
-        <div className="flex flex-1 items-center justify-center text-sm text-slate-400">
+      <div className="flex h-dvh flex-col overflow-hidden bg-ink-950 text-paper-dim">
+        <div className="flex flex-1 items-center justify-center text-sm text-warm-400">
           {t('common.loadingGeometry')}
         </div>
         <AppFooter />
@@ -119,7 +119,7 @@ function EditorWorkspace({ mapType, onBackToMaps }: EditorWorkspaceProps) {
   );
 
   return (
-    <div className="flex h-dvh flex-col overflow-hidden bg-slate-950 text-slate-100">
+    <div className="flex h-dvh flex-col overflow-hidden bg-ink-950 text-paper-dim">
       <EditorHeader
         geometry={geometry}
         onOpenPrompt={() => setActiveTab('prompt')}
@@ -136,17 +136,18 @@ function EditorWorkspace({ mapType, onBackToMaps }: EditorWorkspaceProps) {
 
       <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
         {/* Left Sidebar: AI Prompt / Legend / Countries & Microstates / Map Style */}
-        <aside className="flex max-h-[56vh] w-full shrink-0 flex-col border-b border-slate-800 bg-slate-900/95 lg:max-h-none lg:w-80 lg:border-r lg:border-b-0 xl:w-96">
-          <nav className="grid grid-cols-4 gap-1 border-b border-slate-800 bg-slate-950/70 p-2">
+        <aside className="flex max-h-[56vh] w-full shrink-0 flex-col border-b border-ink-700 bg-ink-900 lg:max-h-none lg:w-80 lg:border-r lg:border-b-0 xl:w-96">
+          <nav className="grid grid-cols-4 gap-1 border-b border-ink-700 bg-ink-950 p-1.5">
             {TABS.map(({ id, labelKey, icon: Icon }) => (
               <button
                 key={id}
                 type="button"
                 onClick={() => setActiveTab(id)}
-                className={`inline-flex items-center justify-center gap-1 rounded-lg py-1.5 text-[11px] font-semibold transition ${
+                aria-pressed={activeTab === id}
+                className={`inline-flex items-center justify-center gap-1 border px-1 py-2 text-[10px] font-bold tracking-[0.06em] uppercase transition ${
                   activeTab === id
-                    ? 'bg-slate-800 text-white shadow-sm'
-                    : 'text-slate-400 hover:bg-slate-900 hover:text-slate-200'
+                    ? 'border-mean-500/50 bg-mean-500/15 text-mean-200'
+                    : 'border-transparent text-warm-400 hover:bg-ink-850 hover:text-paper'
                 }`}
               >
                 <Icon className="h-3.5 w-3.5 shrink-0" />
@@ -155,7 +156,7 @@ function EditorWorkspace({ mapType, onBackToMaps }: EditorWorkspaceProps) {
             ))}
           </nav>
 
-          <div className="flex min-h-0 flex-1 flex-col overflow-y-auto p-3.5">
+          <div className="flex min-h-0 flex-1 flex-col overflow-y-auto p-3">
             {activeTab === 'prompt' && <AiPromptPanel onSelectCountry={handleFocusRegion} />}
             {activeTab === 'legend' && <LegendPanel />}
             {activeTab === 'countries' && geometry && (
@@ -172,12 +173,12 @@ function EditorWorkspace({ mapType, onBackToMaps }: EditorWorkspaceProps) {
         {/* Main World Map Viewport */}
         <main className="relative flex min-h-0 flex-1 flex-col">
           {loading && (
-            <div className="flex flex-1 items-center justify-center text-sm text-slate-400">
+            <div className="flex flex-1 items-center justify-center text-sm text-warm-400">
               {t('common.loadingGeometry')}
             </div>
           )}
           {error && (
-            <div className="flex flex-1 items-center justify-center p-6 text-sm text-red-400">
+            <div className="flex flex-1 items-center justify-center p-6 text-sm text-red-300">
               {error}
             </div>
           )}

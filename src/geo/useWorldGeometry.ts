@@ -34,11 +34,7 @@ import {
   AFRICA_MICROSTATE_IDS,
   buildAfricaFeatureCollection,
 } from './africa';
-import {
-  ASIA_MAP_FRAME,
-  ASIA_MICROSTATE_IDS,
-  buildAsiaFeatureCollection,
-} from './asia';
+import { ASIA_FIT_POLYGON, ASIA_MICROSTATE_IDS, buildAsiaFeatureCollection } from './asia';
 import {
   MIDDLE_EAST_MAP_FRAME,
   MIDDLE_EAST_MICROSTATE_IDS,
@@ -669,10 +665,21 @@ async function loadUsTerritoriesFeatureCollection() {
 export interface WorldProjectionOptions {
   /** Fit to this lon/lat frame instead of the feature collection (regional base maps). */
   fitFrame?: { west: number; south: number; east: number; north: number };
+  /** Fit to a custom lon/lat ring when a rectangular frame would include empty corners. */
+  fitPolygon?: readonly (readonly [number, number])[];
   /** Clip projected shapes to the padded viewport so off-frame geography never renders. */
   clipToViewport?: boolean;
   /** Rotate the projection to center regional maps on another meridian (e.g. Oceania at 180°). */
   rotation?: readonly [number, number];
+}
+
+function ringPolygon(ring: readonly (readonly [number, number])[]): Polygon {
+  const coordinates = ring.map(([lon, lat]) => [lon, lat]);
+  const first = coordinates[0];
+  const last = coordinates[coordinates.length - 1];
+  if (!first || !last) return { type: 'Polygon', coordinates: [[]] };
+  if (first[0] !== last[0] || first[1] !== last[1]) coordinates.push([first[0], first[1]]);
+  return { type: 'Polygon', coordinates: [coordinates] };
 }
 
 function framePolygon(frame: NonNullable<WorldProjectionOptions['fitFrame']>): Polygon {
@@ -726,9 +733,11 @@ export function createWorldProjection(
       .center([0, 22])
       .translate([width / 2, height / 2 + 24]);
   } else {
-    const target = options.fitFrame
-      ? (framePolygon(options.fitFrame) as unknown as GeoPermissibleObjects)
-      : (fc as unknown as GeoPermissibleObjects);
+    const target = options.fitPolygon
+      ? (ringPolygon(options.fitPolygon) as unknown as GeoPermissibleObjects)
+      : options.fitFrame
+        ? (framePolygon(options.fitFrame) as unknown as GeoPermissibleObjects)
+        : (fc as unknown as GeoPermissibleObjects);
     projection.fitExtent(
       [
         [padding, padding],
@@ -782,6 +791,8 @@ export interface ProjectGeometryOptions {
   microstateIds?: ReadonlySet<string>;
   /** Fit the projection to this lon/lat frame instead of the feature bounds. */
   fitFrame?: { west: number; south: number; east: number; north: number };
+  /** Fit the projection to a custom lon/lat ring when a rectangle would be too loose. */
+  fitPolygon?: readonly (readonly [number, number])[];
   /** Clip projected shapes to the padded viewport so off-frame geography never renders. */
   clipToViewport?: boolean;
   /** Rotate the projection to center regional maps on another meridian (e.g. Oceania at 180°). */
@@ -832,12 +843,15 @@ export const AFRICA_PROJECT_OPTIONS: ProjectGeometryOptions = {
   clipToViewport: true,
 };
 
-/** Asia keeps the Gulf, Southeast Asian, and small-territory pins. */
+/**
+ * Asia fits its 52 region shapes with a tight outline ring. A rectangular frame spanning
+ * 25°E–180°E made Natural Earth 1 include empty Arctic and Pacific corners, shrinking the map.
+ */
 export const ASIA_PROJECT_OPTIONS: ProjectGeometryOptions = {
   worldProjection: false,
   includeMicrostates: true,
   microstateIds: ASIA_MICROSTATE_IDS,
-  fitFrame: ASIA_MAP_FRAME,
+  fitPolygon: ASIA_FIT_POLYGON,
   clipToViewport: true,
 };
 
@@ -980,6 +994,7 @@ export function projectWorldGeometry(
     includeMicrostates = true,
     microstateIds,
     fitFrame,
+    fitPolygon,
     clipToViewport = false,
     rotation,
   } = options;
@@ -990,7 +1005,7 @@ export function projectWorldGeometry(
     height,
     padding,
     worldProjection,
-    { fitFrame, clipToViewport, rotation },
+    { fitFrame, fitPolygon, clipToViewport, rotation },
   );
   const pathGen = geoPath(projection);
 

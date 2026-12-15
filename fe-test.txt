@@ -1,0 +1,7 @@
+﻿
+> tesselmap-frontend@0.1.0 test
+> vitest run --reporter=dot
+
+
+[1m[46m RUN [49m[22m [36mv3.2.7 [39m[90mC:/Users/patty/Programming/Repos/TesselMap/tesselmap-frontend[39m
+
