@@ -6,7 +6,7 @@ import { feature, mergeArcs } from 'topojson-client';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, '..');
-const cacheDir = path.join(rootDir, 'node_modules', '.cache', 'tesselmap-admin1');
+const cacheDir = path.join(rootDir, 'node_modules', '.cache', 'tesselmapper-admin1');
 const outputPath = path.join(rootDir, 'public', 'topo', 'italy-regions-10m-iso3166.json');
 
 const NE_ADMIN1_10M =
@@ -20,7 +20,7 @@ const NE_ADMIN1_10M =
  * province carries a `region` property naming its region, so the build dissolves each
  * region's provinces into one merged polygon with topojson.mergeArcs. That keeps shared
  * provincial borders out of the rendered geometry while reusing the cached file as-is.
- * Keep this list in sync with tesselmap-backend/src/common/registries/italy.registry.ts.
+ * Keep this list in sync with tesselmapper-backend/src/common/registries/italy.registry.ts.
  */
 const REGIONS_BY_NE_NAME = {
   Abruzzo: ['IT-65', 'Abruzzo'],

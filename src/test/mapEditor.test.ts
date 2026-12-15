@@ -5,7 +5,7 @@ import { useMapEditorStore } from '../features/editor/store/useMapEditorStore';
 import { composeExportSvg } from '../features/editor/export/composeExportSvg';
 import type { WorldGeometryBundle } from '../geo/useWorldGeometry';
 
-describe('TesselMap world editor store & microstates', () => {
+describe('TesselMapper world editor store & microstates', () => {
   beforeEach(() => {
     window.localStorage.clear();
     useMapEditorStore.setState({

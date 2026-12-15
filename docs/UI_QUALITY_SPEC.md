@@ -1,6 +1,6 @@
-# TesselMap UI Quality Spec
+# TesselMapper UI Quality Spec
 
-**Status:** normative. Applies to every UI change in `tesselmap-frontend`.
+**Status:** normative. Applies to every UI change in `tesselmapper-frontend`.
 **Companion:** [`../AGENTS.md`](../../AGENTS.md) holds the workspace-level agent rules; this file is the
 detailed UI contract it points to.
 
@@ -10,7 +10,7 @@ detailed UI contract it points to.
 
 Models trained on the same pool of SaaS templates converge on the same look: purple-blue gradients,
 glowing dark heroes, neon palettes, card soup, emoji icons, and copy that sounds like a pitch deck.
-That similarity reads as "generated", not "designed". TesselMap is a dense data tool for people who
+That similarity reads as "generated", not "designed". TesselMapper is a dense data tool for people who
 edit maps. Its public landing page is the single marketing surface; every app screen is the tool. This spec names the tells, bans them where they hurt, and replaces each
 one with a rule that can be reviewed.
 
@@ -26,7 +26,7 @@ one with a rule that can be reviewed.
 
 ---
 
-## 1. TesselMap baseline (use these, don't invent near-duplicates)
+## 1. TesselMapper baseline (use these, don't invent near-duplicates)
 
 The app is a dark, dense editor styled after the Takeoff Engine shell: ink-navy surfaces, warm paper
 neutrals, Segoe UI, square chrome, thin rules, uppercase micro-labels, and show-all-states
@@ -192,7 +192,7 @@ should not read like a brochure)
   or "Go" when a specific verb exists.
 - Labels: 1-3 words. Helper text only when it prevents an error; no restating the label.
 - Errors: what happened, what to do, optional code. "Backend unreachable on port 3001. Start
-  `tesselmap-backend`, then retry." Never "Oops! Something went wrong." Never raw stack traces.
+  `tesselmapper-backend`, then retry." Never "Oops! Something went wrong." Never raw stack traces.
 - Success: state the result, not the emotion. "Saved 197 countries." Not "Woohoo!".
 - Confirmations name the destructive verb: "Delete category" / "Keep category".
 - Empty states: why it is empty plus the action. "No categories yet. Add one to start painting."
@@ -668,37 +668,37 @@ cover the rest and are useful for a quick manual sweep from the repo root.
 
 ```powershell
 # Emoji in source or locale files
-rg -n -P "[\x{1F300}-\x{1FAFF}\x{2600}-\x{27BF}]" tesselmap-frontend/src
+rg -n -P "[\x{1F300}-\x{1FAFF}\x{2600}-\x{27BF}]" tesselmapper-frontend/src
 
 # Banned decorative color families
-rg -n "(sky|blue|indigo|purple|violet|fuchsia|pink|rose)-" tesselmap-frontend/src
+rg -n "(sky|blue|indigo|purple|violet|fuchsia|pink|rose)-" tesselmapper-frontend/src
 
 # Every gradient, reviewed one by one
-rg -n "bg-gradient|bg-clip-text" tesselmap-frontend/src
+rg -n "bg-gradient|bg-clip-text" tesselmapper-frontend/src
 
 # Literal copy in JSX attributes
-rg -n "(placeholder|aria-label|title)=\"" tesselmap-frontend/src
+rg -n "(placeholder|aria-label|title)=\"" tesselmapper-frontend/src
 
 # Glow and blur stacking
-rg -n "blur-|drop-shadow" tesselmap-frontend/src
+rg -n "blur-|drop-shadow" tesselmapper-frontend/src
 
 # Blocking browser dialogs
-rg -n "alert\(|confirm\(|prompt\(" tesselmap-frontend/src
+rg -n "alert\(|confirm\(|prompt\(" tesselmapper-frontend/src
 
 # One-off type sizes
-rg -n "text-\[\d+px\]" tesselmap-frontend/src
+rg -n "text-\[\d+px\]" tesselmapper-frontend/src
 
 # Banned marketing phrases
-rg -n -i "seamless|effortless|unleash|supercharge|at the speed of thought|cutting-edge|next-generation|world-class|game-changing|level up|unlock" tesselmap-frontend/src tesselmap-frontend/docs tesselmap-backend/src
+rg -n -i "seamless|effortless|unleash|supercharge|at the speed of thought|cutting-edge|next-generation|world-class|game-changing|level up|unlock" tesselmapper-frontend/src tesselmapper-frontend/docs tesselmapper-backend/src
 
 # Unfinished markers
-rg -n "TODO|FIXME|HACK" tesselmap-frontend/src tesselmap-backend/src
+rg -n "TODO|FIXME|HACK" tesselmapper-frontend/src tesselmapper-backend/src
 ```
 
 PowerShell fallback when `rg` is unavailable:
 
 ```powershell
-Get-ChildItem tesselmap-frontend/src -Recurse -Include *.ts,*.tsx |
+Get-ChildItem tesselmapper-frontend/src -Recurse -Include *.ts,*.tsx |
   Select-String -Pattern "(sky|blue|indigo|purple|violet|fuchsia|pink)-|bg-gradient|text-\[\d+px\]"
 ```
 

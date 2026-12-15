@@ -184,8 +184,8 @@ describe('AI run blank-canvas reset', () => {
     applyAiStreamEvent(
       {
         type: 'init',
-        model: 'tesselmap-ai',
-        modelVersion: 'TesselMap AI',
+        model: 'tesselmapper-ai',
+        modelVersion: 'TesselMapper AI',
         scope: 'countries',
         total: 2,
         countries: [

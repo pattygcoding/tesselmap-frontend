@@ -20,7 +20,7 @@ import {
 import { t } from '../i18n';
 
 /**
- * Compact `.tesselmap.json` format. The exporter writes only what differs from the map
+ * Compact `.tesselmapper.json` format. The exporter writes only what differs from the map
  * type's defaults, drops category IDs (regions reference legend indices), and omits empty
  * values. The importer expands everything back into a canonical document:
  *
@@ -28,7 +28,7 @@ import { t } from '../i18n';
  */
 export const MAP_FILE_VERSION = 1;
 export const MAX_MAP_FILE_BYTES = 2_000_000;
-export const MAP_FILE_EXTENSION = '.tesselmap.json';
+export const MAP_FILE_EXTENSION = '.tesselmapper.json';
 
 export class MapFileError extends Error {
   constructor(message: string) {
@@ -278,7 +278,7 @@ export function mapDocumentToJson(doc: CanonicalMapDocument): string {
   return JSON.stringify(serializeMapDocument(doc));
 }
 
-export function downloadMapJson(doc: CanonicalMapDocument, filename = 'tesselmap-map'): void {
+export function downloadMapJson(doc: CanonicalMapDocument, filename = 'tesselmapper-map'): void {
   const blob = new Blob([mapDocumentToJson(doc)], { type: 'application/json;charset=utf-8' });
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');

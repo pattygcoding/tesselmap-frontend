@@ -28,7 +28,7 @@ export class AppErrorBoundary extends Component<AppErrorBoundaryProps, AppErrorB
   }
 
   componentDidCatch(error: unknown, info: ErrorInfo): void {
-    console.error('TesselMap crashed while rendering:', normalizeError(error), info.componentStack);
+    console.error('TesselMapper crashed while rendering:', normalizeError(error), info.componentStack);
   }
 
   componentWillUnmount(): void {

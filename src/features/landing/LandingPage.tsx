@@ -706,7 +706,7 @@ export function LandingPage({ onNavigate }: LandingPageProps) {
               <ul className="mt-3 space-y-2 text-sm">
                 <li>
                   <a
-                    href="https://github.com/pattygcoding/tesselmap-frontend"
+                    href="https://github.com/pattygcoding/tesselmapper-frontend"
                     target="_blank"
                     rel="noreferrer"
                     className="inline-flex items-center gap-2 py-1 text-warm-400 transition-colors hover:text-paper"
@@ -717,7 +717,7 @@ export function LandingPage({ onNavigate }: LandingPageProps) {
                 </li>
                 <li>
                   <a
-                    href="https://github.com/pattygcoding/tesselmap-frontend/issues"
+                    href="https://github.com/pattygcoding/tesselmapper-frontend/issues"
                     target="_blank"
                     rel="noreferrer"
                     className="inline-block py-1 text-warm-400 transition-colors hover:text-paper"

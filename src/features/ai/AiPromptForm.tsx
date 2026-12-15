@@ -175,14 +175,14 @@ export function AiPromptForm() {
     <>
       {!s.backendReachable && (
         <div className="border border-red-500/30 bg-red-500/10 p-2.5 text-[11px] text-red-200">
-          {t('ai.form.backendOffline', { port: 3001, command: 'tesselmap-backend' })}
+          {t('ai.form.backendOffline', { port: 3001, command: 'tesselmapper-backend' })}
         </div>
       )}
 
       {s.backendReachable && s.backendStatus && !s.backendStatus.configured && (
         <div className="flex items-start gap-2 border border-amber-500/30 bg-amber-500/10 p-2.5 text-[11px] text-amber-200">
           <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-400" />
-          <span>{t('ai.form.apiKeyHint', { path: 'tesselmap-backend/.env' })}</span>
+          <span>{t('ai.form.apiKeyHint', { path: 'tesselmapper-backend/.env' })}</span>
         </div>
       )}
 

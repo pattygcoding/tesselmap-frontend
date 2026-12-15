@@ -52,8 +52,8 @@ describe('AI real-time streaming & map population', () => {
     applyAiStreamEvent(
       {
         type: 'init',
-        model: 'tesselmap-ai',
-        modelVersion: 'TesselMap AI',
+        model: 'tesselmapper-ai',
+        modelVersion: 'TesselMapper AI',
         scope: 'countries',
         total: 3,
         countries: [

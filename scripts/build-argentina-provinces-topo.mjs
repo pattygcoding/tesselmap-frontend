@@ -5,7 +5,7 @@ import { topology } from 'topojson-server';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, '..');
-const cacheDir = path.join(rootDir, 'node_modules', '.cache', 'tesselmap-admin1');
+const cacheDir = path.join(rootDir, 'node_modules', '.cache', 'tesselmapper-admin1');
 const outputPath = path.join(rootDir, 'public', 'topo', 'argentina-provinces-10m-iso3166.json');
 
 /**
@@ -18,7 +18,7 @@ const NE_ADMIN1_10M =
 /**
  * Argentina's 23 provinces plus the Autonomous City of Buenos Aires (24 regions). Codes
  * are ISO 3166-2 and must stay in sync with
- * tesselmap-backend/src/common/registries/argentina.registry.ts. Natural Earth uses
+ * tesselmapper-backend/src/common/registries/argentina.registry.ts. Natural Earth uses
  * "Ciudad de Buenos Aires"; the official ISO name is "Ciudad Autónoma de Buenos Aires".
  * Sorted by display name.
  */

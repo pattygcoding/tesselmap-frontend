@@ -1,6 +1,6 @@
-# TesselMap map-file format (`.tesselmap.json`)
+# TesselMapper map-file format (`.tesselmapper.json`)
 
-TesselMap can save a map as JSON and import it again from the gallery or any editor. The
+TesselMapper can save a map as JSON and import it again from the gallery or any editor. The
 exported file is a **compact save format**, not the full canonical API document. It stores the
 authored map (map type, text, styling, legend, region assignments) and omits anything that can
 be rebuilt from the map type defaults: geometry, empty values, category IDs, and derived data

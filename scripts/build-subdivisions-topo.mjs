@@ -5,7 +5,7 @@ import { topology } from 'topojson-server';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, '..');
-const cacheDir = path.join(rootDir, 'node_modules', '.cache', 'tesselmap-admin1');
+const cacheDir = path.join(rootDir, 'node_modules', '.cache', 'tesselmapper-admin1');
 const outputPath = path.join(rootDir, 'public', 'topo', 'subdivisions-50m-iso3166.json');
 
 const NE_ADMIN1_50M =
@@ -15,7 +15,7 @@ const GEOBOUNDARIES_GBR_META =
 
 /**
  * Subdivisions shown when a "break up" option is enabled. Codes are ISO 3166-2 and
- * must stay in sync with tesselmap-backend/src/common/registries/subdivisions.registry.ts.
+ * must stay in sync with tesselmapper-backend/src/common/registries/subdivisions.registry.ts.
  * Canada and Australia come from Natural Earth 50m admin-1 (public domain), which
  * matches the 50m world basemap. The UK comes from geoBoundaries ADM1 (CC BY 4.0,
  * https://www.geoboundaries.org) because Natural Earth only has UK local districts.

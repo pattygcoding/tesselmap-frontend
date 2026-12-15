@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 
-export const RECENT_COLORS_STORAGE_KEY = 'tesselmap:recent-colors:v1';
+export const RECENT_COLORS_STORAGE_KEY = 'tesselmapper:recent-colors:v1';
 export const MAX_RECENT_COLORS = 10;
 
 const HEX_PATTERN = /^#[0-9A-F]{6}$/;

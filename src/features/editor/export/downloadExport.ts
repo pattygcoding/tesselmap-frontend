@@ -6,7 +6,7 @@ export function slugifyFilename(title: string): string {
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '');
-  return clean || 'tesselmap-world';
+  return clean || 'tesselmapper-world';
 }
 
 export function downloadSvgString(svgString: string, filename: string): void {

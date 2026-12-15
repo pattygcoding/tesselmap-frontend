@@ -3,8 +3,8 @@ import { FIREBASE_WEB_ENV_KEYS, resolveFirebaseWebConfig } from '../lib/firebase
 
 const COMPLETE_ENV = {
   VITE_FIREBASE_API_KEY: 'AIza-test',
-  VITE_FIREBASE_AUTH_DOMAIN: 'tesselmap-dev.firebaseapp.com',
-  VITE_FIREBASE_PROJECT_ID: 'tesselmap-dev',
+  VITE_FIREBASE_AUTH_DOMAIN: 'tesselmapper-dev.firebaseapp.com',
+  VITE_FIREBASE_PROJECT_ID: 'tesselmapper-dev',
   VITE_FIREBASE_APP_ID: '1:123:web:abc',
 };
 
@@ -13,14 +13,14 @@ describe('Firebase web configuration', () => {
     const resolved = resolveFirebaseWebConfig({
       ...COMPLETE_ENV,
       VITE_FIREBASE_API_KEY: '  AIza-test  ',
-      VITE_FIREBASE_PROJECT_ID: ' tesselmap-dev ',
+      VITE_FIREBASE_PROJECT_ID: ' tesselmapper-dev ',
     });
     expect(resolved).toEqual({
       status: 'configured',
       config: {
         apiKey: 'AIza-test',
-        authDomain: 'tesselmap-dev.firebaseapp.com',
-        projectId: 'tesselmap-dev',
+        authDomain: 'tesselmapper-dev.firebaseapp.com',
+        projectId: 'tesselmapper-dev',
         appId: '1:123:web:abc',
       },
     });

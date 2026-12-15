@@ -48,7 +48,7 @@ const microstateIds = new Set(MICROSTATES.map((microstate) => microstate.iso3));
 
 /**
  * Canonical Europe list, mirrored from
- * tesselmap-backend/src/common/registries/europe.registry.ts and sorted alphabetically.
+ * tesselmapper-backend/src/common/registries/europe.registry.ts and sorted alphabetically.
  */
 const EXPECTED_EUROPE_IDS = [
   'ALA', 'ALB', 'AND', 'ARM', 'AUT', 'AZE', 'BEL', 'BGR',

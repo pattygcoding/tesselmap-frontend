@@ -5,7 +5,7 @@ import { topology } from 'topojson-server';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, '..');
-const cacheDir = path.join(rootDir, 'node_modules', '.cache', 'tesselmap-admin1');
+const cacheDir = path.join(rootDir, 'node_modules', '.cache', 'tesselmapper-admin1');
 const outputPath = path.join(rootDir, 'public', 'topo', 'south-africa-provinces-10m-iso3166.json');
 
 const NE_ADMIN1_10M =
@@ -16,7 +16,7 @@ const NE_ADMIN1_10M =
  * current ISO 3166-2 codes (`ZA-EC` … `ZA-WC`). Natural Earth still uses two retired
  * codes — ZA-NL for KwaZulu-Natal and ZA-GT for Gauteng — so the build maps them to the
  * current ZA-KZN and ZA-GP. Keep this list in sync with
- * tesselmap-backend/src/common/registries/south-africa.registry.ts.
+ * tesselmapper-backend/src/common/registries/south-africa.registry.ts.
  */
 const PROVINCES = {
   'ZA-EC': 'Eastern Cape',

@@ -5,7 +5,7 @@ import { topology } from 'topojson-server';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, '..');
-const cacheDir = path.join(rootDir, 'node_modules', '.cache', 'tesselmap-admin1');
+const cacheDir = path.join(rootDir, 'node_modules', '.cache', 'tesselmapper-admin1');
 const outputPath = path.join(rootDir, 'public', 'topo', 'russia-regions-50m-iso3166.json');
 
 const NE_ADMIN1_50M =
@@ -17,7 +17,7 @@ const NE_ADMIN1_50M =
  * sorted by display name. Codes are ISO 3166-2. Natural Earth attaches Crimea (UA-43)
  * and Sevastopol (UA-40) to its Russia admin layer; both carry Ukrainian ISO codes and
  * are excluded here, matching the internationally recognized border. Keep this list in
- * sync with tesselmap-backend/src/common/registries/russia.registry.ts.
+ * sync with tesselmapper-backend/src/common/registries/russia.registry.ts.
  */
 const UNITS_A = {
   'RU-AD': 'Adygea',

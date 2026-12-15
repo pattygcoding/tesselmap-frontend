@@ -5,7 +5,7 @@ import { topology } from 'topojson-server';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, '..');
-const cacheDir = path.join(rootDir, 'node_modules', '.cache', 'tesselmap-admin1');
+const cacheDir = path.join(rootDir, 'node_modules', '.cache', 'tesselmapper-admin1');
 const outputPath = path.join(rootDir, 'public', 'topo', 'china-provinces-50m-iso3166.json');
 
 const NE_ADMIN1_50M =
@@ -14,7 +14,7 @@ const NE_ADMIN1_50M =
 /**
  * Mainland China's 31 provincial-level divisions: 22 provinces, 5 autonomous regions,
  * and 4 municipalities. Codes are ISO 3166-2 and must stay in sync with
- * tesselmap-backend/src/common/registries/china.registry.ts. Natural Earth names
+ * tesselmapper-backend/src/common/registries/china.registry.ts. Natural Earth names
  * "Inner Mongol" and "Xizang"; the display names below use the conventional English
  * forms. Taiwan, Hong Kong, and Macau are separate Natural Earth entities and stay
  * off this mainland map. Sorted by display name.

@@ -1,4 +1,4 @@
-# TesselMap
+# TesselMapper
 
 [![Preview](https://img.shields.io/badge/Beta_Preview-tesselmapper.com-38BDF8)](https://tesselmapper.com)
 [![Status](https://img.shields.io/badge/Phase-Architecture_%26_Planning-818CF8)](#current-status)
@@ -8,15 +8,15 @@
 [![Paddle](https://img.shields.io/badge/Paddle-Billing-FFD836?logo=paddle&logoColor=black)](https://www.paddle.com/)
 [![Infisical](https://img.shields.io/badge/Infisical-Secrets-10B981?logo=infisical&logoColor=white)](https://infisical.com/)
 
-**TesselMap** is a web-based choropleth map builder (similar to MapChart) where users auto-populate a canonical world map — optionally broken up into US states, Canadian provinces, UK nations, or Australian states — using natural-language prompts (for example, *"Map the legality of alcohol by country in 1914"*), then click regions to manually refine colors, edit legend labels, attach contextual notes, and export high-resolution PNG/SVG images.
+**TesselMapper** is a web-based choropleth map builder (similar to MapChart) where users auto-populate a canonical world map — optionally broken up into US states, Canadian provinces, UK nations, or Australian states — using natural-language prompts (for example, *"Map the legality of alcohol by country in 1914"*), then click regions to manually refine colors, edit legend labels, attach contextual notes, and export high-resolution PNG/SVG images.
 
 The public landing page lives at `#/`; the map gallery lives at `#/maps` with cards for the World Map, a United States map, a Europe map, and the other regional, country, county, and territory maps. The editors live at `#/map/world`, `#/map/us-states`, and `#/map/europe`; each map type keeps its own draft in `localStorage`. The United States map uses an **Albers USA composite projection**, with Alaska and Hawaii inset at the bottom-left instead of stretched across a world projection; an optional territories mode adds the five inhabited territories as inset boxes below the states. The Europe map reuses the world topology, keeps the 51-country Europe bucket plus Cyprus, Turkey, the Caucasus (Armenia, Azerbaijan, Georgia), and Kazakhstan, crops Russia and Kazakhstan at 60°E, and can split the UK into England, Scotland, Wales, and Northern Ireland (57 or 60 regions). Hash routing keeps deep links, reloads, and browser back/forward navigation working on static hosting.
 
-Maps can be saved as compact `.tesselmap.json` files from the editor and imported from either the gallery or an editor. A file carries its map type, title/subtitle/caveat, display colors/toggles, legend labels/descriptions/colors, and per-region assignments/notes. The importer expands defaults and category IDs, sanitizes text/colors, and refuses a mismatched map type in an editor (the gallery accepts either and opens the right map). See [`docs/MAP_FILE_FORMAT.md`](./docs/MAP_FILE_FORMAT.md).
+Maps can be saved as compact `.tesselmapper.json` files from the editor and imported from either the gallery or an editor. A file carries its map type, title/subtitle/caveat, display colors/toggles, legend labels/descriptions/colors, and per-region assignments/notes. The importer expands defaults and category IDs, sanitizes text/colors, and refuses a mismatched map type in an editor (the gallery accepts either and opens the right map). See [`docs/MAP_FILE_FORMAT.md`](./docs/MAP_FILE_FORMAT.md).
 
 The world editor also supports bulk painting from the **Regions** tab: choose **Select all** or one of six continents, then apply the active legend category to the whole scope in one undoable step. Continent metadata covers every canonical world shape and microstate; when a country is broken into states, provinces, or nations, its subdivisions inherit that country's continent. See [`src/geo/continents.ts`](./src/geo/continents.ts).
 
-This is the **public frontend repository** (`tesselmap-frontend`). The API, LLM orchestration, and Paddle webhook backend lives in the private companion repository (`pattygcoding/tesselmap-backend`).
+This is the **public frontend repository** (`tesselmapper-frontend`). The API, LLM orchestration, and Paddle webhook backend lives in the private companion repository (`pattygcoding/tesselmapper-backend`).
 
 ---
 
@@ -24,7 +24,7 @@ This is the **public frontend repository** (`tesselmap-frontend`). The API, LLM 
 
 - **Phase:** Interactive World Map MVP (countries, microstate callout pins, custom legend builder, PNG/SVG export).
 - **Live Beta Deployment:** [`https://tesselmapper.com`](https://tesselmapper.com) (automatically built and deployed via GitHub Actions → GitHub Pages).
-- **Companion Backend Repo:** `pattygcoding/tesselmap-backend` *(private)*.
+- **Companion Backend Repo:** `pattygcoding/tesselmapper-backend` *(private)*.
 
 ### Local Development
 
@@ -47,7 +47,7 @@ Start here before writing any code:
 | :--- | :--- |
 | [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md) | Complete full-stack architecture: system flows, frontend/backend design, Firestore security, viral-traffic protection, phased roadmap, risks & open questions |
 | [`docs/CANONICAL_CONTRACT.md`](./docs/CANONICAL_CONTRACT.md) | Shared canonical map JSON contract (`schemaVersion: 1`), base map registry (`world`, `us_states`, `europe`), validation invariants, and the 1914 alcohol legality reference example |
-| [`docs/MAP_FILE_FORMAT.md`](./docs/MAP_FILE_FORMAT.md) | Compact `.tesselmap.json` save/export format, short display keys, default omission, and importer normalization/map-type rules |
+| [`docs/MAP_FILE_FORMAT.md`](./docs/MAP_FILE_FORMAT.md) | Compact `.tesselmapper.json` save/export format, short display keys, default omission, and importer normalization/map-type rules |
 | [`docs/DEPLOYMENT_AND_SECRETS.md`](./docs/DEPLOYMENT_AND_SECRETS.md) | Frontend hosting decision (Firebase Hosting vs. Render Static Sites vs. GitHub Pages beta), Infisical secret injection, Render backend config, and Paddle integration checklist |
 | [`docs/UI_QUALITY_SPEC.md`](./docs/UI_QUALITY_SPEC.md) | Normative UI contract: banned "vibe-coded" patterns, design tokens, states, accessibility, localization, verification matrix, and the review checklist agents must satisfy |
 
@@ -65,12 +65,12 @@ Start here before writing any code:
 
 ## Planned Tech Stack
 
-- **Frontend (`tesselmap-frontend`):** React, TypeScript, Vite, D3-geo, `topojson-client`, Zustand (+ Zundo/custom history ring), Tailwind CSS
-- **Backend (`tesselmap-backend`):** NestJS, TypeScript, strict `class-validator` / Zod pipelines, Firebase Admin SDK
+- **Frontend (`tesselmapper-frontend`):** React, TypeScript, Vite, D3-geo, `topojson-client`, Zustand (+ Zundo/custom history ring), Tailwind CSS
+- **Backend (`tesselmapper-backend`):** NestJS, TypeScript, strict `class-validator` / Zod pipelines, Firebase Admin SDK
 - **Auth & Persistence:** Firebase Authentication (Email/Google) + Cloud Firestore
 - **Secrets:** Infisical (CLI for local dev; native Infisical Render integration / Machine Identity in production)
 - **Billing:** Paddle Billing (Merchant of Record — Pro subscriptions and/or one-time AI credit packs via verified webhooks)
-- **Hosting:** Render Web Service for `tesselmap-backend`; GitHub Pages (`tesselmapper.com`) for pre-alpha placeholder, transitioning to Firebase Hosting (recommended) or Cloudflare Pages / Render Static Sites for production
+- **Hosting:** Render Web Service for `tesselmapper-backend`; GitHub Pages (`tesselmapper.com`) for pre-alpha placeholder, transitioning to Firebase Hosting (recommended) or Cloudflare Pages / Render Static Sites for production
 
 ---
 

@@ -8,7 +8,7 @@ const rootDir = path.resolve(__dirname, '..');
 /**
  * Builds public/topo/us-states-10m-usps.json from us-atlas, keeping only the 50 states and
  * mapping FIPS ids to USPS codes. Keep this name table in sync with
- * tesselmap-backend/src/common/registries/us-states.registry.ts.
+ * tesselmapper-backend/src/common/registries/us-states.registry.ts.
  */
 const USPS_BY_NAME = {
   Alabama: 'AL', Alaska: 'AK', Arizona: 'AZ', Arkansas: 'AR', California: 'CA',

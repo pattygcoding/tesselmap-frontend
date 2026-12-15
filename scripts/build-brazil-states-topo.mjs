@@ -5,7 +5,7 @@ import { topology } from 'topojson-server';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, '..');
-const cacheDir = path.join(rootDir, 'node_modules', '.cache', 'tesselmap-admin1');
+const cacheDir = path.join(rootDir, 'node_modules', '.cache', 'tesselmapper-admin1');
 const outputPath = path.join(rootDir, 'public', 'topo', 'brazil-states-50m-iso3166.json');
 
 const NE_ADMIN1_50M =
@@ -13,7 +13,7 @@ const NE_ADMIN1_50M =
 
 /**
  * Brazil's 26 states and the Federal District (27 regions). Codes are ISO 3166-2 and
- * must stay in sync with tesselmap-backend/src/common/registries/brazil.registry.ts.
+ * must stay in sync with tesselmapper-backend/src/common/registries/brazil.registry.ts.
  * Geometry comes from Natural Earth 50m admin-1 (public domain), the same source and
  * resolution as the shared subdivisions asset. Sorted by display name.
  */

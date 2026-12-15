@@ -1,6 +1,6 @@
 # Canonical Map JSON Contract (`schemaVersion: 1`)
 
-This contract defines the shared conceptual data model exchanged between **`tesselmap-frontend`** (React + D3-geo + TopoJSON) and **`tesselmap-backend`** (NestJS + LLM structured-output validator + Firestore/CDN persistence).
+This contract defines the shared conceptual data model exchanged between **`tesselmapper-frontend`** (React + D3-geo + TopoJSON) and **`tesselmapper-backend`** (NestJS + LLM structured-output validator + Firestore/CDN persistence).
 
 Because the frontend and backend live in separate repositories, this contract is treated as a **versioned boundary**. Any breaking change increments `schemaVersion` and adds a pure migration step on read.
 
@@ -174,7 +174,7 @@ To maximize LLM JSON-Schema compliance and minimize token overhead, the LLM emit
 
 ---
 
-## 7. Local Map File Export/Import (`.tesselmap.json`)
+## 7. Local Map File Export/Import (`.tesselmapper.json`)
 
 Separate from this API/document contract, the editor can save a map as a compact local file and import it later. This is a client-side interchange format; it is never sent to the backend and does not change `schemaVersion`.
 

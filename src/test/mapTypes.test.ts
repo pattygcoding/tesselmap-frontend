@@ -295,7 +295,7 @@ describe('map types and per-map drafts', () => {
   it('migrates the pre-rebrand US default title and subtitle', () => {
     const us = createDefaultMapDocument('us_states');
     window.localStorage.setItem(
-      'tesselmap:us-states-draft:v1',
+      'tesselmapper:us-states-draft:v1',
       JSON.stringify({
         ...us,
         title: 'Untitled US Map',
@@ -311,7 +311,7 @@ describe('map types and per-map drafts', () => {
   it('keeps a custom US title while migrating the old subheading', () => {
     const us = createDefaultMapDocument('us_states');
     window.localStorage.setItem(
-      'tesselmap:us-states-draft:v1',
+      'tesselmapper:us-states-draft:v1',
       JSON.stringify({
         ...us,
         title: 'Sales by state',
@@ -622,7 +622,7 @@ describe('map types and per-map drafts', () => {
 
   it('does not load a draft saved for a different base map', () => {
     window.localStorage.setItem(
-      'tesselmap:us-states-draft:v1',
+      'tesselmapper:us-states-draft:v1',
       JSON.stringify({ ...createDefaultMapDocument('world'), baseMap: 'world' }),
     );
 

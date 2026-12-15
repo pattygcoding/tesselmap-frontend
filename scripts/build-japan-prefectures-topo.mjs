@@ -5,7 +5,7 @@ import { topology } from 'topojson-server';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, '..');
-const cacheDir = path.join(rootDir, 'node_modules', '.cache', 'tesselmap-admin1');
+const cacheDir = path.join(rootDir, 'node_modules', '.cache', 'tesselmapper-admin1');
 const outputPath = path.join(rootDir, 'public', 'topo', 'japan-prefectures-10m-iso3166.json');
 
 const NE_ADMIN1_10M =
@@ -16,7 +16,7 @@ const NE_ADMIN1_10M =
  * ISO 3166-2 numeric codes (`JP-01` Hokkaido … `JP-47` Okinawa); names drop macrons.
  * The map frame ends at 146.5°E, so the uninhabited Minamitorishima islet (154°E,
  * administratively part of Tokyo) is clipped out like on most Japan maps.
- * Keep this list in sync with tesselmap-backend/src/common/registries/japan.registry.ts.
+ * Keep this list in sync with tesselmapper-backend/src/common/registries/japan.registry.ts.
  */
 const PREFECTURES = {
   'JP-23': 'Aichi',

@@ -5,7 +5,7 @@ import { topology } from 'topojson-server';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, '..');
-const cacheDir = path.join(rootDir, 'node_modules', '.cache', 'tesselmap-admin1');
+const cacheDir = path.join(rootDir, 'node_modules', '.cache', 'tesselmapper-admin1');
 const outputPath = path.join(rootDir, 'public', 'topo', 'india-states-50m-iso3166.json');
 
 const NE_ADMIN1_50M =
@@ -14,7 +14,7 @@ const NE_ADMIN1_50M =
 /**
  * India's 36 first-level divisions: 28 states and 8 union territories, sorted by display
  * name. Codes are ISO 3166-2 and must stay in sync with
- * tesselmap-backend/src/common/registries/india.registry.ts. Natural Earth still uses
+ * tesselmapper-backend/src/common/registries/india.registry.ts. Natural Earth still uses
  * the retired code IN-OR for Odisha; the current code is IN-OD, which is what this map
  * uses. Display names expand NE's abbreviated forms ("Andaman and Nicobar Islands").
  */

@@ -1,13 +1,13 @@
 # Deployment, Hosting, Secrets & Billing Runbook
 
-This document captures the hosting strategy, Infisical secrets workflow, Render deployment configuration, and Paddle Billing integration checklist across `tesselmap-frontend` and `tesselmap-backend`.
+This document captures the hosting strategy, Infisical secrets workflow, Render deployment configuration, and Paddle Billing integration checklist across `tesselmapper-frontend` and `tesselmapper-backend`.
 
 ---
 
 ## 1. Frontend Hosting Recommendation: Render Static Sites vs. Firebase Hosting (vs. GitHub Pages Beta)
 
 ### Current Pre-Alpha / Beta Hosting
-- **`https://tesselmapper.com`** is served by GitHub Pages from `tesselmap-frontend` via GitHub Actions. Because the custom domain is an apex domain, it uses GitHub Pages A records (or a flattened CNAME, depending on the DNS provider).
+- **`https://tesselmapper.com`** is served by GitHub Pages from `tesselmapper-frontend` via GitHub Actions. Because the custom domain is an apex domain, it uses GitHub Pages A records (or a flattened CNAME, depending on the DNS provider).
 - Ideal for zero-cost pre-alpha previews on your existing domain.
 
 ### Production Recommendation: **Firebase Hosting** (Preferred over Render Static Sites)
@@ -22,15 +22,15 @@ This document captures the hosting strategy, Infisical secrets workflow, Render 
 
 **Verdict:**
 - **Current hosting (`tesselmapper.com`):** GitHub Pages serves the app while Phase 1 is built. No separate beta subdomain is used.
-- **Production (same `tesselmapper.com` domain):** Move the frontend to **Firebase Hosting** and keep `tesselmap-backend` on **Render Web Service** (`api.tesselmapper.com`).
+- **Production (same `tesselmapper.com` domain):** Move the frontend to **Firebase Hosting** and keep `tesselmapper-backend` on **Render Web Service** (`api.tesselmapper.com`).
 - **Viral Public Map Snapshots (`maps.tesselmapper.com`):** Store immutable published map JSON files on **Cloudflare R2** behind a custom CDN domain (**$0 egress fees** even at 1M+ Reddit views).
 
 ---
 
 ## 2. Environment Variables Matrix
 
-### A. Frontend (`tesselmap-frontend`) — Build-Time Public Variables (`VITE_*`)
-> Never store private keys, Firebase Admin JSON, LLM API keys, or Paddle webhook secrets in `tesselmap-frontend`. Every `VITE_*` variable is bundled into client JS.
+### A. Frontend (`tesselmapper-frontend`) — Build-Time Public Variables (`VITE_*`)
+> Never store private keys, Firebase Admin JSON, LLM API keys, or Paddle webhook secrets in `tesselmapper-frontend`. Every `VITE_*` variable is bundled into client JS.
 
 | Variable | Example / Format | Purpose |
 | :--- | :--- | :--- |
@@ -38,7 +38,7 @@ This document captures the hosting strategy, Infisical secrets workflow, Render 
 | `VITE_PUBLIC_MAPS_CDN_URL` | `https://maps.tesselmapper.com` | CDN base URL for viral-safe public map JSON snapshots |
 | `VITE_FIREBASE_API_KEY` | `AIza...` | Firebase Web SDK key (HTTP-referrer restricted in GCP) |
 | `VITE_FIREBASE_AUTH_DOMAIN` | `tesselmapper.com` | Firebase Auth domain |
-| `VITE_FIREBASE_PROJECT_ID` | `tesselmap-prod` | Firebase project ID |
+| `VITE_FIREBASE_PROJECT_ID` | `tesselmapper-prod` | Firebase project ID |
 | `VITE_FIREBASE_APP_ID` | `1:...:web:...` | Firebase Web App ID |
 | `VITE_PADDLE_ENV` | `sandbox` \| `production` | Paddle.js environment |
 | `VITE_PADDLE_CLIENT_TOKEN` | `test_...` / `live_...` | Paddle.js client-side token |
@@ -47,7 +47,7 @@ This document captures the hosting strategy, Infisical secrets workflow, Render 
 | `VITE_PADDLE_PRICE_CREDITS_PACK` | `pri_...` | Optional one-time credit pack Price ID |
 | `VITE_APP_ENV` | `development` \| `staging` \| `production` | Diagnostics & feature flags |
 
-### B. Backend (`tesselmap-backend`) — Runtime Server Variables (Infisical-Injected)
+### B. Backend (`tesselmapper-backend`) — Runtime Server Variables (Infisical-Injected)
 
 | Variable | Secret? | Purpose |
 | :--- | :---: | :--- |
@@ -67,7 +67,7 @@ This document captures the hosting strategy, Infisical secrets workflow, Render 
 ## 3. Infisical Integration Workflow
 
 ### Project & Folder Layout
-Create one Infisical project (`tesselmap`) with three environments (`dev`, `staging`, `prod`) and two secret paths per environment:
+Create one Infisical project (`tesselmapper`) with three environments (`dev`, `staging`, `prod`) and two secret paths per environment:
 - `/frontend` — `VITE_*` build-time configs
 - `/backend` — all NestJS server secrets
 
@@ -78,7 +78,7 @@ Create one Infisical project (`tesselmap`) with three environments (`dev`, `stag
    - Backend: `infisical run --env=dev --path=/backend -- npm run start:dev`
    - Frontend: `infisical run --env=dev --path=/frontend -- npm run dev`
 
-### Production Injection on Render (`tesselmap-backend`)
+### Production Injection on Render (`tesselmapper-backend`)
 - **Option A (Recommended) — Infisical Native Render Sync:** Connect Infisical `prod:/backend` directly to the Render Web Service. Secrets sync automatically into Render's encrypted env store with full Infisical audit logs and zero runtime dependency on Infisical API availability during cold starts.
 - **Option B — Machine Identity at Boot:** Store only `INFISICAL_CLIENT_ID`, `INFISICAL_CLIENT_SECRET`, and `INFISICAL_PROJECT_ID` in Render and start via `infisical run -- node dist/main.js`.
 
@@ -87,9 +87,9 @@ Use a read-only Infisical Machine Identity scoped to `prod:/frontend` via `Infis
 
 ---
 
-## 4. Render Backend Checklist (`tesselmap-backend`)
+## 4. Render Backend Checklist (`tesselmapper-backend`)
 
-- [ ] Provision a **Render Web Service** connected to private repo `pattygcoding/tesselmap-backend`.
+- [ ] Provision a **Render Web Service** connected to private repo `pattygcoding/tesselmapper-backend`.
 - [ ] Place Render in the same region as Firestore (`us-east` / `us-central`).
 - [ ] Use **Starter (`$7/mo`, always-on)** in production so Paddle webhooks and AI generation never time out on free-tier 50s spin-ups.
 - [ ] Build command: `npm ci && npm run build`; Start command: `node dist/main.js`; Health check: `GET /healthz`.

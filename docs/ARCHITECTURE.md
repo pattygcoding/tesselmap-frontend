@@ -1,6 +1,6 @@
-# TesselMap — Full-Stack Architecture & Implementation Plan
+# TesselMapper — Full-Stack Architecture & Implementation Plan
 
-> **Scope:** Complete architectural blueprint across `tesselmap-frontend` (public) and `tesselmap-backend` (private). No application code or framework scaffolding is included in this planning milestone.
+> **Scope:** Complete architectural blueprint across `tesselmapper-frontend` (public) and `tesselmapper-backend` (private). No application code or framework scaffolding is included in this planning milestone.
 
 ---
 
@@ -8,7 +8,7 @@
 
 ```text
                        ┌──────────────────────────────────────┐
-                       │     Browser (tesselmap-frontend)     │
+                       │     Browser (tesselmapper-frontend)  │
                        │  React + TS + Vite + D3-geo/TopoJSON │
                        └───┬────────────┬────────────────┬────┘
                            │            │                │
@@ -16,7 +16,7 @@
           (ID Token JWT)   │ Bearer JWT │   Static JSON  │
                            ▼            ▼                ▼
                   ┌────────────┐ ┌────────────────┐  ┌──────────────────────────┐
-                  │  Firebase  │ │ tesselmap-     │  │ Cloudflare R2 + Edge CDN │
+                  │  Firebase  │ │ tesselmapper-  │  │ Cloudflare R2 + Edge CDN │
                   │    Auth    │ │ backend        │  │  maps.tesselmapper.com    │
                   └────────────┘ │ (NestJS/Render)│  │  (0 Firestore reads!)    │
                                  └─┬─────┬──────┬─┘  └────────────▲─────────────┘
@@ -75,7 +75,7 @@ Full schema, field validation rules, LLM wire format, and the 1914 alcohol legal
 
 ---
 
-## 3. Frontend Architecture (`tesselmap-frontend`)
+## 3. Frontend Architecture (`tesselmapper-frontend`)
 
 ### Folder Structure
 ```text
@@ -127,14 +127,14 @@ src/
   - `subdivisions-50m-iso3166.json`: Canada (13 provinces and territories) and Australia (8 states and mainland territories) from Natural Earth 50m admin-1 (public domain), plus the UK's 4 constituent countries from geoBoundaries ADM1 (CC BY 4.0, https://www.geoboundaries.org). Features use ISO 3166-2 ids (`CA-ON`, `GB-SCT`, `AU-NSW`) and `properties.parentIso3`, so the canvas can hide a country while drawing its parts. Regenerate with `npm run build:subdivisions-topo`.
 
 ### Local JSON Save & Import
-- The editor header exports a compact `.tesselmap.json` (`src/lib/mapFile.ts`). It stores map type, authored text, non-default display settings, legend labels/colors/descriptions, and region assignments/notes; default values, geometry, category IDs, and AI metadata are omitted. Legend references are saved as indices and expanded on import.
+- The editor header exports a compact `.tesselmapper.json` (`src/lib/mapFile.ts`). It stores map type, authored text, non-default display settings, legend labels/colors/descriptions, and region assignments/notes; default values, geometry, category IDs, and AI metadata are omitted. Legend references are saved as indices and expanded on import.
 - The gallery (`#/`) and both editors expose an import control. The importer fills map-type defaults, sanitizes/clamps text and colors, remaps categories, handles full `CanonicalMapDocument` v1 files, and rejects an editor import whose `baseMap` differs from the open map. The gallery routes an imported file to its matching editor. Files are limited to 2 MB and errors surface inline. See [`MAP_FILE_FORMAT.md`](./MAP_FILE_FORMAT.md).
 
 ---
 
-## 4. Backend Architecture (`tesselmap-backend`) Summary
+## 4. Backend Architecture (`tesselmapper-backend`) Summary
 
-Full NestJS details live in `tesselmap-backend/docs/ARCHITECTURE.md`:
+Full NestJS details live in `tesselmapper-backend/docs/ARCHITECTURE.md`:
 - **Modules:** `FirebaseModule` (global Admin SDK), `AuthModule` (global `FirebaseAuthGuard` + `@Public()` + `@CurrentUser()`), `UsersModule` (idempotent bootstrap & profile/credits), `AiModule` (atomic credit reservation + refund-on-fail + strict JSON Schema LLM call + allowlist/hex/text validator), `MapsModule` (owned CRUD + tier caps), `PublishingModule` (PII-stripped R2 snapshot publisher), `BillingModule` (raw-body HMAC-SHA256 Paddle webhooks + idempotent transaction guard), and `HealthModule`.
 - **LLM Validation:** Enforces pinned canonical allowlists (`world` ISO-3, `us_states` USPS, subdivisions ISO 3166-2), normalizes ISO-2/FIPS fallbacks, validates `#RRGGBB` colors, strips invalid/hallucinated region IDs (`SUN`, `OTT`, etc.), and refunds credits automatically if `validRegionsCount === 0` or the upstream provider fails.
 
@@ -142,7 +142,7 @@ Full NestJS details live in `tesselmap-backend/docs/ARCHITECTURE.md`:
 
 ## 5. Firestore Schema & Security Rules Summary
 
-Full collection shapes, composite indexes, and `firestore.rules` live in `tesselmap-backend/docs/FIRESTORE_SCHEMA_AND_RULES.md`:
+Full collection shapes, composite indexes, and `firestore.rules` live in `tesselmapper-backend/docs/FIRESTORE_SCHEMA_AND_RULES.md`:
 - Collections: `users/{uid}`, `users/{uid}/maps/{mapId}`, `publicMaps/{slug}`, `creditLedger/{entryId}`, `aiGenerations/{genId}`, `paddleWebhookEvents/{eventId}`.
 - **Anti-Spoofing Rule:** Every collection sets **`allow write: if false`** for client SDKs. Clients may read only their own `users/{uid}`, `users/{uid}/maps/{mapId}`, and `creditLedger` rows (enabling instant real-time UI updates after Paddle checkout). All credit deductions, tier upgrades, saves, and publishes flow exclusively through NestJS Admin SDK transactions.
 
@@ -150,9 +150,9 @@ Full collection shapes, composite indexes, and `firestore.rules` live in `tessel
 
 ## 6. Infisical, Render & Paddle Integration Summary
 
-Full checklists and environment matrices live in [`docs/DEPLOYMENT_AND_SECRETS.md`](./DEPLOYMENT_AND_SECRETS.md) and `tesselmap-backend/docs/ENV_AND_SECRETS.md`:
-- **Hosting:** GitHub Pages currently serves `tesselmapper.com`; production can move the same domain to **Firebase Hosting** (first-party `/__/auth` compatibility + CDN) with `tesselmap-backend` on **Render Web Service** (Starter always-on plan), and public map JSON snapshots from **Cloudflare R2** (`$0` egress).
-- **Infisical:** Single project `tesselmap` (`dev`/`staging`/`prod`) split into `/frontend` and `/backend` paths; `infisical run` locally, native Infisical→Render sync in production.
+Full checklists and environment matrices live in [`docs/DEPLOYMENT_AND_SECRETS.md`](./DEPLOYMENT_AND_SECRETS.md) and `tesselmapper-backend/docs/ENV_AND_SECRETS.md`:
+- **Hosting:** GitHub Pages currently serves `tesselmapper.com`; production can move the same domain to **Firebase Hosting** (first-party `/__/auth` compatibility + CDN) with `tesselmapper-backend` on **Render Web Service** (Starter always-on plan), and public map JSON snapshots from **Cloudflare R2** (`$0` egress).
+- **Infisical:** Single project `tesselmapper` (`dev`/`staging`/`prod`) split into `/frontend` and `/backend` paths; `infisical run` locally, native Infisical→Render sync in production.
 - **Paddle:** Raw-body HMAC-SHA256 `Paddle-Signature` verification with 5-minute replay window + Firestore transactional idempotency keyed on `paddleWebhookEvents/{event_id}` + `occurred_at` out-of-order guard.
 
 
