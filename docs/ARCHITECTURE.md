@@ -17,7 +17,7 @@
                            ▼            ▼                ▼
                   ┌────────────┐ ┌────────────────┐  ┌──────────────────────────┐
                   │  Firebase  │ │ tesselmap-     │  │ Cloudflare R2 + Edge CDN │
-                  │    Auth    │ │ backend        │  │  maps.tesselmap.com      │
+                  │    Auth    │ │ backend        │  │  maps.tesselmapper.com    │
                   └────────────┘ │ (NestJS/Render)│  │  (0 Firestore reads!)    │
                                  └─┬─────┬──────┬─┘  └────────────▲─────────────┘
                                    │     │      │                 │ PutObject on
@@ -52,11 +52,11 @@
 ### Flow C: Viral-Safe Public Sharing (0 Firestore Reads per View)
 1. Owner clicks **Share / Publish** → `POST /api/maps/:mapId/publish`.
 2. `PublishingModule` generates/reuses a slug (e.g., `alcohol-1914-7k3m9p`), increments `publicVersion`, strips all PII (`ownerId`, email), and compiles a `PublicMapSnapshot` JSON (~30–50 KB).
-3. Backend writes to **Cloudflare R2** (`https://maps.tesselmap.com`):
+3. Backend writes to **Cloudflare R2** (`https://maps.tesselmapper.com`):
    - Immutable snapshot: `/v/{slug}/{version}.json` (`Cache-Control: public, max-age=31536000, immutable`)
    - Active pointer: `/m/{slug}.json` (`Cache-Control: public, max-age=60, stale-while-revalidate=86400`)
 4. Backend updates `publicMaps/{slug}` and `users/{uid}/maps/{mapId}` (1 Firestore write on publish).
-5. When `https://tesselmap.com/m/{slug}` goes viral on Reddit (500k+ hits), viewers download static assets + cached R2 JSON at the CDN edge: **0 Firestore reads, 0 Render hits, $0 R2 egress**.
+5. When `https://tesselmapper.com/m/{slug}` goes viral on Reddit (500k+ hits), viewers download static assets + cached R2 JSON at the CDN edge: **0 Firestore reads, 0 Render hits, $0 R2 egress**.
 
 ### Flow D: Paddle Checkout & Webhook Credit/Tier Updates
 1. Frontend opens Paddle.js overlay checkout passing `customData: { firebaseUid: user.uid }`.
@@ -151,7 +151,7 @@ Full collection shapes, composite indexes, and `firestore.rules` live in `tessel
 ## 6. Infisical, Render & Paddle Integration Summary
 
 Full checklists and environment matrices live in [`docs/DEPLOYMENT_AND_SECRETS.md`](./DEPLOYMENT_AND_SECRETS.md) and `tesselmap-backend/docs/ENV_AND_SECRETS.md`:
-- **Hosting:** Keep `beta.pattygcoding.com` on GitHub Pages for pre-alpha; deploy production `tesselmap-frontend` to **Firebase Hosting** (first-party `/__/auth` compatibility + CDN) and `tesselmap-backend` to **Render Web Service** (Starter always-on plan); serve public map JSON snapshots from **Cloudflare R2** (`$0` egress).
+- **Hosting:** Keep `beta.tesselmapper.com` on GitHub Pages for pre-alpha; deploy production `tesselmap-frontend` to **Firebase Hosting** (first-party `/__/auth` compatibility + CDN) and `tesselmap-backend` to **Render Web Service** (Starter always-on plan); serve public map JSON snapshots from **Cloudflare R2** (`$0` egress).
 - **Infisical:** Single project `tesselmap` (`dev`/`staging`/`prod`) split into `/frontend` and `/backend` paths; `infisical run` locally, native Infisical→Render sync in production.
 - **Paddle:** Raw-body HMAC-SHA256 `Paddle-Signature` verification with 5-minute replay window + Firestore transactional idempotency keyed on `paddleWebhookEvents/{event_id}` + `occurred_at` out-of-order guard.
 
@@ -178,8 +178,8 @@ Full checklists and environment matrices live in [`docs/DEPLOYMENT_AND_SECRETS.m
   - Exported PNG renders crisp text, fitted map, legend, and caveat regardless of current canvas pan/zoom.
 
 ### Phase 3 — Paddle Billing, Watermarking & Viral-Safe Public Sharing
-- **Frontend:** Pricing & credit-pack modal with Paddle.js overlay checkout (`customData.firebaseUid`), real-time Firestore `onSnapshot` entitlement sync, conditional `made with tesselmap.com` watermark on Free PNG exports vs. watermark-free `2x`/`3x` PNG + SVG export on Pro, Share dialog, and read-only `/m/:slug` viewer with **"Remix in Editor"**.
-- **Backend:** `BillingModule` (HMAC guard, idempotent webhook transactions, `creditLedger`, Paddle customer portal), `PublishingModule` (Cloudflare R2 immutable versioned snapshot publishing + unpublish/takedown), Render Starter production deploy + `api.tesselmap.com`.
+- **Frontend:** Pricing & credit-pack modal with Paddle.js overlay checkout (`customData.firebaseUid`), real-time Firestore `onSnapshot` entitlement sync, conditional `made with tesselmapper.com` watermark on Free PNG exports vs. watermark-free `2x`/`3x` PNG + SVG export on Pro, Share dialog, and read-only `/m/:slug` viewer with **"Remix in Editor"**.
+- **Backend:** `BillingModule` (HMAC guard, idempotent webhook transactions, `creditLedger`, Paddle customer portal), `PublishingModule` (Cloudflare R2 immutable versioned snapshot publishing + unpublish/takedown), Render Starter production deploy + `api.tesselmapper.com`.
 - **Acceptance Criteria:**
   - Sandbox Paddle checkout upgrades user to `pro`, logs `creditLedger`, and removes export watermark within seconds without page reload.
   - Replaying identical Paddle `event_id` grants credits once; tampered signature returns `401`.
@@ -200,8 +200,8 @@ Full checklists and environment matrices live in [`docs/DEPLOYMENT_AND_SECRETS.m
 1. **Billing Mix:** Launch MVP with **Pro Subscription (monthly/annual + included monthly credits) + One-Time Credit Packs**, or **Subscription-only** initially?
 2. **Guest Mode:** Should logged-out visitors be able to **manually paint & export (watermarked PNG)** immediately, requiring sign-in only for **AI generation, saving, and sharing**? *(Recommended: Yes.)*
 3. **Default LLM Provider:** Prefer **OpenAI** (`gpt-4.1-mini` / `gpt-4o-mini` native Structured Outputs), **Google Gemini** (`gemini-2.5-flash`), or **Anthropic Claude**?
-4. **Public Snapshot Storage:** Confirm **Cloudflare R2** (`maps.tesselmap.com`, $0 egress) vs. **Firebase Storage + Cloud CDN**.
+4. **Public Snapshot Storage:** Confirm **Cloudflare R2** (`maps.tesselmapper.com`, $0 egress) vs. **Firebase Storage + Cloud CDN**.
 5. **World Base Map Defaults:** Omit Antarctica by default (with optional toggle) and expose `TWN`, `XKX`, `PSE`, `ESH` as distinct selectable polygons in `world-v1`?
 
 - **Projections & Zoom:** `geoNaturalEarth1()` default for `world` and `europe` (+ optional `geoEqualEarth` / clamped `geoMercator`); the Europe map fits a lon/lat frame (`-25..60`, `33..72`) and clips the world topology down to European regions; `geoAlbersUsa()` for `us_states` (built-in Alaska/Hawaii insets; optional five-territory inset band below the states); `d3-zoom` on an inner `<g>` with `vector-effect="non-scaling-stroke"`.
-- **Export & Conditional Watermarking:** Do **not** use `html2canvas`. Build a pure standalone `<svg viewBox="0 0 1600 960">` (`composeExportSvg`) containing background, title/subtitle, fitted paths, vector legend, optional caveat footer, and (when `tier !== 'pro'`) a subtle bottom-right `made with tesselmap.com` pill. Pro downloads raw SVG or watermark-free `2x`/`3x` PNG via offscreen `<canvas>`; Free downloads watermarked `2x` PNG.
+- **Export & Conditional Watermarking:** Do **not** use `html2canvas`. Build a pure standalone `<svg viewBox="0 0 1600 960">` (`composeExportSvg`) containing background, title/subtitle, fitted paths, vector legend, optional caveat footer, and (when `tier !== 'pro'`) a subtle bottom-right `made with tesselmapper.com` pill. Pro downloads raw SVG or watermark-free `2x`/`3x` PNG via offscreen `<canvas>`; Free downloads watermarked `2x` PNG.

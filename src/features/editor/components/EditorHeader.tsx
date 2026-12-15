@@ -16,6 +16,7 @@ import {
 import { AppBrand } from '../../../components/AppBrand';
 import { ClearMapConfirmDialog } from '../../../components/ConfirmDialog';
 import { MapImportButton } from '../../../components/MapImportButton';
+import { AuthControl } from '../../auth/AuthControl';
 import type { WorldGeometryBundle } from '../../../geo/useWorldGeometry';
 import { countyMapForBaseMap } from '../../../geo/usCounties';
 import { downloadMapJson } from '../../../lib/mapFile';
@@ -268,6 +269,7 @@ export function EditorHeader({
         >
           {t('common.svg')}
         </button>
+        <AuthControl />
       </div>
 
       <ClearMapConfirmDialog

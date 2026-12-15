@@ -1,6 +1,6 @@
 # TesselMap
 
-[![Preview](https://img.shields.io/badge/Beta_Preview-beta.pattygcoding.com-38BDF8)](https://beta.pattygcoding.com)
+[![Preview](https://img.shields.io/badge/Beta_Preview-beta.tesselmapper.com-38BDF8)](https://beta.tesselmapper.com)
 [![Status](https://img.shields.io/badge/Phase-Architecture_%26_Planning-818CF8)](#current-status)
 [![React](https://img.shields.io/badge/React-TypeScript_%2B_Vite-61DAFB?logo=react&logoColor=black)](https://react.dev/)
 [![D3-geo](https://img.shields.io/badge/D3--geo-TopoJSON-F9A03C?logo=d3dotjs&logoColor=white)](https://d3js.org/)
@@ -23,7 +23,7 @@ This is the **public frontend repository** (`tesselmap-frontend`). The API, LLM 
 ## Current Status
 
 - **Phase:** Interactive World Map MVP (countries, microstate callout pins, custom legend builder, PNG/SVG export).
-- **Live Beta Deployment:** [`https://beta.pattygcoding.com`](https://beta.pattygcoding.com) (automatically built and deployed via GitHub Actions → GitHub Pages).
+- **Live Beta Deployment:** [`https://beta.tesselmapper.com`](https://beta.tesselmapper.com) (automatically built and deployed via GitHub Actions → GitHub Pages).
 - **Companion Backend Repo:** `pattygcoding/tesselmap-backend` *(private)*.
 
 ### Local Development
@@ -58,7 +58,7 @@ Start here before writing any code:
 1. **Prompt-to-Map Auto-Population** — Natural-language prompts map canonical region IDs (`ISO-3` for countries, `USPS` 2-letter codes for US states, `ISO 3166-2` for Canadian provinces, UK nations, and Australian states) to legend categories, hex colors, and per-region hover notes. The LLM never generates geometry. AI runs are hard-capped at **500 regions**: above that the Generate button is disabled (and the backend rejects the request), because classifying hundreds of tiny shapes is unreliable and expensive.
 2. **Historical & Ambiguous Prompt Support** — Built-in map-level `caveat` banner + per-region `note` metadata explain modern-border vs. historical-entity mismatches (e.g., 1914 Russian/Ottoman/Austro-Hungarian Empires mapped onto modern ISO-3 borders) without hallucinating invalid region IDs.
 3. **Hybrid Click-to-Paint Manual Editing** — Instant local click/drag painting, legend CRUD, title/subtitle/caveat toggles, and command-based undo/redo with zero server round-trips during painting. Legend colors and canvas colors (background, unassigned areas, borders) use the same in-app gradient picker (saturation/brightness field + hue strip + hex entry) with a "recent colors" row persisted in `localStorage`. An optional **Show country names** layer labels regions with collision-aware placement: names stay a constant screen size, split apart as the map zooms, skip overlapping regions, and carry into PNG/SVG exports. Optional **Break up countries** modes replace the United States (50 states, `us-states-10m-usps.json`), Canada (13 provinces and territories), the United Kingdom (4 nations), and/or Australia (8 states and territories) with their own paintable shapes from `subdivisions-50m-iso3166.json`, and the AI classifies each part separately. The United States map can also append the five inhabited territories (Puerto Rico, Guam, American Samoa, U.S. Virgin Islands, Northern Mariana Islands) as inset boxes below the states.
-4. **Tiered High-Resolution Export** — Client-side SVG serialization and high-DPI PNG rasterization (`2x`/`3x`) with a subtle `made with tesselmap.com` watermark on the Free tier and watermark-free PNG + clean SVG on Pro.
+4. **Tiered High-Resolution Export** — Client-side SVG serialization and high-DPI PNG rasterization (`2x`/`3x`) with a subtle `made with tesselmapper.com` watermark on the Free tier and watermark-free PNG + clean SVG on Pro.
 5. **Viral-Traffic-Safe Public Sharing** — Published maps are written as immutable versioned JSON snapshots to CDN-backed object storage (Cloudflare R2 / Firebase Storage + CDN) so viral Reddit/social spikes never hit Firestore.
 
 ---
@@ -70,7 +70,7 @@ Start here before writing any code:
 - **Auth & Persistence:** Firebase Authentication (Email/Google) + Cloud Firestore
 - **Secrets:** Infisical (CLI for local dev; native Infisical Render integration / Machine Identity in production)
 - **Billing:** Paddle Billing (Merchant of Record — Pro subscriptions and/or one-time AI credit packs via verified webhooks)
-- **Hosting:** Render Web Service for `tesselmap-backend`; GitHub Pages (`beta.pattygcoding.com`) for pre-alpha placeholder, transitioning to Firebase Hosting (recommended) or Cloudflare Pages / Render Static Sites for production
+- **Hosting:** Render Web Service for `tesselmap-backend`; GitHub Pages (`beta.tesselmapper.com`) for pre-alpha placeholder, transitioning to Firebase Hosting (recommended) or Cloudflare Pages / Render Static Sites for production
 
 ---
 
@@ -84,4 +84,4 @@ Start here before writing any code:
 
 ## Deploying the Beta Placeholder
 
-Pushes to `main` trigger [`.github/workflows/deploy.yml`](./.github/workflows/deploy.yml), which packages `index.html`, `404.html`, `CNAME`, and `.nojekyll` and publishes to GitHub Pages at **`https://beta.pattygcoding.com`**.
+Pushes to `main` trigger [`.github/workflows/deploy.yml`](./.github/workflows/deploy.yml), which packages `index.html`, `404.html`, `CNAME`, and `.nojekyll` and publishes to GitHub Pages at **`https://beta.tesselmapper.com`**.

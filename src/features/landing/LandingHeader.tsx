@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ArrowRight, Globe2, Menu, X } from 'lucide-react';
 import { t, type MessageKey } from '../../i18n';
 import type { AppRoute } from '../../lib/routes';
+import { AuthControl } from '../auth/AuthControl';
 
 export type LandingSectionId = 'top' | 'features' | 'maps' | 'pricing' | 'faq';
 
@@ -72,22 +73,25 @@ export function LandingHeader({ onNavigate, onScrollTo }: LandingHeaderProps) {
           ))}
         </nav>
 
-        <div className="ms-auto hidden items-center gap-2 lg:flex">
-          <button
-            type="button"
-            onClick={() => go('maps')}
-            className="btn btn-outline shrink-0 px-3 py-2 whitespace-nowrap"
-          >
-            {t('landing.nav.openGallery')}
-          </button>
-          <button
-            type="button"
-            onClick={() => go('world-editor')}
-            className="btn btn-primary shrink-0 px-3 py-2 whitespace-nowrap"
-          >
-            {t('landing.nav.start')}
-            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-          </button>
+        <div className="ms-auto flex items-center gap-2">
+          <div className="hidden items-center gap-2 lg:flex">
+            <button
+              type="button"
+              onClick={() => go('maps')}
+              className="btn btn-outline shrink-0 px-3 py-2 whitespace-nowrap"
+            >
+              {t('landing.nav.openGallery')}
+            </button>
+            <button
+              type="button"
+              onClick={() => go('world-editor')}
+              className="btn btn-primary shrink-0 px-3 py-2 whitespace-nowrap"
+            >
+              {t('landing.nav.start')}
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+          </div>
+          <AuthControl />
         </div>
 
         <button
@@ -97,7 +101,7 @@ export function LandingHeader({ onNavigate, onScrollTo }: LandingHeaderProps) {
           aria-expanded={mobileOpen}
           aria-controls="landing-mobile-menu"
           onClick={() => setMobileOpen((open) => !open)}
-          className="btn btn-outline ms-auto h-9 w-9 p-0 lg:hidden"
+          className="btn btn-outline h-9 w-9 shrink-0 p-0 lg:hidden"
         >
           {mobileOpen ? (
             <X className="h-4 w-4" aria-hidden="true" />

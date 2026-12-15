@@ -7,6 +7,7 @@ import { MapImportErrorBanner } from '../../components/MapImportErrorBanner';
 import type { BaseMapId } from '../../lib/contract/mapContract';
 import { COUNTY_MAPS, type CountyBaseMapId } from '../../geo/usCounties';
 import { useAiGenerationStore } from '../ai/useAiGenerationStore';
+import { AuthControl } from '../auth/AuthControl';
 import { useMapEditorStore } from '../editor/store/useMapEditorStore';
 import { MapPreview, MapTypeCard } from './MapTypeCard';
 import { MoreMapsBanner } from './MoreMapsBanner';
@@ -43,16 +44,19 @@ export function CountyGalleryPage({
           </button>
           <AppBrand subtitle={t('app.tagline')} onOpenHome={onOpenHome} />
         </div>
-        <MapImportButton
-          disabled={isGenerating}
-          onError={setImportError}
-          onImported={(doc) => {
-            useMapEditorStore.getState().importDocument(doc);
-            useAiGenerationStore.getState().resetGenerationState();
-            setImportError(null);
-            onMapImported(doc.baseMap);
-          }}
-        />
+        <div className="flex flex-wrap items-center gap-2">
+          <MapImportButton
+            disabled={isGenerating}
+            onError={setImportError}
+            onImported={(doc) => {
+              useMapEditorStore.getState().importDocument(doc);
+              useAiGenerationStore.getState().resetGenerationState();
+              setImportError(null);
+              onMapImported(doc.baseMap);
+            }}
+          />
+          <AuthControl />
+        </div>
       </header>
 
       {importError && (

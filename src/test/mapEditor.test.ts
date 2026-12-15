@@ -104,7 +104,7 @@ describe('TesselMap world editor store & microstates', () => {
     expect(svg).toContain('<svg');
     expect(svg).toContain('#00853E');
     expect(svg).toContain('Category A');
-    expect(svg).toContain('made with tesselmap.com');
+    expect(svg).toContain('made with tesselmapper.com');
   });
 
   it('exports subdivisions instead of their parent country polygons', () => {

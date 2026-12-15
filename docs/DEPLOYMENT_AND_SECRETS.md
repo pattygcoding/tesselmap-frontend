@@ -7,7 +7,7 @@ This document captures the hosting strategy, Infisical secrets workflow, Render 
 ## 1. Frontend Hosting Recommendation: Render Static Sites vs. Firebase Hosting (vs. GitHub Pages Beta)
 
 ### Current Pre-Alpha / Beta Hosting
-- **`https://beta.pattygcoding.com`** points via DNS `CNAME` to `pattygcoding.github.io`, publishing the Hello World placeholder directly from `tesselmap-frontend` via GitHub Actions → GitHub Pages.
+- **`https://beta.tesselmapper.com`** points via DNS `CNAME` to `pattygcoding.github.io`, publishing the Hello World placeholder directly from `tesselmap-frontend` via GitHub Actions → GitHub Pages.
 - Ideal for zero-cost pre-alpha previews on your existing domain.
 
 ### Production Recommendation: **Firebase Hosting** (Preferred over Render Static Sites)
@@ -21,9 +21,9 @@ This document captures the hosting strategy, Infisical secrets workflow, Render 
 | **Operational Footprint** | Already running Firebase Auth + Firestore — keeps frontend, auth domain, and DB in one Firebase project | Consolidates frontend + backend under Render |
 
 **Verdict:**
-- **Now (Planning / Beta):** Keep `beta.pattygcoding.com` on GitHub Pages while building Phase 1.
-- **Production (`tesselmap.com`):** Use **Firebase Hosting** for `tesselmap-frontend` and **Render Web Service** (`api.tesselmap.com`) for `tesselmap-backend`.
-- **Viral Public Map Snapshots (`maps.tesselmap.com`):** Store immutable published map JSON files on **Cloudflare R2** behind a custom CDN domain (**$0 egress fees** even at 1M+ Reddit views).
+- **Now (Planning / Beta):** Keep `beta.tesselmapper.com` on GitHub Pages while building Phase 1.
+- **Production (`tesselmapper.com`):** Use **Firebase Hosting** for `tesselmap-frontend` and **Render Web Service** (`api.tesselmapper.com`) for `tesselmap-backend`.
+- **Viral Public Map Snapshots (`maps.tesselmapper.com`):** Store immutable published map JSON files on **Cloudflare R2** behind a custom CDN domain (**$0 egress fees** even at 1M+ Reddit views).
 
 ---
 
@@ -34,10 +34,10 @@ This document captures the hosting strategy, Infisical secrets workflow, Render 
 
 | Variable | Example / Format | Purpose |
 | :--- | :--- | :--- |
-| `VITE_API_BASE_URL` | `https://api.tesselmap.com` | NestJS backend origin |
-| `VITE_PUBLIC_MAPS_CDN_URL` | `https://maps.tesselmap.com` | CDN base URL for viral-safe public map JSON snapshots |
+| `VITE_API_BASE_URL` | `https://api.tesselmapper.com` | NestJS backend origin |
+| `VITE_PUBLIC_MAPS_CDN_URL` | `https://maps.tesselmapper.com` | CDN base URL for viral-safe public map JSON snapshots |
 | `VITE_FIREBASE_API_KEY` | `AIza...` | Firebase Web SDK key (HTTP-referrer restricted in GCP) |
-| `VITE_FIREBASE_AUTH_DOMAIN` | `tesselmap.com` | Firebase Auth domain |
+| `VITE_FIREBASE_AUTH_DOMAIN` | `tesselmapper.com` | Firebase Auth domain |
 | `VITE_FIREBASE_PROJECT_ID` | `tesselmap-prod` | Firebase project ID |
 | `VITE_FIREBASE_APP_ID` | `1:...:web:...` | Firebase Web App ID |
 | `VITE_PADDLE_ENV` | `sandbox` \| `production` | Paddle.js environment |
@@ -93,7 +93,7 @@ Use a read-only Infisical Machine Identity scoped to `prod:/frontend` via `Infis
 - [ ] Place Render in the same region as Firestore (`us-east` / `us-central`).
 - [ ] Use **Starter (`$7/mo`, always-on)** in production so Paddle webhooks and AI generation never time out on free-tier 50s spin-ups.
 - [ ] Build command: `npm ci && npm run build`; Start command: `node dist/main.js`; Health check: `GET /healthz`.
-- [ ] Custom domain: `api.tesselmap.com` (Render-managed TLS).
+- [ ] Custom domain: `api.tesselmapper.com` (Render-managed TLS).
 - [ ] Boot NestJS with `{ rawBody: true }` (required for Paddle HMAC verification) and `app.set('trust proxy', 1)` (required for accurate IP rate limiting behind Render's proxy).
 
 ---

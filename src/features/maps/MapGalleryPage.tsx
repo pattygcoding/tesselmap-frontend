@@ -6,6 +6,7 @@ import { MapImportErrorBanner } from '../../components/MapImportErrorBanner';
 import type { BaseMapId } from '../../lib/contract/mapContract';
 import { GALLERY_SECTIONS, type GalleryCardId } from '../../lib/gallerySections';
 import { useAiGenerationStore } from '../ai/useAiGenerationStore';
+import { AuthControl } from '../auth/AuthControl';
 import { useMapEditorStore } from '../editor/store/useMapEditorStore';
 import { MapPreview, MapTypeCard } from './MapTypeCard';
 import { MoreMapsBanner } from './MoreMapsBanner';
@@ -105,16 +106,19 @@ export function MapGalleryPage({
     <div className="flex h-dvh flex-col overflow-hidden bg-ink-950 text-paper-dim">
       <header className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-ink-700 px-4 py-2.5">
         <AppBrand subtitle={t('app.tagline')} onOpenHome={onOpenHome} />
-        <MapImportButton
-          disabled={isGenerating}
-          onError={setImportError}
-          onImported={(doc) => {
-            useMapEditorStore.getState().importDocument(doc);
-            useAiGenerationStore.getState().resetGenerationState();
-            setImportError(null);
-            onMapImported(doc.baseMap);
-          }}
-        />
+        <div className="flex flex-wrap items-center gap-2">
+          <MapImportButton
+            disabled={isGenerating}
+            onError={setImportError}
+            onImported={(doc) => {
+              useMapEditorStore.getState().importDocument(doc);
+              useAiGenerationStore.getState().resetGenerationState();
+              setImportError(null);
+              onMapImported(doc.baseMap);
+            }}
+          />
+          <AuthControl />
+        </div>
       </header>
 
       {importError && (

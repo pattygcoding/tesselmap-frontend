@@ -1,14 +1,20 @@
+import { useEffect } from 'react';
 import { useAppRoute } from './lib/useAppRoute';
 import { LandingPage } from './features/landing/LandingPage';
 import { MapGalleryPage } from './features/maps/MapGalleryPage';
 import { CountyGalleryPage } from './features/maps/CountyGalleryPage';
 import { TerritoryGalleryPage } from './features/maps/TerritoryGalleryPage';
 import { EditorPage } from './features/editor/EditorPage';
+import { useAuthStore } from './features/auth/useAuthStore';
 import { isCountyBaseMap, isTerritoryBaseMap } from './geo/usCounties';
 import { EDITOR_BASE_MAP_BY_ROUTE, EDITOR_ROUTE_BY_BASE_MAP } from './lib/routes';
 
 export function App() {
   const { route, navigate } = useAppRoute();
+
+  useEffect(() => {
+    useAuthStore.getState().initialize();
+  }, []);
 
   if (route === 'landing') {
     return <LandingPage onNavigate={navigate} />;
