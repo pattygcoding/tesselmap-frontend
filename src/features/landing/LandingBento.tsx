@@ -1,10 +1,11 @@
 import type { ComponentType, ReactNode } from 'react';
 import {
+  ArrowDown,
   ArrowRight,
+  ArrowUp,
   Download,
   FileCode2,
   FileImage,
-  GripVertical,
   Layers,
   MousePointerClick,
   Paintbrush,
@@ -89,7 +90,10 @@ function LegendVisual() {
             style={{ backgroundColor: category.color }}
           />
           <span className="text-xs text-paper-muted">{t(category.labelKey)}</span>
-          <GripVertical className="ms-auto h-3.5 w-3.5 text-warm-500" aria-hidden="true" />
+          <span className="ms-auto flex items-center gap-1 text-warm-500">
+            <ArrowUp className="h-3 w-3" aria-hidden="true" />
+            <ArrowDown className="h-3 w-3" aria-hidden="true" />
+          </span>
         </div>
       ))}
     </div>
@@ -188,7 +192,7 @@ function BentoCard({
         <button
           type="button"
           onClick={onOpen}
-          className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-mean-300 underline underline-offset-4 transition-colors hover:text-mean-200"
+          className="mt-4 inline-flex items-center gap-1.5 py-1 text-xs font-semibold text-mean-300 underline underline-offset-4 transition-colors hover:text-mean-200"
         >
           {cta}
           <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -269,7 +273,7 @@ export function LandingBento({ onNavigate }: LandingBentoProps) {
           <button
             type="button"
             onClick={() => onNavigate('world-editor')}
-            className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-mean-300 underline underline-offset-4 transition-colors hover:text-mean-200"
+            className="mt-4 inline-flex items-center gap-1.5 py-1 text-xs font-semibold text-mean-300 underline underline-offset-4 transition-colors hover:text-mean-200"
           >
             {t('landing.bento.t6Cta')}
             <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />

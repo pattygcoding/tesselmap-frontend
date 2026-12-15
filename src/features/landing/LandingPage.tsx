@@ -158,10 +158,13 @@ interface LandingPageProps {
 
 export function LandingPage({ onNavigate }: LandingPageProps) {
   const [wipOpen, setWipOpen] = useState(true);
+  const [heroImageFailed, setHeroImageFailed] = useState(false);
   const [topic, setTopic] = useState(() => {
     const stored = useAiGenerationStore.getState().prompt;
     // Keep a prompt the visitor already wrote; otherwise start with a short, readable default.
-    return stored === t('ai.form.examples.alcohol') ? t('landing.hero.promptDefault') : stored;
+    return !stored || stored === t('ai.form.examples.alcohol')
+      ? t('landing.hero.promptDefault')
+      : stored;
   });
   const heroCtaRef = useRef<HTMLButtonElement | null>(null);
   const currentYear = new Date().getFullYear();
@@ -204,6 +207,11 @@ export function LandingPage({ onNavigate }: LandingPageProps) {
     openPromptInEditor(topic, onNavigate);
   };
 
+  // The hero CTA starts on the world map and carries the typed prompt when it is valid.
+  const startWorldMap = () => {
+    if (!openPromptInEditor(topic, onNavigate)) onNavigate('world-editor');
+  };
+
   const scrollToSection = (section: LandingSectionId) => {
     const behavior: ScrollBehavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches
       ? 'auto'
@@ -225,7 +233,7 @@ export function LandingPage({ onNavigate }: LandingPageProps) {
           <button
             type="button"
             onClick={() => onNavigate('maps')}
-            className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-mean-300 transition-colors hover:text-mean-200"
+            className="inline-flex shrink-0 items-center gap-1 py-1 text-xs font-semibold text-mean-300 transition-colors hover:text-mean-200"
           >
             {t('landing.topbar.link')}
             <ArrowRight className="h-3 w-3" aria-hidden="true" />
@@ -254,7 +262,7 @@ export function LandingPage({ onNavigate }: LandingPageProps) {
                   <button
                     ref={heroCtaRef}
                     type="button"
-                    onClick={() => onNavigate('world-editor')}
+                    onClick={startWorldMap}
                     className="btn btn-primary px-4 py-2.5 text-sm"
                   >
                     {t('landing.hero.primaryCta')}
@@ -344,14 +352,25 @@ export function LandingPage({ onNavigate }: LandingPageProps) {
                     <span className="chip chip-accent">{t('landing.hero.previewStatus')}</span>
                   </div>
                   <div className="bg-[#07130D]">
-                    <img
-                      src={`${import.meta.env.BASE_URL}previews/world.jpg`}
-                      alt={t('landing.hero.previewAlt')}
-                      width={720}
-                      height={384}
-                      draggable={false}
-                      className="h-auto w-full select-none"
-                    />
+                    {heroImageFailed ? (
+                      <div
+                        role="img"
+                        aria-label={t('landing.hero.previewAlt')}
+                        className="flex h-48 w-full items-center justify-center"
+                      >
+                        <Globe2 className="h-8 w-8 text-ink-600" aria-hidden="true" />
+                      </div>
+                    ) : (
+                      <img
+                        src={`${import.meta.env.BASE_URL}previews/world.jpg`}
+                        alt={t('landing.hero.previewAlt')}
+                        width={720}
+                        height={384}
+                        draggable={false}
+                        className="h-auto w-full select-none"
+                        onError={() => setHeroImageFailed(true)}
+                      />
+                    )}
                   </div>
                   <div className="border-t border-ink-700 px-3 py-2.5">
                     <div className="flex flex-wrap items-center justify-between gap-2">
@@ -673,7 +692,7 @@ export function LandingPage({ onNavigate }: LandingPageProps) {
                     <button
                       type="button"
                       onClick={() => onNavigate(link.route)}
-                      className="text-start text-warm-400 transition-colors hover:text-paper"
+                      className="py-1 text-start text-warm-400 transition-colors hover:text-paper"
                     >
                       {t(link.labelKey)}
                     </button>
@@ -690,7 +709,7 @@ export function LandingPage({ onNavigate }: LandingPageProps) {
                     href="https://github.com/pattygcoding/tesselmap-frontend"
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-2 text-warm-400 transition-colors hover:text-paper"
+                    className="inline-flex items-center gap-2 py-1 text-warm-400 transition-colors hover:text-paper"
                   >
                     <Github className="h-4 w-4" aria-hidden="true" />
                     {t('landing.footer.github')}
@@ -701,7 +720,7 @@ export function LandingPage({ onNavigate }: LandingPageProps) {
                     href="https://github.com/pattygcoding/tesselmap-frontend/issues"
                     target="_blank"
                     rel="noreferrer"
-                    className="text-warm-400 transition-colors hover:text-paper"
+                    className="inline-block py-1 text-warm-400 transition-colors hover:text-paper"
                   >
                     {t('landing.footer.issues')}
                   </a>
@@ -710,7 +729,7 @@ export function LandingPage({ onNavigate }: LandingPageProps) {
                   <button
                     type="button"
                     onClick={() => scrollToSection('top')}
-                    className="text-start text-warm-400 transition-colors hover:text-paper"
+                    className="py-1 text-start text-warm-400 transition-colors hover:text-paper"
                   >
                     {t('landing.footer.backToTop')}
                   </button>

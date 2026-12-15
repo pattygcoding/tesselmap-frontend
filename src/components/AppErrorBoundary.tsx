@@ -1,5 +1,6 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react';
 import { normalizeError } from '../lib/errors';
+import { routeToHash } from '../lib/routes';
 import { AppErrorPage } from './AppErrorPage';
 
 interface AppErrorBoundaryProps {
@@ -43,7 +44,8 @@ export class AppErrorBoundary extends Component<AppErrorBoundaryProps, AppErrorB
   };
 
   private handleBackToGallery = (): void => {
-    if (window.location.hash !== '#/') window.location.hash = '#/';
+    const galleryHash = routeToHash('maps');
+    if (window.location.hash !== galleryHash) window.location.hash = galleryHash;
     this.setState({ error: null });
   };
 
