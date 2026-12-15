@@ -158,7 +158,11 @@ interface LandingPageProps {
 
 export function LandingPage({ onNavigate }: LandingPageProps) {
   const [wipOpen, setWipOpen] = useState(true);
-  const [topic, setTopic] = useState(() => useAiGenerationStore.getState().prompt);
+  const [topic, setTopic] = useState(() => {
+    const stored = useAiGenerationStore.getState().prompt;
+    // Keep a prompt the visitor already wrote; otherwise start with a short, readable default.
+    return stored === t('ai.form.examples.alcohol') ? t('landing.hero.promptDefault') : stored;
+  });
   const heroCtaRef = useRef<HTMLButtonElement | null>(null);
   const currentYear = new Date().getFullYear();
   const canSubmit = topic.trim().length >= 3;
@@ -237,7 +241,7 @@ export function LandingPage({ onNavigate }: LandingPageProps) {
                 <p className="eyebrow inline-flex border border-mean-500/40 bg-mean-500/10 px-2.5 py-1">
                   {t('landing.hero.eyebrow')}
                 </p>
-                <h1 className="mt-5 text-4xl leading-[1.05] font-extrabold tracking-tighter text-paper sm:text-5xl lg:text-6xl">
+                <h1 className="mt-5 text-4xl leading-[1.05] font-extrabold tracking-tighter text-paper sm:text-5xl xl:text-6xl">
                   {t('landing.hero.title')}{' '}
                   <span className="text-mean-300">{t('landing.hero.titleHighlight')}</span>
                 </h1>

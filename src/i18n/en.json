@@ -40,6 +40,7 @@
       "badgeMaps": "{count} map types",
       "promptLabel": "Try a prompt",
       "promptBadge": "World map",
+      "promptDefault": "Map driving side by country",
       "promptPlaceholder": "Describe the map you want to build",
       "promptHint": "Type at least 3 characters. The world map opens with this prompt ready to run.",
       "promptSubmit": "Open in the editor",
