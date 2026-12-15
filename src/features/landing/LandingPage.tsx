@@ -654,7 +654,7 @@ export function LandingPage({ onNavigate }: LandingPageProps) {
               <p className="mt-3 max-w-xs text-sm leading-relaxed text-warm-400">
                 {t('landing.footer.tagline')}
               </p>
-              <p className="mt-4 text-xs leading-relaxed text-warm-500">
+              <p className="mt-4 text-xs leading-relaxed text-warm-400">
                 {t('landing.footer.sources')}
               </p>
             </div>

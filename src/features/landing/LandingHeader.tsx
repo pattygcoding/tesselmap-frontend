@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ArrowRight, Globe2, Menu, X } from 'lucide-react';
 import { t, type MessageKey } from '../../i18n';
 import type { AppRoute } from '../../lib/routes';
@@ -20,6 +20,18 @@ const NAV_ITEMS: ReadonlyArray<{ id: LandingSectionId; labelKey: MessageKey }> =
 /** Sticky landing navigation. Section links scroll in place so the hash route stays `#/`. */
 export function LandingHeader({ onNavigate, onScrollTo }: LandingHeaderProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const menuButtonRef = useRef<HTMLButtonElement | null>(null);
+
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      setMobileOpen(false);
+      menuButtonRef.current?.focus();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [mobileOpen]);
 
   const go = (route: AppRoute) => {
     setMobileOpen(false);
@@ -78,6 +90,7 @@ export function LandingHeader({ onNavigate, onScrollTo }: LandingHeaderProps) {
         </div>
 
         <button
+          ref={menuButtonRef}
           type="button"
           aria-label={mobileOpen ? t('landing.nav.menuClose') : t('landing.nav.menuOpen')}
           aria-expanded={mobileOpen}

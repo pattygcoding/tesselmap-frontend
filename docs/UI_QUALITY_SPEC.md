@@ -11,7 +11,7 @@ detailed UI contract it points to.
 Models trained on the same pool of SaaS templates converge on the same look: purple-blue gradients,
 glowing dark heroes, neon palettes, card soup, emoji icons, and copy that sounds like a pitch deck.
 That similarity reads as "generated", not "designed". TesselMap is a dense data tool for people who
-edit maps, not a landing page. This spec names the tells, bans them where they hurt, and replaces each
+edit maps. Its public landing page is the single marketing surface; every app screen is the tool. This spec names the tells, bans them where they hurt, and replaces each
 one with a rule that can be reviewed.
 
 **Three rules override everything:**
@@ -251,7 +251,7 @@ allowed but must be labeled as such.
 - No "coming soon" navigation, no placeholder tabs, no fake statistics, no invented testimonials or
   customer logos.
 - Every route reachable from the UI must render a real state (even if it is "no maps yet").
-- The first screen is the working surface, not a marketing hero. TesselMap opens on the editor.
+- The public entry (`#/`) is a landing page; every CTA reaches a working surface in one click. The app itself opens on its working surface (the gallery, an editor, or a sub-gallery); do not add marketing heroes inside the app.
 - A feature is not shipped until its empty state, error state, and reload path exist.
 
 ### 4.2 Happy-path-only interactions
