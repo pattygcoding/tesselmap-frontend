@@ -151,7 +151,7 @@ Full collection shapes, composite indexes, and `firestore.rules` live in `tessel
 ## 6. Infisical, Render & Paddle Integration Summary
 
 Full checklists and environment matrices live in [`docs/DEPLOYMENT_AND_SECRETS.md`](./DEPLOYMENT_AND_SECRETS.md) and `tesselmap-backend/docs/ENV_AND_SECRETS.md`:
-- **Hosting:** Keep `beta.tesselmapper.com` on GitHub Pages for pre-alpha; deploy production `tesselmap-frontend` to **Firebase Hosting** (first-party `/__/auth` compatibility + CDN) and `tesselmap-backend` to **Render Web Service** (Starter always-on plan); serve public map JSON snapshots from **Cloudflare R2** (`$0` egress).
+- **Hosting:** GitHub Pages currently serves `tesselmapper.com`; production can move the same domain to **Firebase Hosting** (first-party `/__/auth` compatibility + CDN) with `tesselmap-backend` on **Render Web Service** (Starter always-on plan), and public map JSON snapshots from **Cloudflare R2** (`$0` egress).
 - **Infisical:** Single project `tesselmap` (`dev`/`staging`/`prod`) split into `/frontend` and `/backend` paths; `infisical run` locally, native Infisical→Render sync in production.
 - **Paddle:** Raw-body HMAC-SHA256 `Paddle-Signature` verification with 5-minute replay window + Firestore transactional idempotency keyed on `paddleWebhookEvents/{event_id}` + `occurred_at` out-of-order guard.
 

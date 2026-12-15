@@ -1,6 +1,6 @@
 # TesselMap
 
-[![Preview](https://img.shields.io/badge/Beta_Preview-beta.tesselmapper.com-38BDF8)](https://beta.tesselmapper.com)
+[![Preview](https://img.shields.io/badge/Beta_Preview-tesselmapper.com-38BDF8)](https://tesselmapper.com)
 [![Status](https://img.shields.io/badge/Phase-Architecture_%26_Planning-818CF8)](#current-status)
 [![React](https://img.shields.io/badge/React-TypeScript_%2B_Vite-61DAFB?logo=react&logoColor=black)](https://react.dev/)
 [![D3-geo](https://img.shields.io/badge/D3--geo-TopoJSON-F9A03C?logo=d3dotjs&logoColor=white)](https://d3js.org/)
@@ -23,7 +23,7 @@ This is the **public frontend repository** (`tesselmap-frontend`). The API, LLM 
 ## Current Status
 
 - **Phase:** Interactive World Map MVP (countries, microstate callout pins, custom legend builder, PNG/SVG export).
-- **Live Beta Deployment:** [`https://beta.tesselmapper.com`](https://beta.tesselmapper.com) (automatically built and deployed via GitHub Actions → GitHub Pages).
+- **Live Beta Deployment:** [`https://tesselmapper.com`](https://tesselmapper.com) (automatically built and deployed via GitHub Actions → GitHub Pages).
 - **Companion Backend Repo:** `pattygcoding/tesselmap-backend` *(private)*.
 
 ### Local Development
@@ -70,7 +70,7 @@ Start here before writing any code:
 - **Auth & Persistence:** Firebase Authentication (Email/Google) + Cloud Firestore
 - **Secrets:** Infisical (CLI for local dev; native Infisical Render integration / Machine Identity in production)
 - **Billing:** Paddle Billing (Merchant of Record — Pro subscriptions and/or one-time AI credit packs via verified webhooks)
-- **Hosting:** Render Web Service for `tesselmap-backend`; GitHub Pages (`beta.tesselmapper.com`) for pre-alpha placeholder, transitioning to Firebase Hosting (recommended) or Cloudflare Pages / Render Static Sites for production
+- **Hosting:** Render Web Service for `tesselmap-backend`; GitHub Pages (`tesselmapper.com`) for pre-alpha placeholder, transitioning to Firebase Hosting (recommended) or Cloudflare Pages / Render Static Sites for production
 
 ---
 
@@ -84,4 +84,4 @@ Start here before writing any code:
 
 ## Deploying the Beta Placeholder
 
-Pushes to `main` trigger [`.github/workflows/deploy.yml`](./.github/workflows/deploy.yml), which packages `index.html`, `404.html`, `CNAME`, and `.nojekyll` and publishes to GitHub Pages at **`https://beta.tesselmapper.com`**.
+Pushes to `main` trigger [`.github/workflows/deploy.yml`](./.github/workflows/deploy.yml), which packages `index.html`, `404.html`, `CNAME`, and `.nojekyll` and publishes to GitHub Pages at **`https://tesselmapper.com`**.

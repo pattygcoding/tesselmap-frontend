@@ -7,7 +7,7 @@ This document captures the hosting strategy, Infisical secrets workflow, Render 
 ## 1. Frontend Hosting Recommendation: Render Static Sites vs. Firebase Hosting (vs. GitHub Pages Beta)
 
 ### Current Pre-Alpha / Beta Hosting
-- **`https://beta.tesselmapper.com`** points via DNS `CNAME` to `pattygcoding.github.io`, publishing the Hello World placeholder directly from `tesselmap-frontend` via GitHub Actions → GitHub Pages.
+- **`https://tesselmapper.com`** is served by GitHub Pages from `tesselmap-frontend` via GitHub Actions. Because the custom domain is an apex domain, it uses GitHub Pages A records (or a flattened CNAME, depending on the DNS provider).
 - Ideal for zero-cost pre-alpha previews on your existing domain.
 
 ### Production Recommendation: **Firebase Hosting** (Preferred over Render Static Sites)
@@ -21,8 +21,8 @@ This document captures the hosting strategy, Infisical secrets workflow, Render 
 | **Operational Footprint** | Already running Firebase Auth + Firestore — keeps frontend, auth domain, and DB in one Firebase project | Consolidates frontend + backend under Render |
 
 **Verdict:**
-- **Now (Planning / Beta):** Keep `beta.tesselmapper.com` on GitHub Pages while building Phase 1.
-- **Production (`tesselmapper.com`):** Use **Firebase Hosting** for `tesselmap-frontend` and **Render Web Service** (`api.tesselmapper.com`) for `tesselmap-backend`.
+- **Current hosting (`tesselmapper.com`):** GitHub Pages serves the app while Phase 1 is built. No separate beta subdomain is used.
+- **Production (same `tesselmapper.com` domain):** Move the frontend to **Firebase Hosting** and keep `tesselmap-backend` on **Render Web Service** (`api.tesselmapper.com`).
 - **Viral Public Map Snapshots (`maps.tesselmapper.com`):** Store immutable published map JSON files on **Cloudflare R2** behind a custom CDN domain (**$0 egress fees** even at 1M+ Reddit views).
 
 ---
