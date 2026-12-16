@@ -33,10 +33,10 @@ export function composeExportSvg({
 }: ComposeExportOptions): string {
   const { display, legend, regions } = doc;
   const darkBg = isDarkHex(display.backgroundColor);
-  const textPrimary = darkBg ? '#F8FAFC' : '#0F172A';
-  const textMuted = darkBg ? '#94A3B8' : '#475569';
-  const cardBg = darkBg ? 'rgba(15, 23, 42, 0.90)' : 'rgba(255, 255, 255, 0.94)';
-  const cardBorder = darkBg ? '#334155' : '#CBD5E1';
+  const textPrimary = darkBg ? '#F2F0E9' : '#0F172A';
+  const textMuted = darkBg ? '#A3A29A' : '#475569';
+  const cardBg = darkBg ? 'rgba(16, 39, 27, 0.90)' : 'rgba(255, 255, 255, 0.94)';
+  const cardBorder = darkBg ? '#385C47' : '#CBD5E1';
   const colorByCat = new Map(legend.map((c) => [c.id, c.color]));
 
   const hasTitle = display.showTitle && Boolean(doc.title.trim());
@@ -99,8 +99,8 @@ export function composeExportSvg({
   const labelsSvg = labelLayout
     .map((label) => {
       const dark = isDarkHex(fillFor(label.iso3));
-      const textFill = dark ? '#FFFFFF' : '#0F172A';
-      const halo = dark ? 'rgba(2, 6, 23, 0.85)' : 'rgba(255, 255, 255, 0.9)';
+      const textFill = dark ? '#FFFFFF' : '#07130D';
+      const halo = dark ? 'rgba(7, 19, 13, 0.85)' : 'rgba(255, 255, 255, 0.9)';
       return `<text x="${label.x.toFixed(2)}" y="${label.y.toFixed(2)}" text-anchor="middle" dominant-baseline="central" font-size="${label.fontSize}" font-weight="600" fill="${textFill}" stroke="${halo}" stroke-width="1.7" paint-order="stroke" stroke-linejoin="round">${escapeXml(label.name)}</text>`;
     })
     .join('\n');
@@ -112,7 +112,7 @@ export function composeExportSvg({
           const fill = assigned
             ? (colorByCat.get(assigned.categoryId) ?? display.unassignedColor)
             : display.unassignedColor;
-          const stroke = assigned ? '#FFFFFF' : '#475569';
+          const stroke = assigned ? '#FFFFFF' : '#385C47';
           const r = assigned ? 4.4 : 3.2;
           return `<circle cx="${m.x.toFixed(2)}" cy="${m.y.toFixed(2)}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="1.15" />`;
         })

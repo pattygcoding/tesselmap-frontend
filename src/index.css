@@ -3,7 +3,7 @@
 /*
  * TesselMapper design tokens.
  *
- * The visual language follows the Takeoff Engine shell: deep ink-navy surfaces, warm paper
+ * The visual language follows the Takeoff Engine shell: deep ink-green-black surfaces, warm paper
  * neutrals, Segoe UI, square chrome, thin rules, and uppercase micro-labels. The single brand
  * accent is North Texas green (UNT Mean Green #00853E) in place of Takeoff Engine's blue.
  */
@@ -11,13 +11,13 @@
   --font-sans: 'Segoe UI', 'Helvetica Neue', Arial, 'Noto Sans', sans-serif;
   --font-mono: 'Cascadia Mono', 'Segoe UI Mono', Consolas, 'Liberation Mono', Menlo, monospace;
 
-  /* Ink surfaces (Takeoff Engine app shell) */
-  --color-ink-950: #0b0f19;
-  --color-ink-900: #111827;
-  --color-ink-850: #1a2334;
-  --color-ink-800: #2a3446;
-  --color-ink-700: #3b475c;
-  --color-ink-600: #55617a;
+  /* Ink surfaces (Takeoff Engine app shell): very dark green-black, matching the map ocean */
+  --color-ink-950: #07130d;
+  --color-ink-900: #10271b;
+  --color-ink-850: #193623;
+  --color-ink-800: #274733;
+  --color-ink-700: #385c47;
+  --color-ink-600: #5a7263;
 
   /* Warm paper neutrals */
   --color-paper: #f2f0e9;

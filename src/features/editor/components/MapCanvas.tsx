@@ -83,6 +83,22 @@ export function MapCanvas({ geometry, focusRequest }: MapCanvasProps) {
     setTooltipPos(null);
   }, [setHoveredRegionId]);
 
+  /**
+   * Hit-test fallback for touch/pen drags. Even after releasing implicit pointer capture, some
+   * browsers do not retarget `pointerenter` while a finger or pen moves, which would stop
+   * drag-painting at the first region. Overlays either set pointer-events: none or carry no
+   * data-iso3, so the closest paint target under the pointer is the region being dragged over.
+   */
+  const paintAtPointer = useCallback(
+    (clientX: number, clientY: number) => {
+      if (!paintingRef.current) return;
+      const region = document.elementFromPoint(clientX, clientY)?.closest('[data-iso3]');
+      const iso3 = region?.getAttribute('data-iso3');
+      if (iso3) applyToolToRegion(iso3);
+    },
+    [applyToolToRegion],
+  );
+
   const placedLabels = useMemo(() => {
     if (!showCountryNames) return [];
     return layoutLabels(geometry.labelCandidates, {
@@ -102,6 +118,7 @@ export function MapCanvas({ geometry, focusRequest }: MapCanvasProps) {
         className="h-full w-full touch-none cursor-grab active:cursor-grabbing"
         role="img"
         aria-label={title || t('editor.map.canvasAria')}
+        onPointerMove={(event) => paintAtPointer(event.clientX, event.clientY)}
       >
         <g transform={transform.toString()}>
           <g id="world-countries">
@@ -147,7 +164,7 @@ export function MapCanvas({ geometry, focusRequest }: MapCanvasProps) {
                     height={territory.frame.height}
                     rx={0}
                     fill="none"
-                    stroke="#3B475C"
+                    stroke="#385C47"
                     strokeWidth={1}
                     strokeDasharray="4 4"
                     pointerEvents="none"

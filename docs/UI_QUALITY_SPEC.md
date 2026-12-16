@@ -28,24 +28,24 @@ one with a rule that can be reviewed.
 
 ## 1. TesselMapper baseline (use these, don't invent near-duplicates)
 
-The app is a dark, dense editor styled after the Takeoff Engine shell: ink-navy surfaces, warm paper
-neutrals, Segoe UI, square chrome, thin rules, uppercase micro-labels, and show-all-states
-type. The single brand accent is North Texas green (UNT Mean Green `#00853E`) where Takeoff Engine
-uses blue. Tokens live in `src/index.css` (`ink-*`, `paper-*`, `warm-*`, `mean-*`) with shared
-classes (`.btn`, `.field`, `.chip`, `.eyebrow`, `.micro-label`). Extend them, don't fork them.
-Gallery cards render static JPEG previews from `public/previews/` and must not mount the live
+The app is a dark, dense editor styled after the Takeoff Engine shell: very dark green-black
+surfaces, warm paper neutrals, Segoe UI, square chrome, thin rules, uppercase micro-labels, and
+show-all-states type. The single brand accent is North Texas green (UNT Mean Green `#00853E`) where
+Takeoff Engine uses blue. Tokens live in `src/index.css` (`ink-*`, `paper-*`, `warm-*`, `mean-*`)
+with shared classes (`.btn`, `.field`, `.chip`, `.eyebrow`, `.micro-label`). Extend them, don't fork
+them. Gallery cards render static JPEG previews from `public/previews/` and must not mount the live
 geometry pipeline.
 
 ### 1.1 Color tokens
 
 | Role | Token | Notes |
 | :--- | :--- | :--- |
-| App background | `bg-ink-950` (`#0B0F19`) / map ocean `#07130D` | Never pure black; never a second near-black |
-| Sidebar / panel surface | `bg-ink-900` (`#111827`) | One surface step above the app |
-| Field / raised surface | `bg-ink-800` (`#2A3446`) | Inputs, selects, textareas via `.field` |
-| Hover fill step | `bg-ink-850` | Row and ghost-button hover |
-| Default border | `border-ink-700` (`#3B475C`) | 1 px, no colored glow |
-| Emphasis border | `border-ink-600` | Hover / active containers |
+| App background | `bg-ink-950` (`#07130D`) / map ocean `#07130D` | Very dark green-black; the map ocean shares the tone |
+| Sidebar / panel surface | `bg-ink-900` (`#10271B`) | One surface step above the app |
+| Field / raised surface | `bg-ink-800` (`#274733`) | Inputs, selects, textareas via `.field` |
+| Hover fill step | `bg-ink-850` (`#193623`) | Row and ghost-button hover |
+| Default border | `border-ink-700` (`#385C47`) | 1 px, no colored glow |
+| Emphasis border | `border-ink-600` (`#5A7263`) | Hover / active containers |
 | Primary text | `text-paper` (`#F2F0E9`), `text-paper-dim` (`#E5E7EB`) | Warm off-white, not pure white |
 | Secondary text | `text-paper-muted` (`#B9B5A9`) | Form labels |
 | Muted text | `text-warm-400` (`#A3A29A`) | Takeoff Engine warm gray; hits 4.5:1 on `ink-950` and `ink-900` |

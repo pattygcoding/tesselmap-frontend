@@ -2,6 +2,19 @@ import { memo } from 'react';
 import { isDarkHex } from '../color/colorUtils';
 import { useMapEditorStore } from '../store/useMapEditorStore';
 
+/**
+ * Touch and pen pointers are implicitly captured by the element the gesture starts on, so
+ * `pointerenter` never fires on the other regions and drag-to-paint stalls on the first one.
+ * Mouse pointers retarget normally, so promotion only applies to touch and pen input.
+ */
+function releaseImplicitPointerCapture(event: React.PointerEvent<SVGElement>): void {
+  if (event.pointerType === 'mouse') return;
+  const target = event.currentTarget;
+  if (target.hasPointerCapture(event.pointerId)) {
+    target.releasePointerCapture(event.pointerId);
+  }
+}
+
 function useRegionFill(iso3: string): string {
   return useMapEditorStore((s) => {
     const assigned = s.doc.regions[iso3];
@@ -53,6 +66,7 @@ export const CountryPath = memo(function CountryPath({
       onPointerDown={(e) => {
         if (e.button !== 0) return;
         e.stopPropagation();
+        releaseImplicitPointerCapture(e);
         onPointerDown(iso3);
       }}
       onPointerEnter={(e) => onPointerEnter(iso3, e)}
@@ -91,8 +105,8 @@ export const RegionLabel = memo(function RegionLabel({
       dominantBaseline="central"
       fontSize={fontSize}
       fontWeight={600}
-      fill={dark ? '#FFFFFF' : '#0B0F19'}
-      stroke={dark ? 'rgba(11, 15, 25, 0.9)' : 'rgba(255, 255, 255, 0.9)'}
+      fill={dark ? '#FFFFFF' : '#07130D'}
+      stroke={dark ? 'rgba(7, 19, 13, 0.9)' : 'rgba(255, 255, 255, 0.9)'}
       strokeWidth={1.6}
       strokeLinejoin="round"
       style={{ paintOrder: 'stroke', pointerEvents: 'none' }}
@@ -153,7 +167,7 @@ export const MicrostatePin = memo(function MicrostatePin({
       cy={y}
       r={radius}
       fill={fill}
-      stroke={isSelected ? '#63C393' : isPainted ? '#FFFFFF' : '#3B475C'}
+      stroke={isSelected ? '#63C393' : isPainted ? '#FFFFFF' : '#385C47'}
       strokeWidth={strokeW}
       data-iso3={iso3}
       data-microstate="true"
@@ -162,6 +176,7 @@ export const MicrostatePin = memo(function MicrostatePin({
       onPointerDown={(e) => {
         if (e.button !== 0) return;
         e.stopPropagation();
+        releaseImplicitPointerCapture(e);
         onPointerDown(iso3);
       }}
       onPointerEnter={(e) => onPointerEnter(iso3, e)}
