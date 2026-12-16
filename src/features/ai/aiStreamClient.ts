@@ -1,5 +1,8 @@
 import type { BaseMapId, CanonicalMapDocument, LegendCategory } from '../../lib/contract/mapContract';
 import { t, type MessageKey } from '../../i18n';
+import { getApiBaseUrl } from '../../lib/apiBase';
+
+export { getApiBaseUrl } from '../../lib/apiBase';
 
 export type CoverageScope = 'countries' | 'all_regions';
 
@@ -82,11 +85,6 @@ export type MapStreamEvent =
       messageKey?: string;
       messageParams?: Record<string, string | number>;
     };
-
-export function getApiBaseUrl(): string {
-  const configured = (import.meta.env.VITE_API_BASE_URL as string | undefined)?.trim();
-  return configured ? configured.replace(/\/+$/, '') : '';
-}
 
 export async function fetchAiStatus(): Promise<AiBackendStatus> {
   const res = await fetch(`${getApiBaseUrl()}/api/ai/status`);

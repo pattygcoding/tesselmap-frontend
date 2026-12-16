@@ -1,11 +1,8 @@
 import { create } from 'zustand';
 import {
-  createUserWithEmailAndPassword,
   GoogleAuthProvider,
   onAuthStateChanged,
-  sendEmailVerification,
-  sendPasswordResetEmail,
-  signInWithEmailAndPassword,
+  signInWithCustomToken,
   signInWithPopup,
   signOut as firebaseSignOut,
   type Auth,
@@ -14,7 +11,8 @@ import {
 import type { MessageKey } from '../../i18n';
 import { getFirebaseAuth } from '../../lib/firebase';
 import { getFirebaseWebConfigResolution } from '../../lib/firebaseConfig';
-import { authErrorToMessageKey, readAuthErrorCode } from './authErrors';
+import { authApi, type RegisterAccountPayload } from './authApi';
+import { authErrorToMessageKeyFromUnknown } from './authErrors';
 
 export interface AuthUser {
   uid: string;
@@ -24,8 +22,10 @@ export interface AuthUser {
 }
 
 export type AuthNotice =
+  | { kind: 'accountCreated'; email: string }
   | { kind: 'passwordResetSent'; email: string }
   | { kind: 'verificationSent'; email: string }
+  | { kind: 'passwordUpdated' }
   | { kind: 'signedOut' };
 
 export type AuthPendingAction =
@@ -34,6 +34,7 @@ export type AuthPendingAction =
   | 'googleSignIn'
   | 'passwordReset'
   | 'verificationEmail'
+  | 'passwordUpdate'
   | 'signOut'
   | null;
 
@@ -46,11 +47,13 @@ export interface AuthStoreState {
   errorKey: MessageKey | null;
   notice: AuthNotice | null;
   initialize: () => void;
-  signInWithEmail: (email: string, password: string) => Promise<void>;
-  createAccount: (email: string, password: string) => Promise<void>;
+  signInWithEmail: (usernameOrEmail: string, password: string) => Promise<void>;
+  createAccount: (payload: RegisterAccountPayload) => Promise<void>;
   signInWithGoogle: () => Promise<void>;
   sendPasswordReset: (email: string) => Promise<void>;
+  resendVerificationEmail: (email: string) => Promise<void>;
   sendVerificationEmail: () => Promise<void>;
+  updatePassword: (currentPassword: string, newPassword: string) => Promise<void>;
   signOut: () => Promise<void>;
   clearFeedback: () => void;
 }
@@ -72,7 +75,7 @@ function fail(error: unknown): void {
   const { user } = useAuthStore.getState();
   useAuthStore.setState({
     pendingAction: null,
-    errorKey: authErrorToMessageKey(readAuthErrorCode(error)),
+    errorKey: authErrorToMessageKeyFromUnknown(error),
     session: user ? 'signedIn' : 'signedOut',
   });
 }
@@ -142,18 +145,19 @@ function initialize(): void {
         session: 'signedOut',
         user: null,
         pendingAction: null,
-        errorKey: authErrorToMessageKey(readAuthErrorCode(error)),
+        errorKey: authErrorToMessageKeyFromUnknown(error),
       });
     },
   );
 }
 
-async function signInWithEmail(email: string, password: string): Promise<void> {
+async function signInWithEmail(usernameOrEmail: string, password: string): Promise<void> {
   const auth = activeAuth();
   if (!auth) return;
   begin('emailSignIn');
   try {
-    const credential = await signInWithEmailAndPassword(auth, email.trim(), password);
+    const result = await authApi.login(usernameOrEmail.trim(), password);
+    const credential = await signInWithCustomToken(auth, result.customToken);
     useAuthStore.setState({
       session: 'signedIn',
       user: toAuthUser(credential.user),
@@ -165,17 +169,16 @@ async function signInWithEmail(email: string, password: string): Promise<void> {
   }
 }
 
-async function createAccount(email: string, password: string): Promise<void> {
+async function createAccount(payload: RegisterAccountPayload): Promise<void> {
   const auth = activeAuth();
   if (!auth) return;
   begin('emailSignUp');
   try {
-    const credential = await createUserWithEmailAndPassword(auth, email.trim(), password);
+    await authApi.register(payload);
     useAuthStore.setState({
-      session: 'signedIn',
-      user: toAuthUser(credential.user),
       pendingAction: null,
       errorKey: null,
+      notice: { kind: 'accountCreated', email: payload.email.trim().toLowerCase() },
     });
   } catch (error) {
     fail(error);
@@ -207,7 +210,7 @@ async function sendPasswordReset(email: string): Promise<void> {
   begin('passwordReset');
   try {
     const target = email.trim();
-    await sendPasswordResetEmail(auth, target);
+    await authApi.forgotPassword(target);
     useAuthStore.setState({
       pendingAction: null,
       errorKey: null,
@@ -218,6 +221,28 @@ async function sendPasswordReset(email: string): Promise<void> {
   }
 }
 
+async function resendVerificationEmail(email: string): Promise<void> {
+  const auth = activeAuth();
+  if (!auth) return;
+  const target = email.trim();
+  if (!target) {
+    useAuthStore.setState({ pendingAction: null, errorKey: 'auth.errors.invalidEmail' });
+    return;
+  }
+  begin('verificationEmail');
+  try {
+    await authApi.resendVerification(target);
+    useAuthStore.setState({
+      pendingAction: null,
+      errorKey: null,
+      notice: { kind: 'verificationSent', email: target },
+    });
+  } catch (error) {
+    fail(error);
+  }
+}
+
+/** Re-sends the verification link for the signed-in legacy account without an email address. */
 async function sendVerificationEmail(): Promise<void> {
   const auth = activeAuth();
   if (!auth) return;
@@ -226,13 +251,30 @@ async function sendVerificationEmail(): Promise<void> {
     useAuthStore.setState({ pendingAction: null, errorKey: 'auth.errors.sessionInvalid' });
     return;
   }
-  begin('verificationEmail');
+  const email = current.email;
+  if (!email) {
+    useAuthStore.setState({ pendingAction: null, errorKey: 'auth.errors.invalidEmail' });
+    return;
+  }
+  await resendVerificationEmail(email);
+}
+
+async function updatePassword(currentPassword: string, newPassword: string): Promise<void> {
+  const auth = activeAuth();
+  if (!auth) return;
+  const current = auth.currentUser;
+  if (!current) {
+    useAuthStore.setState({ pendingAction: null, errorKey: 'auth.errors.sessionInvalid' });
+    return;
+  }
+  begin('passwordUpdate');
   try {
-    await sendEmailVerification(current);
+    const token = await current.getIdToken();
+    await authApi.updatePassword(token, currentPassword, newPassword);
     useAuthStore.setState({
       pendingAction: null,
       errorKey: null,
-      notice: { kind: 'verificationSent', email: current.email ?? '' },
+      notice: { kind: 'passwordUpdated' },
     });
   } catch (error) {
     fail(error);
@@ -274,7 +316,9 @@ export const useAuthStore = create<AuthStoreState>(() => ({
   createAccount,
   signInWithGoogle,
   sendPasswordReset,
+  resendVerificationEmail,
   sendVerificationEmail,
+  updatePassword,
   signOut,
   clearFeedback,
 }));

@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { authErrorToMessageKey, readAuthErrorCode } from '../features/auth/authErrors';
+import { AuthApiError } from '../features/auth/authApi';
+import {
+  authErrorToMessageKey,
+  authErrorToMessageKeyFromUnknown,
+  readAuthErrorCode,
+} from '../features/auth/authErrors';
 
 describe('auth error copy mapping', () => {
   it('maps common Firebase Auth codes to actionable en.json keys', () => {
@@ -10,6 +15,22 @@ describe('auth error copy mapping', () => {
     expect(authErrorToMessageKey('auth/email-already-in-use')).toBe('auth.errors.emailInUse');
     expect(authErrorToMessageKey('auth/popup-blocked')).toBe('auth.errors.popupBlocked');
     expect(authErrorToMessageKey('auth/network-request-failed')).toBe('auth.errors.network');
+  });
+
+  it('maps backend username/password codes to actionable en.json keys', () => {
+    expect(authErrorToMessageKey('USERNAME_TAKEN')).toBe('auth.errors.usernameTaken');
+    expect(authErrorToMessageKey('PASSWORD_BREACHED')).toBe('auth.errors.passwordBreached');
+    expect(authErrorToMessageKey('ACCOUNT_LOCKED')).toBe('auth.errors.accountLocked');
+    expect(authErrorToMessageKey('EMAIL_VERIFICATION_REQUIRED')).toBe(
+      'auth.errors.emailVerificationRequired',
+    );
+    expect(authErrorToMessageKey('DISPOSABLE_EMAIL')).toBe('auth.errors.disposableEmail');
+    expect(authErrorToMessageKey('CURRENT_PASSWORD_INCORRECT')).toBe(
+      'auth.errors.currentPasswordIncorrect',
+    );
+    expect(authErrorToMessageKey('REGISTRATION_RATE_LIMIT_EXCEEDED')).toBe(
+      'auth.errors.tooManyRequests',
+    );
   });
 
   it('falls back to the generic key for unknown or missing codes', () => {
@@ -26,4 +47,15 @@ describe('auth error copy mapping', () => {
     expect(readAuthErrorCode(new Error('no code'))).toBeNull();
     expect(readAuthErrorCode(null)).toBeNull();
   });
+
+  it('prefers the AuthApiError code when resolving an unknown error', () => {
+    expect(authErrorToMessageKeyFromUnknown(new AuthApiError('INVALID_CREDENTIAL'))).toBe(
+      'auth.errors.invalidCredential',
+    );
+    expect(authErrorToMessageKeyFromUnknown({ code: 'auth/popup-blocked' })).toBe(
+      'auth.errors.popupBlocked',
+    );
+    expect(authErrorToMessageKeyFromUnknown(new Error('boom'))).toBe('auth.errors.generic');
+  });
 });
+

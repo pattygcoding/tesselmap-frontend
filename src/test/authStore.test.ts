@@ -1,33 +1,51 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { useAuthStore } from '../features/auth/useAuthStore';
+import { AuthApiError } from '../features/auth/authApi';
+import type { RegisterAccountPayload } from '../features/auth/authApi';
+
+const apiMocks = vi.hoisted(() => ({
+  register: vi.fn(),
+  login: vi.fn(),
+  forgotPassword: vi.fn(),
+  resendVerification: vi.fn(),
+  updatePassword: vi.fn(),
+}));
+
+vi.mock('../features/auth/authApi', () => ({
+  authApi: apiMocks,
+  AuthApiError: class AuthApiError extends Error {
+    code: string | null;
+    lockedUntil: string | null;
+    constructor(code: string | null, lockedUntil: string | null = null) {
+      super(code ?? 'AUTH_REQUEST_FAILED');
+      this.code = code;
+      this.lockedUntil = lockedUntil;
+    }
+  },
+}));
 
 const authMocks = vi.hoisted(() => {
   const user = {
     uid: 'uid-1',
     email: 'user@example.com',
-    displayName: 'Test User',
-    emailVerified: false,
+    displayName: 'patty',
+    emailVerified: true,
   };
-  const auth = { currentUser: null };
   return {
     user,
-    auth,
-    signIn: vi.fn(),
-    signUp: vi.fn(),
+    auth: {
+      currentUser: null as null | { email: string | null; getIdToken: () => Promise<string> },
+    },
+    customToken: vi.fn(),
     popup: vi.fn(),
-    reset: vi.fn(),
-    verify: vi.fn(),
     signOut: vi.fn(),
   };
 });
 
 vi.mock('firebase/auth', () => ({
   onAuthStateChanged: vi.fn(),
-  signInWithEmailAndPassword: authMocks.signIn,
-  createUserWithEmailAndPassword: authMocks.signUp,
+  signInWithCustomToken: authMocks.customToken,
   signInWithPopup: authMocks.popup,
-  sendPasswordResetEmail: authMocks.reset,
-  sendEmailVerification: authMocks.verify,
   signOut: authMocks.signOut,
   GoogleAuthProvider: class {
     setCustomParameters(): void {
@@ -39,6 +57,17 @@ vi.mock('firebase/auth', () => ({
 vi.mock('../lib/firebase', () => ({
   getFirebaseAuth: () => authMocks.auth,
 }));
+
+const REGISTER_PAYLOAD: RegisterAccountPayload = {
+  username: 'patty',
+  password: 'Str0ng!Pass',
+  firstName: 'Patty',
+  lastName: 'Smith',
+  email: 'Patty@Example.com',
+  phoneNumber: '',
+  acceptedTerms: true,
+  confirmedAge: true,
+};
 
 function resetStore(): void {
   useAuthStore.setState({
@@ -54,64 +83,131 @@ function resetStore(): void {
 
 describe('auth store', () => {
   beforeEach(() => {
-    authMocks.signIn.mockReset();
-    authMocks.signUp.mockReset();
+    apiMocks.register.mockReset();
+    apiMocks.login.mockReset();
+    apiMocks.forgotPassword.mockReset();
+    apiMocks.resendVerification.mockReset();
+    apiMocks.updatePassword.mockReset();
+    authMocks.customToken.mockReset();
     authMocks.popup.mockReset();
-    authMocks.reset.mockReset();
-    authMocks.verify.mockReset();
     authMocks.signOut.mockReset();
     authMocks.auth.currentUser = null;
     resetStore();
   });
 
-  it('signs in with email/password and maps the Firebase user into the store', async () => {
-    authMocks.signIn.mockResolvedValue({ user: authMocks.user });
+  it('signs in through the API and exchanges the custom token for a Firebase session', async () => {
+    apiMocks.login.mockResolvedValue({
+      customToken: 'custom-token-1',
+      user: { uid: 'uid-1', email: 'user@example.com', username: 'patty', emailVerified: true },
+    });
+    authMocks.customToken.mockResolvedValue({ user: authMocks.user });
 
-    await useAuthStore.getState().signInWithEmail('  user@example.com  ', 'secret1');
+    await useAuthStore.getState().signInWithEmail('  patty  ', 'Str0ng!Pass');
 
     const state = useAuthStore.getState();
-    expect(authMocks.signIn).toHaveBeenCalledWith(authMocks.auth, 'user@example.com', 'secret1');
+    expect(apiMocks.login).toHaveBeenCalledWith('patty', 'Str0ng!Pass');
+    expect(authMocks.customToken).toHaveBeenCalledWith(authMocks.auth, 'custom-token-1');
     expect(state.session).toBe('signedIn');
     expect(state.user).toEqual({
       uid: 'uid-1',
       email: 'user@example.com',
-      displayName: 'Test User',
-      emailVerified: false,
+      displayName: 'patty',
+      emailVerified: true,
     });
     expect(state.pendingAction).toBeNull();
     expect(state.errorKey).toBeNull();
   });
 
-  it('maps a rejected credential to the actionable error key and clears the pending state', async () => {
-    authMocks.signIn.mockRejectedValue({ code: 'auth/invalid-credential' });
+  it('maps a backend credential failure to the actionable error key', async () => {
+    apiMocks.login.mockRejectedValue(new AuthApiError('INVALID_CREDENTIAL'));
 
-    await useAuthStore.getState().signInWithEmail('user@example.com', 'wrong');
+    await useAuthStore.getState().signInWithEmail('patty', 'wrong');
 
     const state = useAuthStore.getState();
     expect(state.session).toBe('signedOut');
     expect(state.user).toBeNull();
     expect(state.pendingAction).toBeNull();
     expect(state.errorKey).toBe('auth.errors.invalidCredential');
+    expect(authMocks.customToken).not.toHaveBeenCalled();
   });
 
-  it('creates an account and enters the signed-in state', async () => {
-    authMocks.signUp.mockResolvedValue({ user: authMocks.user });
+  it('maps a locked account to its copy key', async () => {
+    apiMocks.login.mockRejectedValue(new AuthApiError('ACCOUNT_LOCKED', '2026-12-15T00:15:00.000Z'));
 
-    await useAuthStore.getState().createAccount('user@example.com', 'secret1');
+    await useAuthStore.getState().signInWithEmail('patty', 'wrong');
+
+    expect(useAuthStore.getState().errorKey).toBe('auth.errors.accountLocked');
+  });
+
+  it('maps an unverified email to the verification copy key', async () => {
+    apiMocks.login.mockRejectedValue(new AuthApiError('EMAIL_VERIFICATION_REQUIRED'));
+
+    await useAuthStore.getState().signInWithEmail('patty', 'Str0ng!Pass');
+
+    expect(useAuthStore.getState().errorKey).toBe('auth.errors.emailVerificationRequired');
+  });
+
+  it('registers an account without signing in and leaves the verification notice', async () => {
+    apiMocks.register.mockResolvedValue({ messageKey: 'auth.notice.accountCreated' });
+
+    await useAuthStore.getState().createAccount(REGISTER_PAYLOAD);
+
+    const state = useAuthStore.getState();
+    expect(apiMocks.register).toHaveBeenCalledWith(REGISTER_PAYLOAD);
+    expect(state.session).toBe('signedOut');
+    expect(state.user).toBeNull();
+    expect(state.pendingAction).toBeNull();
+    expect(state.notice).toEqual({ kind: 'accountCreated', email: 'patty@example.com' });
+    expect(authMocks.customToken).not.toHaveBeenCalled();
+  });
+
+  it('surfaces a taken username from registration', async () => {
+    apiMocks.register.mockRejectedValue(new AuthApiError('USERNAME_TAKEN'));
+
+    await useAuthStore.getState().createAccount(REGISTER_PAYLOAD);
+
+    expect(useAuthStore.getState().errorKey).toBe('auth.errors.usernameTaken');
+    expect(useAuthStore.getState().pendingAction).toBeNull();
+  });
+
+  it('signs in with Google through the popup provider', async () => {
+    authMocks.popup.mockResolvedValue({ user: authMocks.user });
+
+    await useAuthStore.getState().signInWithGoogle();
 
     expect(useAuthStore.getState().session).toBe('signedIn');
-    expect(useAuthStore.getState().user?.uid).toBe('uid-1');
+    expect(useAuthStore.getState().user?.displayName).toBe('patty');
   });
 
   it('records a password-reset notice without changing the session', async () => {
-    authMocks.reset.mockResolvedValue(undefined);
+    apiMocks.forgotPassword.mockResolvedValue({ messageKey: 'auth.notice.passwordResetSent' });
 
     await useAuthStore.getState().sendPasswordReset('user@example.com');
 
     const state = useAuthStore.getState();
+    expect(apiMocks.forgotPassword).toHaveBeenCalledWith('user@example.com');
     expect(state.session).toBe('signedOut');
     expect(state.notice).toEqual({ kind: 'passwordResetSent', email: 'user@example.com' });
     expect(state.pendingAction).toBeNull();
+  });
+
+  it('resends the verification email by address and leaves a notice', async () => {
+    apiMocks.resendVerification.mockResolvedValue({ messageKey: 'auth.notice.verificationSent' });
+
+    await useAuthStore.getState().resendVerificationEmail('user@example.com');
+
+    expect(apiMocks.resendVerification).toHaveBeenCalledWith('user@example.com');
+    expect(useAuthStore.getState().notice).toEqual({ kind: 'verificationSent', email: 'user@example.com' });
+  });
+
+  it('updates the password with the current ID token', async () => {
+    authMocks.auth.currentUser = { email: 'user@example.com', getIdToken: vi.fn(async () => 'id-token-1') };
+    apiMocks.updatePassword.mockResolvedValue({ messageKey: 'auth.notice.passwordUpdated' });
+
+    await useAuthStore.getState().updatePassword('Str0ng!Pass', 'N3w!Passw0rd');
+
+    expect(apiMocks.updatePassword).toHaveBeenCalledWith('id-token-1', 'Str0ng!Pass', 'N3w!Passw0rd');
+    expect(useAuthStore.getState().notice).toEqual({ kind: 'passwordUpdated' });
   });
 
   it('signs out, clears the user, and leaves a status notice', async () => {

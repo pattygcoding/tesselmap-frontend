@@ -4,13 +4,23 @@ import {
   Chrome,
   CircleCheck,
   CircleUserRound,
+  Eye,
+  EyeOff,
   KeyRound,
   Loader2,
   LogOut,
   MailWarning,
   X,
 } from 'lucide-react';
-import { t } from '../../i18n';
+import { t, type MessageKey } from '../../i18n';
+import type { RegisterAccountPayload } from './authApi';
+import {
+  PASSWORD_MIN_LENGTH,
+  isValidEmail,
+  isValidPassword,
+  isValidPhoneNumber,
+  isValidUsername,
+} from './authValidation';
 import { useAuthStore, type AuthNotice } from './useAuthStore';
 
 type AuthMode = 'signIn' | 'create' | 'reset';
@@ -21,13 +31,92 @@ interface AuthDialogProps {
 }
 
 function noticeMessage(notice: AuthNotice): string {
-  if (notice.kind === 'passwordResetSent') {
-    return t('auth.passwordResetSent', { email: notice.email });
-  }
-  if (notice.kind === 'verificationSent') {
-    return t('auth.verificationSent', { email: notice.email });
-  }
+  if (notice.kind === 'accountCreated') return t('auth.accountCreated', { email: notice.email });
+  if (notice.kind === 'passwordResetSent') return t('auth.passwordResetSent', { email: notice.email });
+  if (notice.kind === 'verificationSent') return t('auth.verificationSent', { email: notice.email });
+  if (notice.kind === 'passwordUpdated') return t('auth.passwordUpdated');
   return t('auth.signedOutNotice');
+}
+
+interface RegistrationValues {
+  username: string;
+  firstName: string;
+  lastName: string;
+  email: string;
+  phone: string;
+  password: string;
+  acceptedTerms: boolean;
+  confirmedAge: boolean;
+}
+
+/** First invalid registration field (same rules as the backend), or null when complete. */
+function registrationFieldError(values: RegistrationValues): MessageKey | null {
+  if (!values.username.trim() || !values.firstName.trim() || !values.lastName.trim() || !values.email.trim()) {
+    return 'auth.errors.registrationFieldsRequired';
+  }
+  if (!isValidUsername(values.username)) return 'auth.errors.invalidUsername';
+  if (!isValidEmail(values.email)) return 'auth.errors.invalidEmail';
+  if (!isValidPhoneNumber(values.phone)) return 'auth.errors.invalidPhone';
+  if (!isValidPassword(values.password)) return 'auth.errors.weakPassword';
+  if (!values.acceptedTerms) return 'auth.errors.acceptTermsRequired';
+  if (!values.confirmedAge) return 'auth.errors.ageConfirmationRequired';
+  return null;
+}
+
+interface PasswordInputProps {
+  id: string;
+  value: string;
+  onChange: (value: string) => void;
+  show: boolean;
+  onToggle: () => void;
+  placeholder: string;
+  autoComplete: string;
+  disabled: boolean;
+  minLength?: number;
+}
+
+/** Password input with the show/hide toggle (lucide Eye/EyeOff). */
+function PasswordInput({
+  id,
+  value,
+  onChange,
+  show,
+  onToggle,
+  placeholder,
+  autoComplete,
+  disabled,
+  minLength,
+}: PasswordInputProps) {
+  const toggleLabel = show ? t('auth.hidePassword') : t('auth.showPassword');
+  return (
+    <div className="relative">
+      <input
+        id={id}
+        type={show ? 'text' : 'password'}
+        required
+        minLength={minLength}
+        autoComplete={autoComplete}
+        className="field pe-10"
+        placeholder={placeholder}
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        disabled={disabled}
+      />
+      <button
+        type="button"
+        onClick={onToggle}
+        aria-label={toggleLabel}
+        title={toggleLabel}
+        className="btn btn-ghost absolute end-1 top-1/2 h-7 w-7 -translate-y-1/2 p-0"
+      >
+        {show ? (
+          <EyeOff className="h-4 w-4" aria-hidden="true" />
+        ) : (
+          <Eye className="h-4 w-4" aria-hidden="true" />
+        )}
+      </button>
+    </div>
+  );
 }
 
 /**
@@ -37,14 +126,39 @@ function noticeMessage(notice: AuthNotice): string {
  */
 export function AuthDialog({ open, onClose }: AuthDialogProps) {
   const dialogRef = useRef<HTMLDialogElement | null>(null);
-  const emailRef = useRef<HTMLInputElement | null>(null);
+  const identifierRef = useRef<HTMLInputElement | null>(null);
   const titleId = useId();
   const descriptionId = useId();
+  const identifierId = useId();
   const emailId = useId();
+  const usernameId = useId();
+  const firstNameId = useId();
+  const lastNameId = useId();
+  const phoneId = useId();
   const passwordId = useId();
+  const regPasswordId = useId();
+  const currentPasswordId = useId();
+  const newPasswordId = useId();
+  const ageCheckboxId = useId();
+  const termsCheckboxId = useId();
+
   const [mode, setMode] = useState<AuthMode>('signIn');
-  const [email, setEmail] = useState('');
+  const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [email, setEmail] = useState('');
+  const [username, setUsername] = useState('');
+  const [firstName, setFirstName] = useState('');
+  const [lastName, setLastName] = useState('');
+  const [phone, setPhone] = useState('');
+  const [regPassword, setRegPassword] = useState('');
+  const [showRegPassword, setShowRegPassword] = useState(false);
+  const [acceptedTerms, setAcceptedTerms] = useState(false);
+  const [confirmedAge, setConfirmedAge] = useState(false);
+  const [honeypot, setHoneypot] = useState('');
+  const [currentPassword, setCurrentPassword] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [localErrorKey, setLocalErrorKey] = useState<MessageKey | null>(null);
 
   const initialized = useAuthStore((s) => s.initialized);
   const available = useAuthStore((s) => s.available);
@@ -57,12 +171,15 @@ export function AuthDialog({ open, onClose }: AuthDialogProps) {
   const createAccount = useAuthStore((s) => s.createAccount);
   const signInWithGoogle = useAuthStore((s) => s.signInWithGoogle);
   const sendPasswordReset = useAuthStore((s) => s.sendPasswordReset);
+  const resendVerificationEmail = useAuthStore((s) => s.resendVerificationEmail);
   const sendVerificationEmail = useAuthStore((s) => s.sendVerificationEmail);
+  const updatePassword = useAuthStore((s) => s.updatePassword);
   const signOut = useAuthStore((s) => s.signOut);
 
   const pending = pendingAction !== null;
   const signedIn = session === 'signedIn' && user !== null;
   const unavailable = initialized && !available;
+  const shownErrorKey = localErrorKey ?? errorKey;
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -72,10 +189,10 @@ export function AuthDialog({ open, onClose }: AuthDialogProps) {
   }, [open]);
 
   // showModal() focuses the first focusable element (the close button); put the caret in the
-  // email field when the signed-out form is what the user came for.
+  // identifier field when the signed-out form is what the user came for.
   useEffect(() => {
     if (open && initialized && available && session === 'signedOut') {
-      emailRef.current?.focus();
+      identifierRef.current?.focus();
     }
   }, [open, initialized, available, session]);
 
@@ -89,19 +206,136 @@ export function AuthDialog({ open, onClose }: AuthDialogProps) {
   useEffect(() => {
     if (!open) {
       setPassword('');
+      setRegPassword('');
+      setCurrentPassword('');
+      setNewPassword('');
+      setLocalErrorKey(null);
       return;
     }
     useAuthStore.getState().clearFeedback();
   }, [open]);
 
   useEffect(() => {
-    if (signedIn) setPassword('');
+    if (signedIn) {
+      setPassword('');
+      setRegPassword('');
+    }
   }, [signedIn]);
 
   const close = () => {
     const dialog = dialogRef.current;
     if (dialog?.open) dialog.close();
     onClose();
+  };
+
+  const goToMode = (next: AuthMode) => {
+    setLocalErrorKey(null);
+    useAuthStore.getState().clearFeedback();
+    setMode(next);
+  };
+
+  const submitSignIn = () => {
+    if (!available || pending) return;
+    setLocalErrorKey(null);
+    if (!identifier.trim() || !password) {
+      setLocalErrorKey('auth.errors.loginFieldsRequired');
+      return;
+    }
+    void signInWithEmail(identifier, password);
+  };
+
+  const submitCreate = async () => {
+    if (!available || pending) return;
+    const validation = registrationFieldError({
+      username,
+      firstName,
+      lastName,
+      email,
+      phone,
+      password: regPassword,
+      acceptedTerms,
+      confirmedAge,
+    });
+    if (validation) {
+      setLocalErrorKey(validation);
+      return;
+    }
+    setLocalErrorKey(null);
+    const payload: RegisterAccountPayload = {
+      username: username.trim(),
+      password: regPassword,
+      firstName: firstName.trim(),
+      lastName: lastName.trim(),
+      email: email.trim(),
+      phoneNumber: phone.trim(),
+      acceptedTerms,
+      confirmedAge,
+      _gotcha: honeypot,
+    };
+    await createAccount(payload);
+    if (useAuthStore.getState().notice?.kind === 'accountCreated') {
+      setMode('signIn');
+      setIdentifier(email.trim());
+      setPassword('');
+      setRegPassword('');
+      setAcceptedTerms(false);
+      setConfirmedAge(false);
+    }
+  };
+
+  const submitReset = () => {
+    if (!available || pending) return;
+    setLocalErrorKey(null);
+    if (!isValidEmail(email)) {
+      setLocalErrorKey('auth.errors.invalidEmail');
+      return;
+    }
+    void sendPasswordReset(email);
+  };
+
+  const submit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (mode === 'reset') {
+      submitReset();
+      return;
+    }
+    if (mode === 'create') {
+      void submitCreate();
+      return;
+    }
+    submitSignIn();
+  };
+
+  const submitUpdatePassword = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!available || pending) return;
+    setLocalErrorKey(null);
+    if (!currentPassword) {
+      setLocalErrorKey('auth.errors.currentPasswordRequired');
+      return;
+    }
+    if (!newPassword) {
+      setLocalErrorKey('auth.errors.newPasswordRequired');
+      return;
+    }
+    if (!isValidPassword(newPassword)) {
+      setLocalErrorKey('auth.errors.weakPassword');
+      return;
+    }
+    await updatePassword(currentPassword, newPassword);
+    if (useAuthStore.getState().notice?.kind === 'passwordUpdated') {
+      setCurrentPassword('');
+      setNewPassword('');
+    }
+  };
+
+  const onResendVerification = () => {
+    if (pending) return;
+    if (signedIn) {
+      void sendVerificationEmail();
+      return;
+    }
+    void resendVerificationEmail(email.trim() || identifier.trim());
   };
 
   const title = !initialized
@@ -120,7 +354,7 @@ export function AuthDialog({ open, onClose }: AuthDialogProps) {
     ? t('auth.initializing')
     : unavailable
       ? t('auth.unconfiguredBody')
-      : signedIn
+      : signedIn && user
         ? user.email
           ? t('auth.dialogAccountDescription', { email: user.email })
           : t('auth.dialogAccountDescriptionNoEmail')
@@ -129,18 +363,6 @@ export function AuthDialog({ open, onClose }: AuthDialogProps) {
           : mode === 'reset'
             ? t('auth.dialogResetDescription')
             : t('auth.dialogSignInDescription');
-
-  const submit = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    if (!available || pending) return;
-    if (mode === 'reset') {
-      void sendPasswordReset(email);
-    } else if (mode === 'create') {
-      void createAccount(email, password);
-    } else {
-      void signInWithEmail(email, password);
-    }
-  };
 
   const HeadingIcon = signedIn ? CircleUserRound : unavailable ? AlertTriangle : KeyRound;
 
@@ -195,9 +417,13 @@ export function AuthDialog({ open, onClose }: AuthDialogProps) {
         ) : unavailable ? null : signedIn && user ? (
           <div className="mt-5 space-y-3">
             <div className="border border-ink-700 bg-ink-850 p-3">
-              <p className="micro-label">{t('auth.emailLabel')}</p>
+              <p className="micro-label">{t('auth.usernameLabel')}</p>
               <p className="mt-1 truncate text-sm font-semibold text-paper">
-                {user.email ?? user.displayName ?? t('auth.account')}
+                {user.displayName?.trim() || t('auth.account')}
+              </p>
+              <p className="micro-label mt-2">{t('auth.emailLabel')}</p>
+              <p className="mt-1 truncate text-sm font-semibold text-paper">
+                {user.email ?? t('auth.dialogAccountDescriptionNoEmail')}
               </p>
               <p
                 className={`mt-2 inline-flex items-center gap-1.5 text-xs ${
@@ -217,7 +443,7 @@ export function AuthDialog({ open, onClose }: AuthDialogProps) {
               <button
                 type="button"
                 disabled={pending}
-                onClick={() => void sendVerificationEmail()}
+                onClick={onResendVerification}
                 className="btn btn-outline w-full py-2"
               >
                 {pendingAction === 'verificationEmail' ? (
@@ -225,9 +451,57 @@ export function AuthDialog({ open, onClose }: AuthDialogProps) {
                 ) : (
                   <MailWarning className="h-3.5 w-3.5" aria-hidden="true" />
                 )}
-                {t('auth.sendVerification')}
+                {pendingAction === 'verificationEmail'
+                  ? t('auth.resendingVerification')
+                  : t('auth.sendVerification')}
               </button>
             )}
+
+            <form
+              onSubmit={submitUpdatePassword}
+              aria-busy={pending}
+              className="space-y-3 border border-ink-700 bg-ink-850 p-3"
+            >
+              <label htmlFor={currentPasswordId} className="block">
+                <span className="micro-label block mb-1">{t('auth.currentPasswordLabel')}</span>
+                <input
+                  id={currentPasswordId}
+                  type="password"
+                  required
+                  autoComplete="current-password"
+                  className="field"
+                  placeholder={t('auth.currentPasswordPlaceholder')}
+                  value={currentPassword}
+                  onChange={(event) => setCurrentPassword(event.target.value)}
+                  disabled={pending}
+                />
+              </label>
+              <label htmlFor={newPasswordId} className="block">
+                <span className="micro-label block mb-1">{t('auth.newPasswordLabel')}</span>
+                <input
+                  id={newPasswordId}
+                  type="password"
+                  required
+                  minLength={PASSWORD_MIN_LENGTH}
+                  autoComplete="new-password"
+                  className="field"
+                  placeholder={t('auth.newPasswordPlaceholder')}
+                  value={newPassword}
+                  onChange={(event) => setNewPassword(event.target.value)}
+                  disabled={pending}
+                />
+              </label>
+              <button type="submit" disabled={pending} className="btn btn-outline w-full py-2">
+                {pendingAction === 'passwordUpdate' ? (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                ) : (
+                  <KeyRound className="h-3.5 w-3.5" aria-hidden="true" />
+                )}
+                {pendingAction === 'passwordUpdate'
+                  ? t('auth.updatingPassword')
+                  : t('auth.updatePasswordAction')}
+              </button>
+            </form>
 
             <button
               type="button"
@@ -245,45 +519,179 @@ export function AuthDialog({ open, onClose }: AuthDialogProps) {
           </div>
         ) : (
           <form onSubmit={submit} aria-busy={pending} className="mt-5">
-            <div className="space-y-3">
-              <label htmlFor={emailId} className="block">
-                <span className="micro-label block mb-1">{t('auth.emailLabel')}</span>
-                <input
-                  id={emailId}
-                  ref={emailRef}
-                  type="email"
-                  required
-                  autoComplete="email"
-                  className="field"
-                  placeholder={t('auth.emailPlaceholder')}
-                  value={email}
-                  onChange={(event) => setEmail(event.target.value)}
-                  disabled={pending}
-                />
-              </label>
-
-              {mode !== 'reset' && (
-                <label htmlFor={passwordId} className="block">
-                  <span className="micro-label block mb-1">{t('auth.passwordLabel')}</span>
+            {mode === 'reset' ? (
+              <div className="space-y-3">
+                <label htmlFor={emailId} className="block">
+                  <span className="micro-label block mb-1">{t('auth.emailLabel')}</span>
                   <input
-                    id={passwordId}
-                    type="password"
+                    id={emailId}
+                    type="email"
                     required
-                    minLength={mode === 'create' ? 6 : undefined}
-                    autoComplete={mode === 'create' ? 'new-password' : 'current-password'}
+                    autoComplete="email"
                     className="field"
-                    placeholder={
-                      mode === 'create'
-                        ? t('auth.passwordPlaceholderCreate')
-                        : t('auth.passwordPlaceholderSignIn')
-                    }
-                    value={password}
-                    onChange={(event) => setPassword(event.target.value)}
+                    placeholder={t('auth.emailPlaceholder')}
+                    value={email}
+                    onChange={(event) => setEmail(event.target.value)}
                     disabled={pending}
                   />
                 </label>
-              )}
-            </div>
+              </div>
+            ) : mode === 'create' ? (
+              <div className="space-y-3">
+                <div className="grid grid-cols-2 gap-3">
+                  <label htmlFor={firstNameId} className="block">
+                    <span className="micro-label block mb-1">{t('auth.firstNameLabel')}</span>
+                    <input
+                      id={firstNameId}
+                      type="text"
+                      required
+                      autoComplete="given-name"
+                      className="field"
+                      placeholder={t('auth.firstNamePlaceholder')}
+                      value={firstName}
+                      onChange={(event) => setFirstName(event.target.value)}
+                      disabled={pending}
+                    />
+                  </label>
+                  <label htmlFor={lastNameId} className="block">
+                    <span className="micro-label block mb-1">{t('auth.lastNameLabel')}</span>
+                    <input
+                      id={lastNameId}
+                      type="text"
+                      required
+                      autoComplete="family-name"
+                      className="field"
+                      placeholder={t('auth.lastNamePlaceholder')}
+                      value={lastName}
+                      onChange={(event) => setLastName(event.target.value)}
+                      disabled={pending}
+                    />
+                  </label>
+                </div>
+                <label htmlFor={usernameId} className="block">
+                  <span className="micro-label block mb-1">{t('auth.usernameLabel')}</span>
+                  <input
+                    id={usernameId}
+                    type="text"
+                    required
+                    autoComplete="username"
+                    className="field"
+                    placeholder={t('auth.usernamePlaceholder')}
+                    value={username}
+                    onChange={(event) => setUsername(event.target.value)}
+                    disabled={pending}
+                  />
+                </label>
+                <label htmlFor={emailId} className="block">
+                  <span className="micro-label block mb-1">{t('auth.emailLabel')}</span>
+                  <input
+                    id={emailId}
+                    type="email"
+                    required
+                    autoComplete="email"
+                    className="field"
+                    placeholder={t('auth.emailPlaceholder')}
+                    value={email}
+                    onChange={(event) => setEmail(event.target.value)}
+                    disabled={pending}
+                  />
+                </label>
+                <label htmlFor={phoneId} className="block">
+                  <span className="micro-label block mb-1">{t('auth.phoneLabel')}</span>
+                  <input
+                    id={phoneId}
+                    type="tel"
+                    autoComplete="tel"
+                    className="field"
+                    placeholder={t('auth.phonePlaceholder')}
+                    value={phone}
+                    onChange={(event) => setPhone(event.target.value)}
+                    disabled={pending}
+                  />
+                </label>
+                <label htmlFor={regPasswordId} className="block">
+                  <span className="micro-label block mb-1">{t('auth.passwordLabel')}</span>
+                  <PasswordInput
+                    id={regPasswordId}
+                    value={regPassword}
+                    onChange={setRegPassword}
+                    show={showRegPassword}
+                    onToggle={() => setShowRegPassword((value) => !value)}
+                    placeholder={t('auth.passwordPlaceholderCreate')}
+                    autoComplete="new-password"
+                    disabled={pending}
+                    minLength={PASSWORD_MIN_LENGTH}
+                  />
+                </label>
+                <div aria-hidden="true" className="hidden">
+                  <input
+                    type="text"
+                    name="_gotcha"
+                    tabIndex={-1}
+                    autoComplete="off"
+                    value={honeypot}
+                    onChange={(event) => setHoneypot(event.target.value)}
+                  />
+                </div>
+                <label htmlFor={ageCheckboxId} className="flex cursor-pointer items-start gap-2.5 pt-1">
+                  <input
+                    id={ageCheckboxId}
+                    type="checkbox"
+                    required
+                    checked={confirmedAge}
+                    onChange={(event) => setConfirmedAge(event.target.checked)}
+                    className="mt-0.5 h-4 w-4 shrink-0"
+                  />
+                  <span className="min-w-0 text-xs leading-relaxed text-warm-400">
+                    {t('auth.ageConfirmation')}
+                  </span>
+                </label>
+                <label htmlFor={termsCheckboxId} className="flex cursor-pointer items-start gap-2.5">
+                  <input
+                    id={termsCheckboxId}
+                    type="checkbox"
+                    required
+                    checked={acceptedTerms}
+                    onChange={(event) => setAcceptedTerms(event.target.checked)}
+                    className="mt-0.5 h-4 w-4 shrink-0"
+                  />
+                  <span className="min-w-0 text-xs leading-relaxed text-warm-400">
+                    {t('auth.termsAgreement')}
+                  </span>
+                </label>
+              </div>
+            ) : (
+              <div className="space-y-3">
+                <label htmlFor={identifierId} className="block">
+                  <span className="micro-label block mb-1">{t('auth.identifierLabel')}</span>
+                  <input
+                    id={identifierId}
+                    ref={identifierRef}
+                    type="text"
+                    required
+                    autoComplete="username"
+                    className="field"
+                    placeholder={t('auth.identifierPlaceholder')}
+                    value={identifier}
+                    onChange={(event) => setIdentifier(event.target.value)}
+                    disabled={pending}
+                  />
+                </label>
+                <label htmlFor={passwordId} className="block">
+                  <span className="micro-label block mb-1">{t('auth.passwordLabel')}</span>
+                  <PasswordInput
+                    id={passwordId}
+                    value={password}
+                    onChange={setPassword}
+                    show={showPassword}
+                    onToggle={() => setShowPassword((value) => !value)}
+                    placeholder={t('auth.passwordPlaceholderSignIn')}
+                    autoComplete="current-password"
+                    disabled={pending}
+                  />
+                </label>
+              </div>
+            )}
 
             <div className="mt-4 space-y-2">
               <button type="submit" disabled={pending} className="btn btn-primary w-full py-2">
@@ -331,14 +739,14 @@ export function AuthDialog({ open, onClose }: AuthDialogProps) {
                 <>
                   <button
                     type="button"
-                    onClick={() => setMode('create')}
+                    onClick={() => goToMode('create')}
                     className="text-xs font-semibold text-warm-400 transition-colors hover:text-paper"
                   >
                     {t('auth.switchToCreate')}
                   </button>
                   <button
                     type="button"
-                    onClick={() => setMode('reset')}
+                    onClick={() => goToMode('reset')}
                     className="text-xs font-semibold text-warm-400 transition-colors hover:text-paper"
                   >
                     {t('auth.forgotPassword')}
@@ -347,7 +755,7 @@ export function AuthDialog({ open, onClose }: AuthDialogProps) {
               ) : (
                 <button
                   type="button"
-                  onClick={() => setMode('signIn')}
+                  onClick={() => goToMode('signIn')}
                   className="text-xs font-semibold text-warm-400 transition-colors hover:text-paper"
                 >
                   {mode === 'create' ? t('auth.switchToSignIn') : t('auth.backToSignIn')}
@@ -361,17 +769,35 @@ export function AuthDialog({ open, onClose }: AuthDialogProps) {
                 {t('auth.close')}
               </button>
             </div>
-
           </form>
         )}
 
-        {errorKey && (
+        {shownErrorKey && (
           <div
             role="alert"
             className="mt-4 flex items-start gap-2 border border-red-500/30 bg-red-500/10 px-3 py-2"
           >
             <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-red-300" aria-hidden="true" />
-            <p className="min-w-0 text-xs leading-relaxed text-red-200">{t(errorKey)}</p>
+            <div className="min-w-0 space-y-2">
+              <p className="text-xs leading-relaxed text-red-200">{t(shownErrorKey)}</p>
+              {!signedIn && shownErrorKey === 'auth.errors.emailVerificationRequired' && (
+                <button
+                  type="button"
+                  disabled={pending}
+                  onClick={onResendVerification}
+                  className="btn btn-outline px-2.5 py-1 text-xs"
+                >
+                  {pendingAction === 'verificationEmail' ? (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                  ) : (
+                    <MailWarning className="h-3.5 w-3.5" aria-hidden="true" />
+                  )}
+                  {pendingAction === 'verificationEmail'
+                    ? t('auth.resendingVerification')
+                    : t('auth.resendVerification')}
+                </button>
+              )}
+            </div>
           </div>
         )}
 
@@ -384,9 +810,9 @@ export function AuthDialog({ open, onClose }: AuthDialogProps) {
             <p className="min-w-0 text-xs leading-relaxed text-mean-200">{noticeMessage(notice)}</p>
           </div>
         )}
-
-
       </div>
     </dialog>
   );
 }
+
+
