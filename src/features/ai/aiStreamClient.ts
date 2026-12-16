@@ -14,6 +14,22 @@ export interface AiBackendStatus {
   defaultThinking: boolean;
 }
 
+export type AiDenialReason = 'plan_required' | 'credits_exhausted';
+
+/**
+ * Paid-plan gate answered by `GET /api/ai/entitlement`. `allowed` is false for signed-out
+ * sessions only because the component derives that state separately; the server never returns
+ * an entitlement payload without a verified token.
+ */
+export interface AiEntitlement {
+  allowed: boolean;
+  tier: 'free' | 'pro' | 'admin';
+  planId: 'free' | 'pro_monthly' | 'credits_400' | 'credits_700' | 'admin';
+  creditsBalance: number;
+  unlimitedAi: boolean;
+  reason: AiDenialReason | null;
+}
+
 export interface AiCountryChecklistItem {
   iso3: string;
   name: string;
@@ -94,6 +110,17 @@ export async function fetchAiStatus(): Promise<AiBackendStatus> {
   return (await res.json()) as AiBackendStatus;
 }
 
+/** Reads the signed-in account's AI gate; never reserves a credit or starts a run. */
+export async function fetchAiEntitlement(idToken: string): Promise<AiEntitlement> {
+  const res = await fetch(`${getApiBaseUrl()}/api/ai/entitlement`, {
+    headers: { Authorization: `Bearer ${idToken}` },
+  });
+  if (!res.ok) {
+    throw new Error(t('ai.stream.entitlementFailed', { status: res.status }));
+  }
+  return (await res.json()) as AiEntitlement;
+}
+
 export function parseSseFrame(frame: string): MapStreamEvent | null {
   const lines = frame.split('\n');
   const dataLines: string[] = [];
@@ -113,6 +140,7 @@ export function parseSseFrame(frame: string): MapStreamEvent | null {
 
 export async function streamAiMapGeneration(params: {
   prompt: string;
+  idToken: string;
   baseMap: BaseMapId;
   scope: CoverageScope;
   includeUsStates: boolean;
@@ -127,7 +155,10 @@ export async function streamAiMapGeneration(params: {
 }): Promise<void> {
   const res = await fetch(`${getApiBaseUrl()}/api/ai/generate-map/stream`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${params.idToken}`,
+    },
     body: JSON.stringify({
       prompt: params.prompt,
       baseMap: params.baseMap,

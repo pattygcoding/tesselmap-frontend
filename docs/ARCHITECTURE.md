@@ -128,7 +128,7 @@ src/
 
 ### Local JSON Save & Import
 - The editor header exports a compact `.tesselmapper.json` (`src/lib/mapFile.ts`). It stores map type, authored text, non-default display settings, legend labels/colors/descriptions, and region assignments/notes; default values, geometry, category IDs, and AI metadata are omitted. Legend references are saved as indices and expanded on import.
-- The gallery (`#/`) and both editors expose an import control. The importer fills map-type defaults, sanitizes/clamps text and colors, remaps categories, handles full `CanonicalMapDocument` v1 files, and rejects an editor import whose `baseMap` differs from the open map. The gallery routes an imported file to its matching editor. Files are limited to 2 MB and errors surface inline. See [`MAP_FILE_FORMAT.md`](./MAP_FILE_FORMAT.md).
+- The gallery (`/`) and both editors expose an import control. The importer fills map-type defaults, sanitizes/clamps text and colors, remaps categories, handles full `CanonicalMapDocument` v1 files, and rejects an editor import whose `baseMap` differs from the open map. The gallery routes an imported file to its matching editor. Files are limited to 2 MB and errors surface inline. See [`MAP_FILE_FORMAT.md`](./MAP_FILE_FORMAT.md).
 
 ---
 
@@ -152,7 +152,7 @@ Full collection shapes, composite indexes, and `firestore.rules` live in `tessel
 
 Full checklists and environment matrices live in [`docs/DEPLOYMENT_AND_SECRETS.md`](./DEPLOYMENT_AND_SECRETS.md) and `tesselmapper-backend/docs/ENV_AND_SECRETS.md`:
 - **Hosting:** GitHub Pages currently serves `tesselmapper.com`; production can move the same domain to **Firebase Hosting** (first-party `/__/auth` compatibility + CDN) with `tesselmapper-backend` on **Render Web Service** (Starter always-on plan), and public map JSON snapshots from **Cloudflare R2** (`$0` egress).
-- **Infisical:** Single project `tesselmapper` (`dev`/`staging`/`prod`) split into `/frontend` and `/backend` paths; `infisical run` locally, native Infisical→Render sync in production.
+- **Infisical:** Single project `Tesselmapper` (`736fa135-021a-4d66-94e6-c7ad2c8200e9`) with root-level secrets in `dev`/`prod` (`staging` unused), shared by both apps via committed `.infisical.json`; npm dev/seed/e2e scripts and the prod build run through `infisical run`, GitHub Actions loads `prod` via `Infisical/secrets-action`, and production injects into Render via native sync or a machine identity. No `.env` files are read (Nest `ignoreEnvFile: true`, Vite `envDir: false`); each app's `.env.example` is a reference inventory of keys only.
 - **Paddle:** Raw-body HMAC-SHA256 `Paddle-Signature` verification with 5-minute replay window + Firestore transactional idempotency keyed on `paddleWebhookEvents/{event_id}` + `occurred_at` out-of-order guard.
 
 

@@ -18,7 +18,7 @@ const NAV_ITEMS: ReadonlyArray<{ id: LandingSectionId; labelKey: MessageKey }> =
   { id: 'faq', labelKey: 'landing.nav.faq' },
 ];
 
-/** Sticky landing navigation. Section links scroll in place so the hash route stays `#/`. */
+/** Sticky landing navigation. Section links scroll in place so the route stays `/`. */
 export function LandingHeader({ onNavigate, onScrollTo }: LandingHeaderProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const menuButtonRef = useRef<HTMLButtonElement | null>(null);

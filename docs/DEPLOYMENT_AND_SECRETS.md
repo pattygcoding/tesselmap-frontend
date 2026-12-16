@@ -35,6 +35,7 @@ This document captures the hosting strategy, Infisical secrets workflow, Render 
 | Variable | Example / Format | Purpose |
 | :--- | :--- | :--- |
 | `VITE_API_BASE_URL` | `https://api.tesselmapper.com` | NestJS backend origin |
+| `VITE_INFISICAL_ENVIRONMENT` | `dev` / `prod` | Informational footer badge marker: `dev` renders **B** (localhost dev server), `prod` renders **A** (published build); unknown values render **?** |
 | `VITE_PUBLIC_MAPS_CDN_URL` | `https://maps.tesselmapper.com` | CDN base URL for viral-safe public map JSON snapshots |
 | `VITE_FIREBASE_API_KEY` | `AIza...` | Firebase Web SDK key (HTTP-referrer restricted in GCP) |
 | `VITE_FIREBASE_AUTH_DOMAIN` | `tesselmapper.com` | Firebase Auth domain |
@@ -66,24 +67,54 @@ This document captures the hosting strategy, Infisical secrets workflow, Render 
 
 ## 3. Infisical Integration Workflow
 
-### Project & Folder Layout
-Create one Infisical project (`tesselmapper`) with three environments (`dev`, `staging`, `prod`) and two secret paths per environment:
-- `/frontend` — `VITE_*` build-time configs
-- `/backend` — all NestJS server secrets
+### Project & Layout
+One Infisical project (`Tesselmapper`, id `736fa135-021a-4d66-94e6-c7ad2c8200e9`) holds one root
+secret set per environment, mirroring Takeoff Engine:
+- `dev` — local development, tests, and Playwright e2e
+- `prod` — production frontend builds and backend deploys
+- `staging` — exists in the project but is currently unused
 
-### Local Development (Zero `.env` Files on Disk)
+Both the public `VITE_*` values and the backend secrets live at the project root. Committed
+`.infisical.json` files in `tesselmapper-frontend/` and `tesselmapper-backend/` point at the project
+(no secrets inside).
+
+### Local Development (No `.env` Files)
 1. Authenticate once locally: `infisical login`.
-2. Commit non-secret `.infisical.json` workspace metadata in each repo.
-3. Run services with injected secrets:
-   - Backend: `infisical run --env=dev --path=/backend -- npm run start:dev`
-   - Frontend: `infisical run --env=dev --path=/frontend -- npm run dev`
+2. Run services with injected secrets:
+   - Frontend: `npm run dev` (`infisical run --env=dev -- vite`) — localhost always uses the
+     **dev** values; the footer badge shows **B**.
+   - Backend: `npm run start:dev` (`infisical run --env=dev -- nest start --watch`)
+3. No `.env` file is ever loaded: Nest's `ConfigModule` runs with `ignoreEnvFile: true`, the seed
+   scripts read only `process.env`, and Vite runs with `envDir: false`. `.env.example` in each app
+   is a reference inventory of keys, not an input.
+4. Local production build: `npm run build` runs `build:env` inside `infisical run --env=prod`
+   (footer badge **A**). `build:env` is the raw `tsc --noEmit` + bundle step for environments where
+   the variables are already exported (CI runs it after `Infisical/secrets-action`). The published
+   site is built by GitHub Actions with the `prod` secrets only, so `tesselmapper.com` always runs
+   with prod values.
+5. The footer environment badge reads `VITE_INFISICAL_ENVIRONMENT` (`dev` in the dev environment,
+   `prod` in prod) and mirrors Takeoff Engine: **B** = dev values, **A** = prod values, **?** =
+   marker missing or unrecognized.
 
 ### Production Injection on Render (`tesselmapper-backend`)
-- **Option A (Recommended) — Infisical Native Render Sync:** Connect Infisical `prod:/backend` directly to the Render Web Service. Secrets sync automatically into Render's encrypted env store with full Infisical audit logs and zero runtime dependency on Infisical API availability during cold starts.
-- **Option B — Machine Identity at Boot:** Store only `INFISICAL_CLIENT_ID`, `INFISICAL_CLIENT_SECRET`, and `INFISICAL_PROJECT_ID` in Render and start via `infisical run -- node dist/main.js`.
+- **Option A (Recommended) — Infisical Native Render Sync:** Connect the `prod` environment
+  (root secrets) to the Render Web Service. Secrets sync automatically into Render's encrypted env
+  store with full Infisical audit logs and zero runtime dependency on Infisical API availability
+  during cold starts.
+- **Option B — Machine Identity at Boot:** Store only `INFISICAL_CLIENT_ID`,
+  `INFISICAL_CLIENT_SECRET`, and the project id in Render and start via
+  `infisical run --env=prod --token ... -- node dist/main.js`.
 
 ### Frontend CI/CD (GitHub Actions)
-Use a read-only Infisical Machine Identity scoped to `prod:/frontend` via `Infisical/secrets-action` so `VITE_*` build values stay single-sourced in Infisical.
+`.github/workflows/deploy.yml` loads the `prod` secrets with the official
+`Infisical/secrets-action` (pinned by commit SHA) using Universal Auth, then runs
+`npm run build:env` with those values in the job environment. Add two repository secrets from a
+read-only machine identity with access to the Tesselmapper project:
+- `INFISICAL_CLIENT_ID`
+- `INFISICAL_CLIENT_SECRET`
+
+The `dev`/`prod` secret values stay single-sourced in Infisical; GitHub only stores the machine
+identity credentials.
 
 ---
 

@@ -1,5 +1,5 @@
 import { useLayoutEffect, useCallback, useEffect, useRef, useState } from 'react';
-import { Globe, Layers, Loader2, SlidersHorizontal, Sparkles } from 'lucide-react';
+import { Bookmark, Globe, Layers, Loader2, SlidersHorizontal, Sparkles, X } from 'lucide-react';
 import { useWorldGeometry } from '../../geo/useWorldGeometry';
 import type { BaseMapId } from '../../lib/contract/mapContract';
 import { AppFooter } from '../../components/AppFooter';
@@ -13,6 +13,7 @@ import { StylePanel } from './components/StylePanel';
 import { AiPromptPanel } from '../ai/AiPromptPanel';
 import { AiLoadingOverlay } from '../ai/AiLoadingOverlay';
 import { useAiGenerationStore } from '../ai/useAiGenerationStore';
+import type { SavedMapSummary } from '../savedMaps/savedMapsApi';
 import type { FocusRequest } from './components/useMapZoom';
 import { usePageTitle } from '../../lib/usePageTitle';
 import { t, type MessageKey } from '../../i18n';
@@ -30,9 +31,15 @@ interface EditorPageProps {
   mapType: BaseMapId;
   onBackToMaps: () => void;
   onOpenHome: () => void;
+  onOpenSavedMaps: () => void;
 }
 
-export function EditorPage({ mapType, onBackToMaps, onOpenHome }: EditorPageProps) {
+export function EditorPage({
+  mapType,
+  onBackToMaps,
+  onOpenHome,
+  onOpenSavedMaps,
+}: EditorPageProps) {
   const docBaseMap = useMapEditorStore((s) => s.doc.baseMap);
   const docTitle = useMapEditorStore((s) => s.doc.title);
   const sessionRef = useRef<BaseMapId | null>(null);
@@ -42,11 +49,11 @@ export function EditorPage({ mapType, onBackToMaps, onOpenHome }: EditorPageProp
     }),
   );
 
-  // Every editor visit starts from a fresh document for this map type: maps are not persisted
-  // locally, so leaving the editor and coming back resets the canvas. A document imported from a
-  // gallery is adopted once instead. The ref keeps React StrictMode's development-only double
-  // effect invocation from resetting the adopted map right after it loads. Runs before paint so
-  // stale geometry never flashes or loads.
+  // Every editor visit starts from a fresh document for this map type: the editor holds maps in
+  // memory only, so leaving and coming back resets the canvas. A document imported from a gallery
+  // or opened from Saved maps is adopted once instead. The ref keeps React StrictMode's
+  // development-only double effect invocation from resetting the adopted map right after it loads.
+  // Runs before paint so stale geometry never flashes or loads.
   useLayoutEffect(() => {
     if (sessionRef.current === mapType) return;
     sessionRef.current = mapType;
@@ -64,19 +71,26 @@ export function EditorPage({ mapType, onBackToMaps, onOpenHome }: EditorPageProp
     );
   }
 
-  return <EditorWorkspace mapType={mapType} onBackToMaps={onBackToMaps} onOpenHome={onOpenHome} />;
+  return <EditorWorkspace mapType={mapType} onBackToMaps={onBackToMaps} onOpenHome={onOpenHome} onOpenSavedMaps={onOpenSavedMaps} />;
 }
 
 interface EditorWorkspaceProps {
   mapType: BaseMapId;
   onBackToMaps: () => void;
   onOpenHome: () => void;
+  onOpenSavedMaps: () => void;
 }
 
-function EditorWorkspace({ mapType, onBackToMaps, onOpenHome }: EditorWorkspaceProps) {
+function EditorWorkspace({
+  mapType,
+  onBackToMaps,
+  onOpenHome,
+  onOpenSavedMaps,
+}: EditorWorkspaceProps) {
   const [activeTab, setActiveTab] = useState<SidebarTab>('prompt');
   const [focusRequest, setFocusRequest] = useState<FocusRequest | null>(null);
   const [importError, setImportError] = useState<string | null>(null);
+  const [savedMapNotice, setSavedMapNotice] = useState<SavedMapSummary | null>(null);
 
   const projection = useMapEditorStore((s) => s.doc.projection);
   const showUsStates = useMapEditorStore((s) => s.doc.display.showUsStates);
@@ -141,7 +155,36 @@ function EditorWorkspace({ mapType, onBackToMaps, onOpenHome }: EditorWorkspaceP
         onBackToMaps={onBackToMaps}
         onOpenHome={onOpenHome}
         onImportError={setImportError}
+        onSaved={setSavedMapNotice}
       />
+
+      {savedMapNotice && (
+        <div
+          role="status"
+          className="flex shrink-0 items-center gap-2 border-b border-mean-500/30 bg-mean-500/10 px-4 py-2 text-[11px] text-mean-100"
+        >
+          <Bookmark className="h-3.5 w-3.5 shrink-0 text-mean-300" aria-hidden="true" />
+          <span className="min-w-0 flex-1 break-words">
+            {t('saveMap.savedNotice', { name: savedMapNotice.name })}
+          </span>
+          <button
+            type="button"
+            onClick={onOpenSavedMaps}
+            className="btn btn-ghost h-6 shrink-0 px-2 text-[11px] font-semibold text-mean-200 hover:bg-mean-500/15 hover:text-mean-100"
+          >
+            {t('saveMap.viewSavedMaps')}
+          </button>
+          <button
+            type="button"
+            onClick={() => setSavedMapNotice(null)}
+            aria-label={t('saveMap.dismissSavedNotice')}
+            title={t('saveMap.dismissSavedNotice')}
+            className="btn btn-ghost h-6 w-6 shrink-0 p-0 text-mean-200 hover:bg-mean-500/15 hover:text-mean-100"
+          >
+            <X className="h-3.5 w-3.5" aria-hidden="true" />
+          </button>
+        </div>
+      )}
 
       {importError && (
         <MapImportErrorBanner

@@ -1,5 +1,13 @@
 import { useEffect, useRef, useState, type RefObject } from 'react';
-import { FileCode2, FileJson, MoreHorizontal, RotateCcw, Trash2 } from 'lucide-react';
+import {
+  Bookmark,
+  FileCode2,
+  FileJson,
+  Lock,
+  MoreHorizontal,
+  RotateCcw,
+  Trash2,
+} from 'lucide-react';
 import type { BaseMapId, CanonicalMapDocument } from '../../../lib/contract/mapContract';
 import { MapImportButton } from '../../../components/MapImportButton';
 import { t } from '../../../i18n';
@@ -9,6 +17,8 @@ interface EditorHeaderMenuProps {
   paintedCount: number;
   disabled: boolean;
   svgDisabled: boolean;
+  signedIn: boolean;
+  onSave: () => void;
   onClear: () => void;
   onReset: () => void;
   onExportJson: () => void;
@@ -30,6 +40,8 @@ export function EditorHeaderMenu({
   paintedCount,
   disabled,
   svgDisabled,
+  signedIn,
+  onSave,
   onClear,
   onReset,
   onExportJson,
@@ -108,6 +120,19 @@ export function EditorHeaderMenu({
             {t('editor.header.resetHint')}
           </button>
           <div className="my-1 h-px bg-ink-800" />
+          <button
+            type="button"
+            disabled={disabled}
+            onClick={() => run(onSave)}
+            className={ITEM_CLASS}
+          >
+            {signedIn ? (
+              <Bookmark className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            ) : (
+              <Lock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            )}
+            {signedIn ? t('saveMap.menu') : t('saveMap.signInMenu')}
+          </button>
           <button
             type="button"
             disabled={disabled}

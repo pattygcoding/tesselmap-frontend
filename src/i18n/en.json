@@ -5,19 +5,28 @@
     "description": "Build interactive choropleth maps: color countries or US states, customize legends, add region notes, and export high-resolution PNG and SVG.",
     "betaBadge": "World Beta",
     "tagline": "AI-powered map builder",
-    "versionLabel": "alpha {version}"
+    "versionLabel": "alpha {version}",
+    "environment": {
+      "devLabel": "B",
+      "prodLabel": "A",
+      "unknownLabel": "?",
+      "devDescription": "Dev Infisical values are in use",
+      "prodDescription": "Prod Infisical values are in use",
+      "unknownDescription": "Infisical environment could not be identified"
+    }
   },
   "pageTitles": {
     "gallery": "Map gallery — TesselMapper",
     "counties": "US county maps — TesselMapper",
     "territories": "US territory maps — TesselMapper",
+    "savedMaps": "Saved maps — TesselMapper",
     "editor": "{title} — TesselMapper",
     "untitledMap": "Untitled map"
   },
   "auth": {
     "signIn": "Sign in",
     "account": "Account",
-    "accountAria": "Open account dialog",
+    "accountAria": "Open account dialog for {account}",
     "signInAria": "Open sign-in dialog",
     "dialogSignInTitle": "Sign in",
     "dialogCreateTitle": "Create an account",
@@ -86,7 +95,7 @@
     "deletingAccount": "Deleting account…",
     "initializing": "Checking sign-in configuration…",
     "unconfiguredTitle": "Sign-in is not configured",
-    "unconfiguredBody": "Add VITE_FIREBASE_API_KEY, VITE_FIREBASE_AUTH_DOMAIN, VITE_FIREBASE_PROJECT_ID, and VITE_FIREBASE_APP_ID to tesselmapper-frontend/.env, then restart the dev server.",
+    "unconfiguredBody": "Add VITE_FIREBASE_API_KEY, VITE_FIREBASE_AUTH_DOMAIN, VITE_FIREBASE_PROJECT_ID, and VITE_FIREBASE_APP_ID to the Infisical dev environment, then restart the dev server.",
     "errors": {
       "notConfigured": "Sign-in is not configured for this build.",
       "configInvalid": "The Firebase web configuration is invalid. Check the VITE_FIREBASE values and restart the dev server.",
@@ -124,7 +133,31 @@
       "newPasswordRequired": "Enter a new password.",
       "currentPasswordIncorrect": "Your current password is incorrect.",
       "deleteAccountConfirmMismatch": "Type your username (your email) to confirm account deletion.",
+      "pricingUnavailable": "Account creation is disabled because pricing is unavailable. Please try again later.",
       "generic": "Sign-in failed. Try again."
+    }
+  },
+  "pricing": {
+    "status": {
+      "loading": "Loading pricing…",
+      "loadingShort": "Loading…",
+      "unavailableShort": "Pricing unavailable",
+      "unavailable": "Pricing is temporarily unavailable. Please try again before creating an account.",
+      "retry": "Retry pricing",
+      "catalogNotice": "Base catalog prices in {currency}. Self-serve checkout is not live in this beta."
+    },
+    "accountCreationDisabled": "Account creation is disabled because pricing is unavailable. Please try again later.",
+    "plan": {
+      "proMonthly": "Pro Monthly",
+      "pack400": "400 Credit Pack",
+      "pack700": "700 Credit Pack",
+      "perMonth": "per month",
+      "oneTime": "one-time",
+      "monthlyCredits": "{count} AI credits per month",
+      "oneTimeCredits": "{count} one-time AI credits",
+      "savedMaps": "Up to {count} saved maps",
+      "paidBadge": "Paid plan",
+      "checkoutNote": "Self-serve checkout is not live in this beta."
     }
   },
   "landing": {
@@ -153,19 +186,18 @@
       "eyebrow": "World beta",
       "title": "Describe a topic.",
       "titleHighlight": "Color every region.",
-      "subtitle": "TesselMapper turns a sentence into a categorized choropleth. Prompt the AI, then paint, label, and export the map by hand. No account required.",
+      "subtitle": "TesselMapper turns a sentence into a categorized choropleth. Prompt the AI with a paid plan, or paint, label, and export the map by hand without an account.",
       "primaryCta": "Start with the world map",
       "secondaryCta": "Browse the map gallery",
-      "badgeNoAccount": "No account required",
+      "badgeNoAccount": "Manual editing needs no account",
       "badgeExports": "PNG and SVG export",
       "badgeMaps": "{count} map types",
       "promptLabel": "Try a prompt",
       "promptBadge": "World map",
       "promptDefault": "Map driving side by country",
       "promptPlaceholder": "Describe the map you want to build",
-      "promptHint": "Type at least 3 characters. The world map opens with this prompt ready to run.",
+      "promptHint": "Type at least 3 characters. The world map opens with this prompt ready to run; AI generation needs a paid plan, and manual editing stays free.",
       "promptSubmit": "Open in the editor",
-      "examplesLabel": "Examples",
       "previewLabel": "World map",
       "previewStatus": "Example preview",
       "previewAlt": "TesselMapper world map with a sample three-category legend",
@@ -230,8 +262,8 @@
     },
     "pricing": {
       "tag": "Pricing",
-      "title": "Free to map. AI runs will be metered.",
-      "description": "The editor, legend, notes, labels, and exports are free. AI generation will be part of a usage-based subscription; the rate is not final and nothing is charged today.",
+      "title": "Free to map. AI needs a paid plan.",
+      "description": "The editor, legend, notes, labels, and exports are free. AI generation is limited to paid plans; the current plan catalog is listed here.",
       "editorTier": "TesselMapper editor",
       "editorBadge": "Available now",
       "editorPrice": "Free",
@@ -244,17 +276,17 @@
       "editorF5": "PNG at 2x and SVG export",
       "editorCta": "Open the map gallery",
       "aiTier": "AI generation",
-      "aiBadge": "Pricing not final",
-      "aiPrice": "Usage-based",
-      "aiCadence": "subscription details not final",
-      "aiDescription": "Planned around the AI work you start, not a fixed seat.",
+      "aiBadge": "Paid plans",
+      "aiPrice": "Credit-based",
+      "aiCadence": "Pro subscription or credit packs",
+      "aiDescription": "AI generation spends plan credits: Pro Monthly includes 120, and the one-time packs add 400 or 700.",
       "aiF1": "Prompt to categorized map",
       "aiF2": "Web research and reasoning toggles",
       "aiF3": "Up to 500 regions per run",
       "aiF4": "Manual review and repaint",
-      "aiF5": "No charges during the beta",
-      "aiCta": "Try AI on the world map",
-      "note": "No billing exists in this beta. AI usage pricing will be published before any charges are introduced."
+      "aiF5": "Paid plan or admin account required",
+      "aiCta": "Open the world map AI panel",
+      "note": "AI generation is limited to paid plans. Self-serve checkout is not live in this beta."
     },
 
     "faq": {
@@ -262,18 +294,18 @@
       "title": "Before you start",
       "description": "Short answers about accounts, AI pricing, and where maps are stored.",
       "q1": "Do I need an account?",
-      "a1": "No. TesselMapper runs in the browser and nothing is saved to an account.",
-      "q2": "How will AI generation be priced?",
-      "a2": "AI generation will be usage-based. The subscription details and the rate per run are not final, and nothing is charged during the beta.",
+      "a1": "No. The editor works without an account. Saving maps to your account needs one, and AI generation needs a paid plan.",
+      "q2": "How does AI generation work?",
+      "a2": "AI generation is limited to paid plans. Pro Monthly includes 120 credits, and the one-time packs add 400 or 700 credits; self-serve checkout is not live in this beta.",
       "q3": "Which maps are included?",
       "a3": "All {count} gallery maps, from the world to a single country, plus county maps for all 50 states and 5 US territory maps.",
       "q4": "What happens to my map?",
-      "a4": "Leaving a map resets it. Download a .tesselmapper.json file to keep a copy, or export a PNG or SVG to share it."
+      "a4": "Leaving a map resets the editor. Save it to Saved maps in your account, download a .tesselmapper.json file, or export a PNG or SVG to share it."
     },
     "cta": {
       "tag": "Start here",
       "title": "Your next map starts with a sentence",
-      "description": "Open the gallery to paint by hand, or start on the world map and let the AI fill the first draft.",
+      "description": "Open the gallery to paint by hand, or start on the world map and let the AI fill the first draft with a paid plan.",
       "primary": "Open the map gallery",
       "secondary": "Open the world map"
     },
@@ -299,8 +331,8 @@
       "title": "TesselMapper is still in development",
       "welcome": "You are looking at an early public build. The editor works, but parts of the product are still moving.",
       "p1": "AI generation can be slow and can return categories you disagree with. Review every map before you export it.",
-      "p2": "AI pricing is not final. Generation is planned to be part of a usage-based subscription, and nothing is charged today.",
-      "p3": "Leaving a map resets it. Download a .tesselmapper.json file to keep a copy.",
+      "p2": "AI generation is limited to paid plans. Self-serve checkout is not live in this beta.",
+      "p3": "Leaving a map resets the editor. Sign in and save it to Saved maps, or download a .tesselmapper.json file to keep a copy.",
       "confirm": "Continue to TesselMapper",
       "gallery": "Open the map gallery"
     }
@@ -590,8 +622,78 @@
     "exporting": "Exporting…",
     "waiting": "waiting…",
     "loadingGeometry": "Loading map geometry…",
+    "retry": "Try again",
     "countOfTotal": "{completed}/{total}",
     "percentWithSeconds": "{pct}% · {seconds}s"
+  },
+  "savedMaps": {
+    "galleryLink": "Saved maps",
+    "tagline": "Maps saved to your account",
+    "eyebrow": "Saved maps",
+    "heading": "Your saved maps",
+    "subheading": "Every map you save is stored in your account as a .tesselmapper.json snapshot. Open one to keep editing on any device, or delete the ones you no longer need.",
+    "listHeading": "Saved map snapshots",
+    "usage": "{used} of {limit} saved maps",
+    "usageUnlimited": "{used} saved maps",
+    "backToMaps": "Back to map gallery",
+    "signInTitle": "Sign in to see your saved maps",
+    "signInBody": "Saved maps are stored in your account, so you can open them on any device. Sign in to save and manage your maps.",
+    "signInAction": "Sign in",
+    "loading": "Loading saved maps…",
+    "loadErrorTitle": "Saved maps could not be loaded",
+    "loadMore": "Load more",
+    "loadingMore": "Loading…",
+    "emptyTitle": "No saved maps yet",
+    "emptyBody": "Open a map, choose Save map in the editor header, and give it a name. It will be stored in your account.",
+    "emptyAction": "Browse maps",
+    "openMap": "Open map",
+    "openAria": "Open map {name}",
+    "deleteAria": "Delete saved map {name}",
+    "deleteTitle": "Delete this saved map?",
+    "deleteBody": "“{name}” will be removed from your account. This cannot be undone.",
+    "deleteConfirm": "Delete map",
+    "deleteCancel": "Keep map",
+    "savedOn": "Saved {date}",
+    "previewAria": "{mapType} base map preview for {name}",
+    "errors": {
+      "open": "That saved map could not be opened. Delete it and save the map again.",
+      "delete": "Could not delete that saved map. Reload the page and try again.",
+      "load": "Could not load your saved maps. Check your connection and try again.",
+      "network": "Could not reach the server. Check your connection and try again.",
+      "notFound": "That saved map was not found. Reload the page.",
+      "unavailable": "Saved maps are unavailable right now. Try again in a moment.",
+      "signInRequired": "Sign in to save and open your maps."
+    }
+  },
+  "saveMap": {
+    "menu": "Save map",
+    "action": "Save",
+    "actionHint": "Save this map to Saved maps",
+    "signInAction": "Sign in to save",
+    "signInMenu": "Sign in to save maps",
+    "signInHint": "Sign in to save maps to your account",
+    "title": "Save map",
+    "description": "Saved maps are stored in your account as .tesselmapper.json snapshots. Open them later from the Saved maps page.",
+    "nameLabel": "Map name",
+    "namePlaceholder": "e.g. 1914 alcohol laws",
+    "quota": "{used} of {limit} saved maps used",
+    "quotaUnlimited": "{used} saved maps",
+    "quotaLoading": "Checking your saved map allowance…",
+    "quotaUnknown": "Saved map usage could not be checked.",
+    "atLimit": "You reached your saved map limit ({limit}). Saving an existing name replaces it; a new name needs room.",
+    "saveAction": "Save map",
+    "cancelAction": "Cancel",
+    "saving": "Saving…",
+    "savedNotice": "Saved “{name}” to your saved maps.",
+    "viewSavedMaps": "View saved maps",
+    "dismissSavedNotice": "Dismiss saved map notice",
+    "errors": {
+      "nameRequired": "Give the map a name before saving.",
+      "invalid": "That map could not be saved. Download it as JSON instead.",
+      "tooLarge": "This map is too large to save. Download it as JSON instead.",
+      "limit": "You reached your saved map limit ({limit}). Delete a saved map to make room.",
+      "unavailable": "Saved maps are unavailable right now. Download the map as JSON instead."
+    }
   },
   "tabs": {
     "prompt": "Prompt",
@@ -614,7 +716,12 @@
       "promptAria": "AI map prompt",
       "promptPlaceholder": "e.g. \"Map the legality of alcohol by country in 1914\"",
       "backendOffline": "Backend API offline on port {port}. Start {command}.",
-      "apiKeyHint": "Add your AI provider API key to {path} and restart the backend.",
+      "apiKeyHint": "Add your AI provider API key (LLM_API_KEY) to Infisical and restart the backend.",
+      "paywallSignedOut": "Sign in with a Pro or credit-pack account to generate maps. Manual editing stays free.",
+      "checkingPlan": "Checking your AI plan…",
+      "planCheckFailed": "Could not check your AI plan. Check your connection and retry.",
+      "retryPlanCheck": "Retry plan check",
+      "signInToGenerate": "Sign in",
       "webResearch": "Web research",
       "webResearchHint": "One paid web-research request while the legend is designed. Region batches reuse that research, but the search fee is roughly seven times the token cost of a whole map, so leave it off unless the topic needs current or obscure facts.",
       "reasoning": "Reasoning",
@@ -693,16 +800,7 @@
       "generateOceania": "Generate Oceania Map",
       "generateCounties": "Generate {state} Counties Map",
       "generateAllCounties": "Generate US County Map",
-      "stopHint": "Stop generation",
-      "examples": {
-        "alcohol": "Map the legality of alcohol by country in 1914",
-        "drivingSide": "Map which side of the road countries drive on today",
-        "writingScripts": "Map official writing scripts used by every country",
-        "healthcare": "Map universal healthcare coverage systems by country",
-        "countyHealth": "Map health outcomes by county",
-        "countyTurnout": "Map voter turnout by county in the last election",
-        "countyIncome": "Map median household income by county"
-      }
+      "stopHint": "Stop generation"
     },
     "store": {
       "connecting": "Connecting to {model}…",
@@ -713,6 +811,7 @@
     },
     "stream": {
       "statusFailed": "Backend status check failed ({status})",
+      "entitlementFailed": "Plan check failed ({status})",
       "requestFailed": "Request failed ({status})",
       "noBody": "Streaming response body unavailable."
     },
@@ -761,7 +860,9 @@
       }
     },
     "errors": {
-      "missingApiKey": "AI provider API key is not configured. Add your provider API key to tesselmapper-backend/.env and restart the backend.",
+      "missingApiKey": "AI provider API key is not configured. Add your provider API key to Infisical and restart the backend.",
+      "planRequired": "AI map generation is available on paid plans. The manual editor stays free.",
+      "creditsExhausted": "Your AI credits are used up. Buy a credit pack or wait for your plan to renew.",
       "tooManyRegions": "AI generation is disabled above {limit} regions. This map has {count}. Turn off a break-up option or switch to the Countries scope.",
       "tooManyRegionsCounties": "AI generation is disabled above {limit} regions. This map has {count} counties; paint them manually instead.",
       "researchEmpty": "TesselMapper AI returned no usable classifications this time, so no map was created. Try again, or rephrase the prompt around a single concrete question."

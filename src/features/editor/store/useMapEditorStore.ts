@@ -68,7 +68,7 @@ export interface MapEditorState {
   clearAllRegions: () => void;
   resetMap: () => void;
   loadDocument: (doc: CanonicalMapDocument) => void;
-  /** Resets to a fresh default document for a map type; maps are never persisted locally. */
+  /** Resets to a fresh default document for a map type; map edits stay in memory until saved. */
   loadMapDocument: (baseMap: BaseMapId) => void;
   /** Called when an editor opens: adopts a staged gallery import once, else resets the map. */
   startEditorSession: (baseMap: BaseMapId) => void;

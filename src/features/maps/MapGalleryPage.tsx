@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Bookmark } from 'lucide-react';
 import { AppBrand } from '../../components/AppBrand';
 import { AppFooter } from '../../components/AppFooter';
 import { MapImportButton } from '../../components/MapImportButton';
@@ -40,6 +41,7 @@ interface MapGalleryPageProps {
   onOpenOceaniaMap: () => void;
   onOpenCounties: () => void;
   onOpenTerritories: () => void;
+  onOpenSavedMaps: () => void;
   onMapImported: (baseMap: BaseMapId) => void;
 }
 
@@ -70,6 +72,7 @@ export function MapGalleryPage({
   onOpenOceaniaMap,
   onOpenCounties,
   onOpenTerritories,
+  onOpenSavedMaps,
   onMapImported,
 }: MapGalleryPageProps) {
   usePageTitle(t('pageTitles.gallery'));
@@ -109,6 +112,16 @@ export function MapGalleryPage({
       <header className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-ink-700 px-4 py-2.5">
         <AppBrand subtitle={t('app.tagline')} onOpenHome={onOpenHome} />
         <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={onOpenSavedMaps}
+            aria-label={t('savedMaps.galleryLink')}
+            title={t('savedMaps.galleryLink')}
+            className="btn btn-outline h-8 px-2.5 py-0 font-medium"
+          >
+            <Bookmark className="h-3.5 w-3.5" aria-hidden="true" />
+            <span className="hidden sm:inline">{t('savedMaps.galleryLink')}</span>
+          </button>
           <MapImportButton
             disabled={isGenerating}
             onError={setImportError}

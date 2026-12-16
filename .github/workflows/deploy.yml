@@ -37,8 +37,21 @@ jobs:
       - name: Unit tests
         run: npm test
 
+      # The build embeds the public VITE_* Firebase config, which is single-sourced in Infisical's
+      # `prod` environment. Create a Universal Auth machine identity with read access to the
+      # Tesselmapper project and add its client id/secret as the repository secrets
+      # INFISICAL_CLIENT_ID and INFISICAL_CLIENT_SECRET before relying on this workflow.
+      - name: Load Infisical secrets
+        uses: Infisical/secrets-action@d2e351f16c6ca20d17c85e6c992e04bdeb64e87d # v1.0.18
+        with:
+          method: "universal"
+          client-id: ${{ secrets.INFISICAL_CLIENT_ID }}
+          client-secret: ${{ secrets.INFISICAL_CLIENT_SECRET }}
+          project-id: "736fa135-021a-4d66-94e6-c7ad2c8200e9"
+          env-slug: "prod"
+
       - name: Build
-        run: npm run build
+        run: npm run build:env
 
       - uses: actions/configure-pages@v5
 

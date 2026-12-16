@@ -1,10 +1,12 @@
 import { useRef, useState } from 'react';
 import {
   ArrowLeft,
+  Bookmark,
   Download,
   Eraser,
   FileJson,
   Loader2,
+  Lock,
   MousePointerClick,
   Paintbrush,
   Redo2,
@@ -17,11 +19,15 @@ import { AppBrand } from '../../../components/AppBrand';
 import { ClearMapConfirmDialog } from '../../../components/ConfirmDialog';
 import { MapImportButton } from '../../../components/MapImportButton';
 import { AuthControl } from '../../auth/AuthControl';
+import { useAuthDialogStore } from '../../auth/useAuthDialogStore';
+import { useAuthStore } from '../../auth/useAuthStore';
 import type { WorldGeometryBundle } from '../../../geo/useWorldGeometry';
 import type { CanonicalMapDocument } from '../../../lib/contract/mapContract';
 import { countyMapForBaseMap } from '../../../geo/usCounties';
 import { downloadMapJson } from '../../../lib/mapFile';
 import { useAiGenerationStore } from '../../ai/useAiGenerationStore';
+import { SaveMapDialog } from '../../savedMaps/SaveMapDialog';
+import type { SavedMapSummary } from '../../savedMaps/savedMapsApi';
 import { composeExportSvg } from '../export/composeExportSvg';
 import { downloadSvgString, exportSvgAsPng, slugifyFilename } from '../export/downloadExport';
 import { useMapEditorStore, type EditorTool } from '../store/useMapEditorStore';
@@ -34,6 +40,7 @@ interface EditorHeaderProps {
   onBackToMaps: () => void;
   onOpenHome: () => void;
   onImportError: (message: string | null) => void;
+  onSaved: (record: SavedMapSummary) => void;
 }
 
 const TOOLS: { id: EditorTool; labelKey: MessageKey; icon: typeof Paintbrush }[] = [
@@ -48,16 +55,23 @@ export function EditorHeader({
   onBackToMaps,
   onOpenHome,
   onImportError,
+  onSaved,
 }: EditorHeaderProps) {
   const [exporting, setExporting] = useState(false);
   const [confirmingClear, setConfirmingClear] = useState(false);
+  const [saveOpen, setSaveOpen] = useState(false);
   const undoButtonRef = useRef<HTMLButtonElement | null>(null);
   const menuTriggerRef = useRef<HTMLButtonElement | null>(null);
+  const saveButtonRef = useRef<HTMLButtonElement | null>(null);
+  const saveReturnFocusRef = useRef<HTMLElement | null>(null);
   const clearReturnFocusRef = useRef<HTMLElement | null>(null);
   const clearFromMenuRef = useRef(false);
 
   const doc = useMapEditorStore((s) => s.doc);
   const activeTool = useMapEditorStore((s) => s.activeTool);
+  const session = useAuthStore((s) => s.session);
+  const signedIn = session === 'signedIn';
+  const openAuthDialog = useAuthDialogStore((s) => s.openAuthDialog);
   const canUndo = useMapEditorStore((s) => s.past.length > 0);
   const canRedo = useMapEditorStore((s) => s.future.length > 0);
   const paintedCount = useMapEditorStore((s) => Object.keys(s.doc.regions).length);
@@ -157,6 +171,15 @@ export function EditorHeader({
     clearReturnFocusRef.current = returnFocus;
     clearFromMenuRef.current = fromMenu;
     setConfirmingClear(true);
+  };
+
+  const openSaveDialog = (returnFocus: HTMLElement | null) => {
+    if (!signedIn) {
+      openAuthDialog();
+      return;
+    }
+    saveReturnFocusRef.current = returnFocus;
+    setSaveOpen(true);
   };
 
   const renderTools = (className: string) => (
@@ -296,6 +319,33 @@ export function EditorHeader({
             onError={onImportError}
           />
 
+          {signedIn ? (
+            <button
+              ref={saveButtonRef}
+              type="button"
+              disabled={isGenerating}
+              onClick={() => openSaveDialog(saveButtonRef.current)}
+              title={t('saveMap.actionHint')}
+              aria-label={t('saveMap.actionHint')}
+              className="btn btn-outline h-8 px-2.5 py-0 font-medium"
+            >
+              <Bookmark className="h-3.5 w-3.5" aria-hidden="true" />
+              <span className="hidden sm:inline">{t('saveMap.action')}</span>
+            </button>
+          ) : (
+            <button
+              type="button"
+              disabled={isGenerating}
+              onClick={openAuthDialog}
+              title={t('saveMap.signInHint')}
+              aria-label={t('saveMap.signInHint')}
+              className="btn btn-outline h-8 px-2.5 py-0 font-medium"
+            >
+              <Lock className="h-3.5 w-3.5" aria-hidden="true" />
+              <span className="hidden sm:inline">{t('saveMap.signInAction')}</span>
+            </button>
+          )}
+
           <button
             type="button"
             disabled={!geometry || exporting}
@@ -333,6 +383,11 @@ export function EditorHeader({
             paintedCount={paintedCount}
             disabled={isGenerating}
             svgDisabled={!geometry}
+            signedIn={signedIn}
+            onSave={() => {
+              if (signedIn) openSaveDialog(menuTriggerRef.current);
+              else openAuthDialog();
+            }}
             onClear={() => openClearDialog(menuTriggerRef.current, true)}
             onReset={resetMap}
             onExportJson={onSaveJson}
@@ -358,6 +413,17 @@ export function EditorHeader({
         onConfirm={() => {
           clearAllRegions();
           setConfirmingClear(false);
+        }}
+      />
+
+      <SaveMapDialog
+        open={saveOpen}
+        doc={doc}
+        returnFocusRef={saveReturnFocusRef}
+        onClose={() => setSaveOpen(false)}
+        onSaved={(record) => {
+          setSaveOpen(false);
+          onSaved(record);
         }}
       />
     </header>

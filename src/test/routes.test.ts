@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseAppRoute, routeToHash, type AppRoute } from '../lib/routes';
+import { parseAppRoute, routeToPath, type AppRoute } from '../lib/routes';
 
 describe('app routes', () => {
   const EDITOR_CASES: ReadonlyArray<[string, AppRoute]> = [
@@ -84,31 +84,36 @@ describe('app routes', () => {
     ['map/us-territories/mp', 'us-territories-mp-editor'],
   ];
 
-  it('maps hashes to the landing page, gallery, county gallery, or an editor', () => {
+  it('maps paths to the landing page, gallery, county gallery, or an editor', () => {
     expect(parseAppRoute('')).toBe('landing');
-    expect(parseAppRoute('#')).toBe('landing');
-    expect(parseAppRoute('#/')).toBe('landing');
-    expect(parseAppRoute('#/maps')).toBe('maps');
-    expect(parseAppRoute('#/maps/')).toBe('maps');
-    expect(parseAppRoute('#/map/us-counties')).toBe('counties-gallery');
-    expect(parseAppRoute('#/map/us-counties/')).toBe('counties-gallery');
-    expect(parseAppRoute('#/map/us-territories')).toBe('territories-gallery');
-    expect(parseAppRoute('#/map/us-territories/')).toBe('territories-gallery');
-    expect(parseAppRoute('#/unknown')).toBe('landing');
+    expect(parseAppRoute('/')).toBe('landing');
+    expect(parseAppRoute('/maps')).toBe('maps');
+    expect(parseAppRoute('/maps/')).toBe('maps');
+    expect(parseAppRoute('/saved-maps')).toBe('saved-maps');
+    expect(parseAppRoute('/saved-maps/')).toBe('saved-maps');
+    expect(parseAppRoute('/map/us-counties')).toBe('counties-gallery');
+    expect(parseAppRoute('/map/us-counties/')).toBe('counties-gallery');
+    expect(parseAppRoute('/map/us-territories')).toBe('territories-gallery');
+    expect(parseAppRoute('/map/us-territories/')).toBe('territories-gallery');
+    expect(parseAppRoute('/index.html')).toBe('landing');
+    expect(parseAppRoute('/unknown')).toBe('landing');
+    expect(parseAppRoute('#/maps')).toBe('landing');
 
     for (const [path, route] of EDITOR_CASES) {
-      expect(parseAppRoute(`#/${path}`)).toBe(route);
-      expect(parseAppRoute(`#/${path}/`)).toBe(route);
+      expect(parseAppRoute(`/${path}`)).toBe(route);
+      expect(parseAppRoute(`/${path}/`)).toBe(route);
     }
   });
 
-  it('builds stable hashes for navigation', () => {
-    expect(routeToHash('landing')).toBe('#/');
-    expect(routeToHash('maps')).toBe('#/maps');
-    expect(routeToHash('counties-gallery')).toBe('#/map/us-counties');
-    expect(routeToHash('territories-gallery')).toBe('#/map/us-territories');
+  it('builds clean paths for navigation without a hash fragment', () => {
+    expect(routeToPath('landing')).toBe('/');
+    expect(routeToPath('maps')).toBe('/maps');
+    expect(routeToPath('saved-maps')).toBe('/saved-maps');
+    expect(routeToPath('counties-gallery')).toBe('/map/us-counties');
+    expect(routeToPath('territories-gallery')).toBe('/map/us-territories');
     for (const [path, route] of EDITOR_CASES) {
-      expect(routeToHash(route)).toBe(`#/${path}`);
+      expect(routeToPath(route)).toBe(`/${path}`);
+      expect(routeToPath(route)).not.toContain('#');
     }
   });
 });

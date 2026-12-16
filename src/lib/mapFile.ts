@@ -79,7 +79,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-function isBaseMap(value: unknown): value is BaseMapId {
+export function isBaseMap(value: unknown): value is BaseMapId {
   return (
     value === 'world' ||
     value === 'us_states' ||
@@ -108,7 +108,7 @@ function isBaseMap(value: unknown): value is BaseMapId {
   );
 }
 
-function baseMapLabel(baseMap: BaseMapId): string {
+export function baseMapLabel(baseMap: BaseMapId): string {
   if (baseMap === 'us_states') return t('maps.usName');
   if (baseMap === 'us_counties') return t('maps.counties.allName');
   if (baseMap === 'us_canada') return t('maps.usCanadaName');

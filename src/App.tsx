@@ -1,11 +1,15 @@
 import { useEffect } from 'react';
 import { useAppRoute } from './lib/useAppRoute';
+import type { AppRoute } from './lib/routes';
 import { LandingPage } from './features/landing/LandingPage';
 import { MapGalleryPage } from './features/maps/MapGalleryPage';
 import { CountyGalleryPage } from './features/maps/CountyGalleryPage';
 import { TerritoryGalleryPage } from './features/maps/TerritoryGalleryPage';
 import { EditorPage } from './features/editor/EditorPage';
+import { SavedMapsPage } from './features/savedMaps/SavedMapsPage';
+import { AuthDialogHost } from './features/auth/AuthDialogHost';
 import { useAuthStore } from './features/auth/useAuthStore';
+import { usePricingStore } from './features/billing/usePricingStore';
 import { isCountyBaseMap, isTerritoryBaseMap } from './geo/usCounties';
 import { EDITOR_BASE_MAP_BY_ROUTE, EDITOR_ROUTE_BY_BASE_MAP } from './lib/routes';
 
@@ -14,10 +18,31 @@ export function App() {
 
   useEffect(() => {
     useAuthStore.getState().initialize();
+    usePricingStore.getState().initialize();
   }, []);
 
+  return (
+    <>
+      {renderRoute(route, navigate)}
+      <AuthDialogHost />
+    </>
+  );
+}
+
+/** Route switch kept separate so the app-level auth dialog host can sit above every page. */
+function renderRoute(route: AppRoute, navigate: (route: AppRoute) => void) {
   if (route === 'landing') {
     return <LandingPage onNavigate={navigate} />;
+  }
+
+  if (route === 'saved-maps') {
+    return (
+      <SavedMapsPage
+        onOpenHome={() => navigate('landing')}
+        onBackToMaps={() => navigate('maps')}
+        onOpenSavedMap={(baseMap) => navigate(EDITOR_ROUTE_BY_BASE_MAP[baseMap])}
+      />
+    );
   }
 
   const editorBaseMap = EDITOR_BASE_MAP_BY_ROUTE[route];
@@ -26,6 +51,7 @@ export function App() {
       <EditorPage
         mapType={editorBaseMap}
         onOpenHome={() => navigate('landing')}
+        onOpenSavedMaps={() => navigate('saved-maps')}
         onBackToMaps={() =>
           navigate(
             isTerritoryBaseMap(editorBaseMap)
@@ -89,6 +115,7 @@ export function App() {
       onOpenOceaniaMap={() => navigate('oceania-editor')}
       onOpenCounties={() => navigate('counties-gallery')}
       onOpenTerritories={() => navigate('territories-gallery')}
+      onOpenSavedMaps={() => navigate('saved-maps')}
       onMapImported={(baseMap) => navigate(EDITOR_ROUTE_BY_BASE_MAP[baseMap])}
     />
   );

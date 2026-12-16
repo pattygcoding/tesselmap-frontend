@@ -1,10 +1,19 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { CanonicalMapDocument } from '../lib/contract/mapContract';
 import { createDefaultMapDocument } from '../features/editor/store/mapDefaults';
 import { useMapEditorStore } from '../features/editor/store/useMapEditorStore';
 import { useAiGenerationStore } from '../features/ai/useAiGenerationStore';
 import { applyAiStreamEvent } from '../features/ai/aiStreamReducer';
 import { NO_SUBDIVISIONS, regionTotalForScope } from '../lib/subdivisions';
+
+// AI generation is a paid-plan feature; these tests cover the canvas reset, so the store needs a
+// signed-in Firebase user whose token request resolves. The stream then fails in the test
+// environment, which is the failure path the reset behaviour is asserted against.
+vi.mock('../lib/firebase', () => ({
+  getFirebaseAuth: () => ({
+    currentUser: { getIdToken: async () => 'test-id-token' },
+  }),
+}));
 
 function paintedDocument() {
   const doc = createDefaultMapDocument();

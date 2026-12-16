@@ -35,7 +35,7 @@ function PromptVisual() {
     <div className="border border-ink-700 bg-ink-950 p-3">
       <p className="flex items-start gap-1.5 text-xs leading-relaxed text-paper-muted">
         <Wand2 className="mt-0.5 h-3 w-3 shrink-0 text-mean-300" aria-hidden="true" />
-        {t('ai.form.examples.drivingSide')}
+        {t('landing.hero.promptDefault')}
       </p>
       <div className="mt-3 flex flex-wrap gap-1.5">
         {SAMPLE_CATEGORIES.map((category) => (

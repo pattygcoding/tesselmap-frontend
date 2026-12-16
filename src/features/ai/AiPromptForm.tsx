@@ -1,6 +1,10 @@
+import { useEffect } from 'react';
 import { AlertTriangle, Brain, Flag, Globe2, Loader2, Square, Wand2 } from 'lucide-react';
 import { useAiGenerationStore } from './useAiGenerationStore';
+import { aiGate } from './aiGating';
 import { useMapEditorStore } from '../editor/store/useMapEditorStore';
+import { useAuthStore } from '../auth/useAuthStore';
+import { useAuthDialogStore } from '../auth/useAuthDialogStore';
 import {
   AI_REGION_LIMIT,
   isOverAiRegionLimit,
@@ -37,25 +41,30 @@ import {
 } from '../../geo/usCounties';
 import { t, type MessageKey } from '../../i18n';
 
-const EXAMPLE_KEYS: MessageKey[] = [
-  'ai.form.examples.alcohol',
-  'ai.form.examples.drivingSide',
-  'ai.form.examples.writingScripts',
-  'ai.form.examples.healthcare',
-];
-
-const COUNTY_EXAMPLE_KEYS: MessageKey[] = [
-  'ai.form.examples.countyHealth',
-  'ai.form.examples.countyTurnout',
-  'ai.form.examples.countyIncome',
-];
 export function AiPromptForm() {
   const s = useAiGenerationStore();
+  const session = useAuthStore((state) => state.session);
+  const authUid = useAuthStore((state) => state.user?.uid ?? null);
+  const openAuthDialog = useAuthDialogStore((state) => state.openAuthDialog);
+  const refreshEntitlement = useAiGenerationStore((state) => state.refreshEntitlement);
+  const clearEntitlement = useAiGenerationStore((state) => state.clearEntitlement);
+  const entitlement = useAiGenerationStore((state) => state.entitlement);
+  const entitlementStatus = useAiGenerationStore((state) => state.entitlementStatus);
   const baseMap = useMapEditorStore((state) => state.doc.baseMap);
   const isCountyLevel = isCountyBaseMap(baseMap);
   const europeUkSplit = useMapEditorStore((state) => state.doc.display.showUkNations);
   const usTerritories = useMapEditorStore((state) => state.doc.display.showUsTerritories);
   const updateDisplay = useMapEditorStore((state) => state.updateDisplay);
+
+  useEffect(() => {
+    if (session === 'signedIn' && authUid) {
+      void refreshEntitlement();
+    } else {
+      clearEntitlement();
+    }
+  }, [session, authUid, refreshEntitlement, clearEntitlement]);
+
+  const gate = aiGate({ signedIn: session === 'signedIn', status: entitlementStatus, entitlement });
 
   // On the Europe and US maps the document's display flag is the single source of truth, so
   // the Style toggles and these checkboxes stay in sync. The world map keeps its separate
@@ -182,7 +191,7 @@ export function AiPromptForm() {
       {s.backendReachable && s.backendStatus && !s.backendStatus.configured && (
         <div className="flex items-start gap-2 border border-amber-500/30 bg-amber-500/10 p-2.5 text-[11px] text-amber-200">
           <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-400" aria-hidden="true" />
-          <span>{t('ai.form.apiKeyHint', { path: 'tesselmapper-backend/.env' })}</span>
+          <span>{t('ai.form.apiKeyHint')}</span>
         </div>
       )}
 
@@ -197,19 +206,32 @@ export function AiPromptForm() {
           className="field resize-none text-xs disabled:opacity-60"
         />
 
-        <div className="flex flex-wrap gap-1">
-          {(isCountyLevel ? COUNTY_EXAMPLE_KEYS : EXAMPLE_KEYS).map((key) => (
-            <button
-              key={key}
-              type="button"
-              disabled={s.isGenerating}
-              onClick={() => s.setPrompt(t(key))}
-              className="inline-flex min-h-6 items-center border border-ink-700 bg-ink-950 px-2 py-1 text-left text-[10px] text-warm-400 transition hover:border-mean-500/60 hover:text-mean-200 disabled:opacity-40"
-            >
-              {t(key)}
-            </button>
-          ))}
-        </div>
+        {gate.locked && gate.messageKey && (
+          <div className="flex items-start gap-2 border border-amber-500/30 bg-amber-500/10 p-2.5 text-[11px] text-amber-200">
+            <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-400" aria-hidden="true" />
+            <div className="min-w-0 space-y-1.5">
+              <p>{t(gate.messageKey)}</p>
+              {gate.showSignIn && (
+                <button
+                  type="button"
+                  onClick={openAuthDialog}
+                  className="btn btn-outline px-2 py-1 text-[11px]"
+                >
+                  {t('ai.form.signInToGenerate')}
+                </button>
+              )}
+              {entitlementStatus === 'error' && !gate.showSignIn && (
+                <button
+                  type="button"
+                  onClick={() => void refreshEntitlement()}
+                  className="btn btn-outline px-2 py-1 text-[11px]"
+                >
+                  {t('ai.form.retryPlanCheck')}
+                </button>
+              )}
+            </div>
+          </div>
+        )}
 
         <div className="grid grid-cols-2 gap-1.5 border border-ink-700 bg-ink-900 p-2 text-[11px]">
           <label className="flex cursor-pointer items-center gap-1.5 py-1 text-paper-muted">
@@ -425,7 +447,7 @@ export function AiPromptForm() {
           <button
             type="submit"
             disabled={
-              s.isGenerating || s.prompt.trim().length < 3 || overRegionLimit
+              s.isGenerating || s.prompt.trim().length < 3 || overRegionLimit || gate.locked
             }
             className="btn btn-primary flex-1 px-3 py-2"
           >

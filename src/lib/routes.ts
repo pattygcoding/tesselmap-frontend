@@ -3,6 +3,7 @@ import type { BaseMapId } from './contract/mapContract';
 export type AppRoute =
   | 'landing'
   | 'maps'
+  | 'saved-maps'
   | 'counties-gallery'
   | 'territories-gallery'
   | 'world-editor'
@@ -179,6 +180,7 @@ export const EDITOR_BASE_MAP_BY_ROUTE: Readonly<Partial<Record<AppRoute, BaseMap
 const PATH_BY_ROUTE: Readonly<Record<AppRoute, string>> = {
   landing: '',
   maps: 'maps',
+  'saved-maps': 'saved-maps',
   'counties-gallery': 'map/us-counties',
   'territories-gallery': 'map/us-territories',
   'world-editor': 'map/world',
@@ -269,16 +271,21 @@ const ROUTE_BY_PATH = new Map<string, AppRoute>(
   ]),
 );
 
-/** Hash routing keeps deep links, reloads, and browser back/forward working on static hosts. */
-export function parseAppRoute(hash: string): AppRoute {
-  const path = hash
-    .replace(/^#\/?/, '')
+/**
+ * Path routing keeps deep links, reloads, and browser back/forward navigation working without a
+ * `#` fragment. The production build ships `index.html` as `404.html` so static hosts resolve
+ * deep links to the app; the Vite dev server falls back to `index.html` the same way.
+ */
+export function parseAppRoute(pathname: string): AppRoute {
+  const path = pathname
+    .replace(/^\/+/, '')
     .replace(/\/+$/, '')
+    .replace(/^index\.html$/i, '')
     .trim();
   return ROUTE_BY_PATH.get(path) ?? 'landing';
 }
 
-export function routeToHash(route: AppRoute): string {
+export function routeToPath(route: AppRoute): string {
   const path = PATH_BY_ROUTE[route];
-  return path ? `#/${path}` : '#/';
+  return path ? `/${path}` : '/';
 }

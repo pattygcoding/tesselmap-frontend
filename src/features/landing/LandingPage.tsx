@@ -5,9 +5,7 @@ import {
   ChevronDown,
   Github,
   Globe2,
-  Info,
   Map as MapIcon,
-  Sparkles,
   Wand2,
 } from 'lucide-react';
 import { t, type MessageKey } from '../../i18n';
@@ -16,24 +14,20 @@ import { COUNTY_MAPS, TERRITORY_MAPS } from '../../geo/usCounties';
 import type { BaseMapId } from '../../lib/contract/mapContract';
 import type { AppRoute } from '../../lib/routes';
 import { APP_VERSION } from '../../lib/version';
+import { InfisicalEnvironmentBadge } from '../../components/InfisicalEnvironmentBadge';
 import { MapPreview, MapTypeCard } from '../maps/MapTypeCard';
 import { useAiGenerationStore } from '../ai/useAiGenerationStore';
 import { LandingHeader, type LandingSectionId } from './LandingHeader';
 import { LandingSectionHeading } from './LandingSectionHeading';
 import { LandingBento } from './LandingBento';
 import { LandingWipDialog } from './LandingWipDialog';
+import { PricingTiers } from './PricingTiers';
 import { openPromptInEditor } from './landingActions';
 
 const GALLERY_MAP_COUNT = GALLERY_SECTIONS.reduce(
   (total, section) => total + section.cards.length,
   0,
 );
-
-const EXAMPLE_KEYS: readonly MessageKey[] = [
-  'ai.form.examples.drivingSide',
-  'ai.form.examples.writingScripts',
-  'ai.form.examples.healthcare',
-];
 
 const SAMPLE_LEGEND: ReadonlyArray<{ labelKey: MessageKey; color: string }> = [
   { labelKey: 'landing.hero.previewLegendLeft', color: '#2fa96d' },
@@ -120,22 +114,6 @@ const FEATURED_MAPS: readonly FeaturedMap[] = [
   },
 ];
 
-const EDITOR_FEATURES: readonly MessageKey[] = [
-  'landing.pricing.editorF1',
-  'landing.pricing.editorF2',
-  'landing.pricing.editorF3',
-  'landing.pricing.editorF4',
-  'landing.pricing.editorF5',
-];
-
-const AI_FEATURES: readonly MessageKey[] = [
-  'landing.pricing.aiF1',
-  'landing.pricing.aiF2',
-  'landing.pricing.aiF3',
-  'landing.pricing.aiF4',
-  'landing.pricing.aiF5',
-];
-
 const FAQ_ITEMS: ReadonlyArray<{ questionKey: MessageKey; answerKey: MessageKey }> = [
   { questionKey: 'landing.faq.q1', answerKey: 'landing.faq.a1' },
   { questionKey: 'landing.faq.q2', answerKey: 'landing.faq.a2' },
@@ -162,9 +140,7 @@ export function LandingPage({ onNavigate }: LandingPageProps) {
   const [topic, setTopic] = useState(() => {
     const stored = useAiGenerationStore.getState().prompt;
     // Keep a prompt the visitor already wrote; otherwise start with a short, readable default.
-    return !stored || stored === t('ai.form.examples.alcohol')
-      ? t('landing.hero.promptDefault')
-      : stored;
+    return !stored ? t('landing.hero.promptDefault') : stored;
   });
   const heroCtaRef = useRef<HTMLButtonElement | null>(null);
   const currentYear = new Date().getFullYear();
@@ -327,23 +303,6 @@ export function LandingPage({ onNavigate }: LandingPageProps) {
                   <p id="landing-topic-hint" className="mt-2 text-xs leading-relaxed text-warm-400">
                     {t('landing.hero.promptHint')}
                   </p>
-                  <div className="mt-3 border-t border-ink-800 pt-3">
-                    <p className="micro-label">{t('landing.hero.examplesLabel')}</p>
-                    <ul className="mt-2 space-y-1">
-                      {EXAMPLE_KEYS.map((key) => (
-                        <li key={key}>
-                          <button
-                            type="button"
-                            onClick={() => setTopic(t(key))}
-                            className="flex w-full items-start gap-2 border border-ink-700 bg-ink-950 px-2.5 py-1.5 text-start text-xs leading-relaxed text-warm-400 transition-colors hover:border-mean-500/60 hover:text-mean-200"
-                          >
-                            <Sparkles className="mt-0.5 h-3 w-3 shrink-0" aria-hidden="true" />
-                            <span className="min-w-0">{t(key)}</span>
-                          </button>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
                 </form>
 
                 <figure className="border border-ink-700 bg-ink-900">
@@ -521,87 +480,7 @@ export function LandingPage({ onNavigate }: LandingPageProps) {
               description={t('landing.pricing.description')}
             />
 
-            <div className="mt-8 grid gap-4 lg:grid-cols-2">
-              <article className="flex flex-col bg-ink-900 p-5 sm:p-6">
-                <div className="flex flex-wrap items-start justify-between gap-2">
-                  <div>
-                    <h3 className="text-lg font-bold text-paper">
-                      {t('landing.pricing.editorTier')}
-                    </h3>
-                    <p className="mt-1 text-sm leading-relaxed text-warm-400">
-                      {t('landing.pricing.editorDescription')}
-                    </p>
-                  </div>
-                  <span className="chip">{t('landing.pricing.editorBadge')}</span>
-                </div>
-                <p className="mt-5 flex flex-wrap items-baseline gap-x-2 gap-y-1">
-                  <span className="font-mono text-3xl font-bold tracking-tight text-paper tabular-nums">
-                    {t('landing.pricing.editorPrice')}
-                  </span>
-                  <span className="text-sm text-warm-400">
-                    {t('landing.pricing.editorCadence')}
-                  </span>
-                </p>
-                <ul className="mt-4 space-y-2 text-sm text-paper-muted">
-                  {EDITOR_FEATURES.map((key) => (
-                    <li key={key} className="flex items-start gap-2">
-                      <Check className="mt-0.5 h-4 w-4 shrink-0 text-mean-300" aria-hidden="true" />
-                      <span>{t(key, { count: GALLERY_MAP_COUNT })}</span>
-                    </li>
-                  ))}
-                </ul>
-                <button
-                  type="button"
-                  onClick={() => onNavigate('maps')}
-                  className="btn btn-outline mt-6 w-full justify-between px-3 py-2.5"
-                >
-                  {t('landing.pricing.editorCta')}
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                </button>
-              </article>
-
-              <article className="relative flex flex-col bg-ink-900 p-5 sm:p-6">
-                <span aria-hidden="true" className="absolute inset-x-0 top-0 h-0.5 bg-mean-500" />
-                <div className="flex flex-wrap items-start justify-between gap-2">
-                  <div>
-                    <h3 className="text-lg font-bold text-paper">
-                      {t('landing.pricing.aiTier')}
-                    </h3>
-                    <p className="mt-1 text-sm leading-relaxed text-warm-400">
-                      {t('landing.pricing.aiDescription')}
-                    </p>
-                  </div>
-                  <span className="chip chip-accent">{t('landing.pricing.aiBadge')}</span>
-                </div>
-                <p className="mt-5 flex flex-wrap items-baseline gap-x-2 gap-y-1">
-                  <span className="font-mono text-3xl font-bold tracking-tight text-paper tabular-nums">
-                    {t('landing.pricing.aiPrice')}
-                  </span>
-                  <span className="text-sm text-warm-400">{t('landing.pricing.aiCadence')}</span>
-                </p>
-                <ul className="mt-4 space-y-2 text-sm text-paper-muted">
-                  {AI_FEATURES.map((key) => (
-                    <li key={key} className="flex items-start gap-2">
-                      <Check className="mt-0.5 h-4 w-4 shrink-0 text-mean-300" aria-hidden="true" />
-                      <span>{t(key)}</span>
-                    </li>
-                  ))}
-                </ul>
-                <button
-                  type="button"
-                  onClick={() => onNavigate('world-editor')}
-                  className="btn btn-primary mt-6 w-full justify-between px-3 py-2.5"
-                >
-                  {t('landing.pricing.aiCta')}
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                </button>
-              </article>
-            </div>
-
-            <p className="mt-4 flex items-start gap-2 border border-ink-800 bg-ink-950 p-3 text-xs leading-relaxed text-warm-400">
-              <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-mean-300" aria-hidden="true" />
-              <span>{t('landing.pricing.note')}</span>
-            </p>
+            <PricingTiers onOpenGallery={() => onNavigate('maps')} />
           </div>
         </section>
 
@@ -745,8 +624,11 @@ export function LandingPage({ onNavigate }: LandingPageProps) {
             <span className="text-xs text-warm-400">
               {t('landing.footer.copyright', { year: currentYear })}
             </span>
-            <span className="font-mono text-xs text-warm-400 tabular-nums">
-              {t('landing.footer.version', { version: APP_VERSION })}
+            <span className="flex items-center gap-2">
+              <InfisicalEnvironmentBadge />
+              <span className="font-mono text-xs text-warm-400 tabular-nums">
+                {t('landing.footer.version', { version: APP_VERSION })}
+              </span>
             </span>
           </div>
         </div>

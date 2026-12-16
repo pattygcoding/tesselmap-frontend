@@ -252,7 +252,7 @@ allowed but must be labeled as such.
 - No "coming soon" navigation, no placeholder tabs, no fake statistics, no invented testimonials or
   customer logos.
 - Every route reachable from the UI must render a real state (even if it is "no maps yet").
-- The public entry (`#/`) is a landing page; every CTA reaches a working surface in one click. The app itself opens on its working surface (the gallery, an editor, or a sub-gallery); do not add marketing heroes inside the app.
+- The public entry (`/`) is a landing page; every CTA reaches a working surface in one click. The app itself opens on its working surface (the gallery, an editor, or a sub-gallery); do not add marketing heroes inside the app.
 - A feature is not shipped until its empty state, error state, and reload path exist.
 
 ### 4.2 Happy-path-only interactions

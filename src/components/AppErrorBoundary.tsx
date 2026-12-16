@@ -1,6 +1,6 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react';
 import { normalizeError } from '../lib/errors';
-import { routeToHash } from '../lib/routes';
+import { routeToPath } from '../lib/routes';
 import { AppErrorPage } from './AppErrorPage';
 
 interface AppErrorBoundaryProps {
@@ -14,7 +14,7 @@ interface AppErrorBoundaryState {
 /**
  * Catches render and lifecycle errors anywhere below the app root and swaps in
  * the full-page fallback. Reload retries the app; going back to the gallery also
- * resets the boundary, and a browser back/forward hash change does the same.
+ * resets the boundary, and a browser back/forward navigation does the same.
  */
 export class AppErrorBoundary extends Component<AppErrorBoundaryProps, AppErrorBoundaryState> {
   state: AppErrorBoundaryState = { error: null };
@@ -24,7 +24,7 @@ export class AppErrorBoundary extends Component<AppErrorBoundaryProps, AppErrorB
   }
 
   componentDidMount(): void {
-    window.addEventListener('hashchange', this.handleHashChange);
+    window.addEventListener('popstate', this.handleLocationChange);
   }
 
   componentDidCatch(error: unknown, info: ErrorInfo): void {
@@ -32,10 +32,10 @@ export class AppErrorBoundary extends Component<AppErrorBoundaryProps, AppErrorB
   }
 
   componentWillUnmount(): void {
-    window.removeEventListener('hashchange', this.handleHashChange);
+    window.removeEventListener('popstate', this.handleLocationChange);
   }
 
-  private handleHashChange = (): void => {
+  private handleLocationChange = (): void => {
     if (this.state.error) this.setState({ error: null });
   };
 
@@ -44,8 +44,10 @@ export class AppErrorBoundary extends Component<AppErrorBoundaryProps, AppErrorB
   };
 
   private handleBackToGallery = (): void => {
-    const galleryHash = routeToHash('maps');
-    if (window.location.hash !== galleryHash) window.location.hash = galleryHash;
+    const galleryPath = routeToPath('maps');
+    if (window.location.pathname !== galleryPath) {
+      window.history.pushState(null, '', galleryPath);
+    }
     this.setState({ error: null });
   };
 

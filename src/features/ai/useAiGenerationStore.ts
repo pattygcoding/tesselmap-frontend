@@ -1,12 +1,16 @@
 import { create } from 'zustand';
 import { useMapEditorStore } from '../editor/store/useMapEditorStore';
+import { getFirebaseAuth } from '../../lib/firebase';
 import {
+  fetchAiEntitlement,
   fetchAiStatus,
   streamAiMapGeneration,
   type AiBackendStatus,
   type AiCountryChecklistItem,
+  type AiEntitlement,
   type CoverageScope,
 } from './aiStreamClient';
+import type { AiEntitlementStatus } from './aiGating';
 import { applyAiStreamEvent } from './aiStreamReducer';
 import { AI_MODEL_LABEL } from './aiBranding';
 import type { BaseMapId } from '../../lib/contract/mapContract';
@@ -63,6 +67,9 @@ export interface AiGenerationState {
   displayMode: LoadingDisplayMode;
   backendStatus: AiBackendStatus | null;
   backendReachable: boolean;
+  /** Paid-plan gate for the signed-in account; null while signed out or before the check. */
+  entitlement: AiEntitlement | null;
+  entitlementStatus: AiEntitlementStatus;
   isGenerating: boolean;
   phase: AiPhase;
   statusMessage: string;
@@ -95,6 +102,9 @@ export interface AiGenerationState {
   setDisplayMode: (mode: LoadingDisplayMode) => void;
   dismissOverlay: () => void;
   refreshBackendStatus: () => Promise<void>;
+  /** Refreshes the signed-in account's AI entitlement; clears it when signed out. */
+  refreshEntitlement: () => Promise<void>;
+  clearEntitlement: () => void;
   startGeneration: (overridePrompt?: string) => Promise<void>;
   cancelGeneration: () => void;
   /** Clears checklist/progress/error state after importing a map file. */
@@ -113,7 +123,7 @@ function subdivisionFlags(state: AiGenerationState): SubdivisionFlags {
 }
 
 export const useAiGenerationStore = create<AiGenerationState>((set, get) => ({
-  prompt: t('ai.form.examples.alcohol'),
+  prompt: '',
   scope: 'countries',
   // Web research is a paid provider request (~7x the token cost of a whole map), so it is
   // opt-in per run; the region batches reuse whatever the plan stage found.
@@ -126,6 +136,8 @@ export const useAiGenerationStore = create<AiGenerationState>((set, get) => ({
   displayMode: 'realtime',
   backendStatus: null,
   backendReachable: true,
+  entitlement: null,
+  entitlementStatus: 'idle',
   isGenerating: false,
   phase: 'idle',
   statusMessage: '',
@@ -165,6 +177,24 @@ export const useAiGenerationStore = create<AiGenerationState>((set, get) => ({
     }
   },
 
+  refreshEntitlement: async () => {
+    const user = getFirebaseAuth()?.currentUser;
+    if (!user) {
+      set({ entitlement: null, entitlementStatus: 'idle' });
+      return;
+    }
+    set({ entitlementStatus: 'loading' });
+    try {
+      const idToken = await user.getIdToken();
+      const entitlement = await fetchAiEntitlement(idToken);
+      set({ entitlement, entitlementStatus: 'ready' });
+    } catch {
+      set({ entitlementStatus: 'error' });
+    }
+  },
+
+  clearEntitlement: () => set({ entitlement: null, entitlementStatus: 'idle' }),
+
   cancelGeneration: () => {
     activeAbortController?.abort();
     activeAbortController = null;
@@ -196,6 +226,23 @@ export const useAiGenerationStore = create<AiGenerationState>((set, get) => ({
     const promptText = (overridePrompt ?? state.prompt).trim();
     if (promptText.length < 3) {
       set({ error: t('ai.store.promptTooShort'), phase: 'error' });
+      return;
+    }
+
+    // AI generation is a paid-plan feature. Signed-out visitors are stopped here; a confirmed
+    // denied entitlement stops before the canvas is cleared, so a blocked click changes nothing.
+    const firebaseUser = getFirebaseAuth()?.currentUser;
+    if (!firebaseUser) {
+      set({ error: t('ai.form.paywallSignedOut'), phase: 'error' });
+      return;
+    }
+    if (state.entitlementStatus === 'ready' && state.entitlement && !state.entitlement.allowed) {
+      const message = t(
+        state.entitlement.reason === 'credits_exhausted'
+          ? 'ai.errors.creditsExhausted'
+          : 'ai.errors.planRequired',
+      );
+      set({ error: message, statusMessage: message, phase: 'error' });
       return;
     }
 
@@ -295,8 +342,10 @@ export const useAiGenerationStore = create<AiGenerationState>((set, get) => ({
     });
 
     try {
+      const idToken = await firebaseUser.getIdToken();
       await streamAiMapGeneration({
         prompt: promptText,
+        idToken,
         baseMap,
         scope: baseMap === 'world' ? state.scope : 'countries',
         includeUsStates: baseMap === 'world' ? state.includeUsStates : false,

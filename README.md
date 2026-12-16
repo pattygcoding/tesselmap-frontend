@@ -10,7 +10,7 @@
 
 **TesselMapper** is a web-based AI-powered map builder (similar to MapChart) where users auto-populate a canonical world map — optionally broken up into US states, Canadian provinces, UK nations, or Australian states — using natural-language prompts (for example, *"Map the legality of alcohol by country in 1914"*), then click regions to manually refine colors, edit legend labels, attach contextual notes, and export high-resolution PNG/SVG images.
 
-The public landing page lives at `#/`; the map gallery lives at `#/maps` with cards for the World Map, a United States map, a Europe map, and the other regional, country, county, and territory maps. The editors live at `#/map/world`, `#/map/us-states`, and `#/map/europe`; maps are session-only (colored regions are never written to `localStorage`, and leaving an editor and coming back resets the map to that map type's defaults). The United States map uses an **Albers USA composite projection**, with Alaska and Hawaii inset at the bottom-left instead of stretched across a world projection; an optional territories mode adds the five inhabited territories as inset boxes below the states. The Europe map reuses the world topology, keeps the 51-country Europe bucket plus Cyprus, Turkey, the Caucasus (Armenia, Azerbaijan, Georgia), and Kazakhstan, crops Russia and Kazakhstan at 60°E, and can split the UK into England, Scotland, Wales, and Northern Ireland (57 or 60 regions). Hash routing keeps deep links, reloads, and browser back/forward navigation working on static hosting.
+The public landing page lives at `/`; the map gallery lives at `/maps` with cards for the World Map, a United States map, a Europe map, and the other regional, country, county, and territory maps. The editors live at `/map/world`, `/map/us-states`, and `/map/europe`; maps are session-only (colored regions are never written to `localStorage`, and leaving an editor and coming back resets the map to that map type's defaults). The United States map uses an **Albers USA composite projection**, with Alaska and Hawaii inset at the bottom-left instead of stretched across a world projection; an optional territories mode adds the five inhabited territories as inset boxes below the states. The Europe map reuses the world topology, keeps the 51-country Europe bucket plus Cyprus, Turkey, the Caucasus (Armenia, Azerbaijan, Georgia), and Kazakhstan, crops Russia and Kazakhstan at 60°E, and can split the UK into England, Scotland, Wales, and Northern Ireland (57 or 60 regions). Path routing (History API) keeps deep links, reloads, and browser back/forward navigation working on static hosting; the production build copies `index.html` to `404.html` so deep links resolve to the app.
 
 Maps can be saved as compact `.tesselmapper.json` files from the editor and imported from either the gallery or an editor. A file carries its map type, title/subtitle/caveat, display colors/toggles, legend labels/descriptions/colors, and per-region assignments/notes. The importer expands defaults and category IDs, sanitizes text/colors, and refuses a mismatched map type in an editor (the gallery accepts either and opens the right map). See [`docs/MAP_FILE_FORMAT.md`](./docs/MAP_FILE_FORMAT.md).
 
@@ -28,14 +28,26 @@ This is the **public frontend repository** (`tesselmapper-frontend`). The API, L
 
 ### Local Development
 
+Secrets and public build-time config are single-sourced in the **Tesselmapper** Infisical project
+(`dev` and `prod`); the default scripts inject them with `infisical run`. Run `infisical login` once
+per machine, then:
+
 ```bash
 npm install
-npm run dev       # Start Vite dev server
-npm run typecheck # TypeScript check
-npm test          # Vitest unit suite
-npm run build     # Typecheck + production bundle + SPA 404.html copy
-npm run build:topo # Regenerate public/topo/world-50m-iso3.json from world-atlas
+npm run dev         # Vite dev server through `infisical run --env=dev` (footer badge B)
+npm run typecheck   # TypeScript check
+npm test            # Vitest unit suite
+npm run build       # Infisical `prod` secrets + typecheck + bundle + SPA 404.html copy (badge A)
+npm run build:env   # Typecheck + bundle using the env already exported (CI and `npm run build`)
+npm run build:topo  # Regenerate public/topo/world-50m-iso3.json from world-atlas
 ```
+
+No `.env` files are read: Vite runs with `envDir: false`, so only `VITE_*` variables already in the
+process environment reach the bundle. `.env.example` is a reference inventory of keys and is never
+loaded.
+
+See [`docs/DEPLOYMENT_AND_SECRETS.md`](./docs/DEPLOYMENT_AND_SECRETS.md) for the project layout and
+the GitHub Actions machine-identity setup (`INFISICAL_CLIENT_ID` / `INFISICAL_CLIENT_SECRET`).
 
 ---
 

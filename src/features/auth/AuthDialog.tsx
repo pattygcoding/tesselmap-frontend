@@ -23,6 +23,7 @@ import {
   isValidPhoneNumber,
 } from './authValidation';
 import { useAuthStore, type AuthNotice } from './useAuthStore';
+import { useAccountCreationDisabled, usePricingStore } from '../billing/usePricingStore';
 
 type AuthMode = 'signIn' | 'create' | 'reset';
 
@@ -176,6 +177,8 @@ export function AuthDialog({ open, onClose }: AuthDialogProps) {
   const updatePassword = useAuthStore((s) => s.updatePassword);
   const deleteAccount = useAuthStore((s) => s.deleteAccount);
   const signOut = useAuthStore((s) => s.signOut);
+  const accountCreationDisabled = useAccountCreationDisabled();
+  const refreshPricing = usePricingStore((s) => s.refresh);
 
   const pending = pendingAction !== null;
   const signedIn = session === 'signedIn' && user !== null;
@@ -224,6 +227,12 @@ export function AuthDialog({ open, onClose }: AuthDialogProps) {
     }
   }, [signedIn]);
 
+  // A server-side PRICING_UNAVAILABLE rejection means the catalog changed under us: re-check it
+  // so the create-account controls lock immediately, exactly like the pricing notice explains.
+  useEffect(() => {
+    if (errorKey === 'auth.errors.pricingUnavailable') void refreshPricing();
+  }, [errorKey, refreshPricing]);
+
   const close = () => {
     const dialog = dialogRef.current;
     if (dialog?.open) dialog.close();
@@ -247,7 +256,7 @@ export function AuthDialog({ open, onClose }: AuthDialogProps) {
   };
 
   const submitCreate = async () => {
-    if (!available || pending) return;
+    if (!available || pending || accountCreationDisabled) return;
     const validation = registrationFieldError({
       firstName,
       lastName,
@@ -726,7 +735,11 @@ export function AuthDialog({ open, onClose }: AuthDialogProps) {
             )}
 
             <div className="mt-4 space-y-2">
-              <button type="submit" disabled={pending} className="btn btn-primary w-full py-2">
+              <button
+                type="submit"
+                disabled={pending || (mode === 'create' && accountCreationDisabled)}
+                className="btn btn-primary w-full py-2"
+              >
                 {pendingAction === 'emailSignIn' ||
                 pendingAction === 'emailSignUp' ||
                 pendingAction === 'passwordReset' ? (
@@ -766,13 +779,35 @@ export function AuthDialog({ open, onClose }: AuthDialogProps) {
               )}
             </div>
 
+            {accountCreationDisabled && (
+              <div
+                role="alert"
+                className="mt-4 flex items-start gap-2 border border-amber-500/30 bg-amber-500/10 px-3 py-2"
+              >
+                <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-amber-400" aria-hidden="true" />
+                <div className="min-w-0 space-y-2">
+                  <p className="text-xs leading-relaxed text-amber-200">
+                    {t('pricing.accountCreationDisabled')}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => void refreshPricing()}
+                    className="btn btn-outline px-2.5 py-1 text-xs"
+                  >
+                    {t('pricing.status.retry')}
+                  </button>
+                </div>
+              </div>
+            )}
+
             <div className="mt-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-ink-700 pt-3">
               {mode === 'signIn' ? (
                 <>
                   <button
                     type="button"
+                    disabled={accountCreationDisabled}
                     onClick={() => goToMode('create')}
-                    className="text-xs font-semibold text-warm-400 transition-colors hover:text-paper"
+                    className="text-xs font-semibold text-warm-400 transition-colors hover:text-paper disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     {t('auth.switchToCreate')}
                   </button>
