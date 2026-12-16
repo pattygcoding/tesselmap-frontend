@@ -46,10 +46,11 @@ geometry pipeline.
 | Hover fill step | `bg-ink-850` (`#193623`) | Row and ghost-button hover |
 | Default border | `border-ink-700` (`#385C47`) | 1 px, no colored glow |
 | Emphasis border | `border-ink-600` (`#5A7263`) | Hover / active containers |
+| Control boundary | `border-ink-500` (`#6F8A7B`) | Form fields (`.field`); at least 3:1 against `ink-900` / `ink-950` for WCAG 1.4.11 |
 | Primary text | `text-paper` (`#F2F0E9`), `text-paper-dim` (`#E5E7EB`) | Warm off-white, not pure white |
 | Secondary text | `text-paper-muted` (`#B9B5A9`) | Form labels |
 | Muted text | `text-warm-400` (`#A3A29A`) | Takeoff Engine warm gray; hits 4.5:1 on `ink-950` and `ink-900` |
-| Faint text / placeholder | `text-warm-500` (`#8A8880`) | Never used for essential information; field placeholders use `warm-400` |
+| Faint text / placeholder | `text-warm-500` (`#8A8880`) | Decoration only — it is below 4.5:1 on `ink-900`. Essential hints and field placeholders use `paper-muted` (4.5:1 on the `ink-800` field fill) |
 | Accent | `mean-500 #00853E` solid fills, `mean-600` hover, `mean-300 #63C393` accent text/icons on dark, `mean-200` chip text | North Texas green; the only brand accent |
 | Brand mark | Solid square `bg-mean-500` + `text-white` icon | Favicon + brand tile; no gradient |
 | Success | `mean-300` / `mean-400` | Semantic only; shares the accent hue family, never decorative |
@@ -306,7 +307,7 @@ labels that drift left as the row grows.
 
 ---
 
-## 5. Accessibility (WCAG 2.2 AA baseline)
+## 5. Accessibility (strict WCAG 2.2 AA — enforced)
 
 **Tell:** the design was validated by screenshot; keyboard users fall into a focus pit, low-contrast
 slate text disappears on a dark panel, and maps are hover-only.
@@ -365,11 +366,33 @@ slate text disappears on a dark panel, and maps are hover-only.
 - Respect `prefers-reduced-motion`: no transform or opacity animation beyond 100 ms; spinners may
   remain but must not pulse the whole panel.
 - No flashing faster than 3 Hz. No autoplaying carousels or videos.
-- Target size: 24×24 CSS px minimum (WCAG 2.2), 44×44 recommended for touch-first controls. Icon buttons
-  below 24 px need padding to reach the target.
-- Drag interfaces need a non-drag alternative (our sliders support arrow keys).
+- Target size: 24×24 CSS px minimum (WCAG 2.2 SC 2.5.8), 44×44 recommended for touch-first controls.
+  Icon buttons below 24 px need padding or a padded wrapper so the button box itself is at least
+  24×24; the `target-size` axe rule is enabled in the WCAG audit, so undersized or crowded targets
+  fail the e2e suite.
+- Drag interfaces need a non-drag alternative (our sliders support arrow keys; the map canvas supports
+  arrow-key pan, +/- zoom, and on-screen pan and zoom buttons).
 
 ### 5.6 Testing
+
+**Automated gate (required for every UI change).** `tesselmapper-backend/test/e2e/wcag.spec.ts`
+runs as part of `npm run test:e2e` and fails on any violation:
+
+- axe-core audit with the `wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa`, and `wcag22aa` rule sets on
+  every page and interactive state: landing (work-in-progress notice, page body, expanded FAQ),
+  map/county/territory galleries, every editor tab (prompt, legend, regions, style), the color
+  picker, the region inspector, every auth dialog view (sign in, create account, reset password,
+  signed-in account), and 360 px mobile layouts including the mobile menu and editor header menu.
+  The WCAG 2.2 `target-size` rule is enabled explicitly because axe-core ships it disabled.
+- Keyboard focus walk (Tab through each page): every focused element shows a visible focus indicator
+  (2.4.7), stays inside the viewport, and is not covered by sticky chrome or overlays (2.4.11).
+- Per-route `document.title` describes the current page (2.4.2).
+- Map canvas pan and zoom work from the keyboard and from on-screen pan/zoom buttons (2.1.1, 2.5.7).
+
+New pages, dialogs, tabs, popovers, and overlays must add a scan to `wcag.spec.ts` in the same
+change; a failing axe rule or focus check blocks the change.
+
+**Manual checks (per change):**
 
 - Keyboard-only run of the changed flow.
 - Screen reader smoke test (NVDA or VoiceOver): labels, dialog name, live region, error announcement.
@@ -612,12 +635,14 @@ multi-step or streaming interactions. Screenshots without the failing state are 
 - [ ] Offline and 500 responses degrade to an actionable message.
 - [ ] No `alert()` / `confirm()` / `prompt()`.
 
-**Accessibility**
-- [ ] Keyboard-only path works end to end with visible focus.
+**Accessibility (strict WCAG 2.2 AA)**
+- [ ] Keyboard-only path works end to end with visible focus that is never obscured (2.4.7, 2.4.11).
 - [ ] Icon buttons have `aria-label`; decorative icons are `aria-hidden`.
 - [ ] Contrast: 4.5:1 body text, 3:1 non-text, including placeholders and disabled hints.
 - [ ] Dialogs trap and restore focus; live regions announce phase changes, not every item.
-- [ ] Target size >= 24×24 CSS px; touch-critical controls >= 44×44.
+- [ ] Target size >= 24×24 CSS px (2.5.8); drag interactions have keyboard and single-pointer alternatives (2.5.7).
+- [ ] Per-route `document.title` describes the page (2.4.2).
+- [ ] Every new page, dialog, tab, popover, or overlay is covered by `tesselmapper-backend/test/e2e/wcag.spec.ts`.
 - [ ] `prefers-reduced-motion` respected.
 
 **Responsive and performance**
@@ -635,6 +660,7 @@ multi-step or streaming interactions. Screenshots without the failing state are 
 - [ ] `npm run typecheck`
 - [ ] `npm test`
 - [ ] `npm run build` (release-bound changes)
+- [ ] `npm run test:e2e` in `tesselmapper-backend` (includes the WCAG 2.2 AA audit)
 
 ### PR description template
 
@@ -652,6 +678,7 @@ multi-step or streaming interactions. Screenshots without the failing state are 
 ## Checks
 - typecheck: pass
 - tests: pass (N tests)
+- e2e + WCAG 2.2 audit: pass / n/a
 - build: pass / n/a
 
 ## Known gaps

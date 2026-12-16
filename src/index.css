@@ -18,6 +18,8 @@
   --color-ink-800: #274733;
   --color-ink-700: #385c47;
   --color-ink-600: #5a7263;
+  /* Form-control boundary: >= 3:1 against ink-900 and ink-950 (WCAG 1.4.11). */
+  --color-ink-500: #6f8a7b;
 
   /* Warm paper neutrals */
   --color-paper: #f2f0e9;
@@ -152,7 +154,7 @@ body,
   /* Form fields keep the 8 px radius Takeoff Engine uses; all other chrome is square. */
   .field {
     width: 100%;
-    border: 1px solid var(--color-ink-700);
+    border: 1px solid var(--color-ink-500);
     border-radius: 0.5rem;
     background-color: var(--color-ink-800);
     padding: 0.375rem 0.625rem;
@@ -165,7 +167,7 @@ body,
   }
 
   .field::placeholder {
-    color: var(--color-warm-400);
+    color: var(--color-paper-muted);
   }
 
   .field:focus {

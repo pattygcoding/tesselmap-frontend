@@ -64,11 +64,15 @@ export function AiCountryChecklist({
 
       <div className="flex items-center gap-1.5">
         <div className="relative flex-1">
-          <Search className="pointer-events-none absolute top-1/2 left-2 h-3 w-3 -translate-y-1/2 text-warm-400" />
+          <Search
+            className="pointer-events-none absolute top-1/2 left-2 h-3 w-3 -translate-y-1/2 text-warm-400"
+            aria-hidden="true"
+          />
           <input
             type="search"
             value={filter}
             onChange={(e) => setFilter(e.target.value)}
+            aria-label={t('ai.checklist.filterAria')}
             placeholder={t(
               isCounty
                 ? 'ai.checklist.filterPlaceholderCounties'
@@ -89,7 +93,7 @@ export function AiCountryChecklist({
               key={id}
               type="button"
               onClick={() => setStatusFilter(id)}
-              className={`px-1.5 py-0.5 font-bold tracking-[0.06em] uppercase transition ${
+              className={`inline-flex min-h-6 items-center px-1.5 py-0.5 font-bold tracking-[0.06em] uppercase transition ${
                 statusFilter === id
                   ? 'bg-mean-500/15 text-mean-200'
                   : 'text-warm-400 hover:text-paper'
@@ -125,9 +129,9 @@ export function AiCountryChecklist({
             >
               <div className="flex items-center gap-1.5">
                 {item.status === 'done' ? (
-                  <CheckCircle2 className="h-3 w-3 shrink-0 text-mean-300" />
+                  <CheckCircle2 className="h-3 w-3 shrink-0 text-mean-300" aria-hidden="true" />
                 ) : (
-                  <Clock className="h-3 w-3 shrink-0 text-warm-500" />
+                  <Clock className="h-3 w-3 shrink-0 text-warm-400" aria-hidden="true" />
                 )}
                 <span className="truncate font-sans text-xs font-medium text-paper-dim">
                   {item.name}:
@@ -141,7 +145,7 @@ export function AiCountryChecklist({
                     <span className="truncate">{item.categoryLabel}</span>
                   </span>
                 ) : (
-                  <span className="ml-auto font-sans text-[10px] text-warm-500 italic">
+                  <span className="ml-auto font-sans text-[10px] text-warm-400 italic">
                     {t('common.waiting')}
                   </span>
                 )}

@@ -68,7 +68,8 @@ export function MapOverlays({ geometry, tooltipPos }: MapOverlaysProps) {
                     key={cat.id}
                     type="button"
                     onClick={() => setActiveCategoryId(cat.id)}
-                    className={`inline-flex shrink-0 items-center gap-1.5 border px-1.5 py-1 text-[10px] transition ${
+                    aria-pressed={active}
+                    className={`inline-flex min-h-6 shrink-0 items-center gap-1.5 border px-1.5 py-1 text-[10px] transition ${
                       active
                         ? 'border-mean-500/50 bg-mean-500/15 text-paper'
                         : 'border-ink-700 text-paper-dim hover:bg-ink-850'
@@ -106,6 +107,7 @@ export function MapOverlays({ geometry, tooltipPos }: MapOverlaysProps) {
                     <button
                       type="button"
                       onClick={() => setActiveCategoryId(cat.id)}
+                      aria-pressed={active}
                       className={`flex w-full items-center gap-2.5 px-2 py-1 text-left text-xs transition ${
                         active
                           ? 'bg-mean-500/15 text-paper ring-1 ring-mean-500/50'

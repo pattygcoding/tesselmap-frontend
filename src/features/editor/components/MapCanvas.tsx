@@ -1,5 +1,13 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Crosshair, Minus, Plus } from 'lucide-react';
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
+import {
+  ArrowDown,
+  ArrowLeft,
+  ArrowRight,
+  ArrowUp,
+  Crosshair,
+  Minus,
+  Plus,
+} from 'lucide-react';
 import {
   MAP_VIEWBOX_HEIGHT,
   MAP_VIEWBOX_WIDTH,
@@ -20,9 +28,10 @@ interface MapCanvasProps {
 export function MapCanvas({ geometry, focusRequest }: MapCanvasProps) {
   const svgRef = useRef<SVGSVGElement | null>(null);
   const paintingRef = useRef(false);
+  const keyboardHintId = useId();
   const [tooltipPos, setTooltipPos] = useState<{ x: number; y: number } | null>(null);
 
-  const { transform, zoomBy, resetView } = useMapZoom(svgRef, focusRequest);
+  const { transform, zoomBy, panBy, resetView } = useMapZoom(svgRef, focusRequest);
 
   const title = useMapEditorStore((s) => s.doc.title);
   const backgroundColor = useMapEditorStore((s) => s.doc.display.backgroundColor);
@@ -108,8 +117,45 @@ export function MapCanvas({ geometry, focusRequest }: MapCanvasProps) {
     });
   }, [showCountryNames, geometry.labelCandidates, transform]);
 
+  /** Keyboard pan/zoom alternative to dragging the canvas (WCAG 2.1.1 and 2.5.7). */
+  const onSvgKeyDown = (event: React.KeyboardEvent<SVGSVGElement>) => {
+    const step = event.shiftKey ? 160 : 48;
+    let handled = true;
+    switch (event.key) {
+      case 'ArrowLeft':
+        panBy(step, 0);
+        break;
+      case 'ArrowRight':
+        panBy(-step, 0);
+        break;
+      case 'ArrowUp':
+        panBy(0, step);
+        break;
+      case 'ArrowDown':
+        panBy(0, -step);
+        break;
+      case '+':
+      case '=':
+        zoomBy(1.45);
+        break;
+      case '-':
+      case '_':
+        zoomBy(1 / 1.45);
+        break;
+      case '0':
+        resetView();
+        break;
+      default:
+        handled = false;
+    }
+    if (handled) event.preventDefault();
+  };
+
   return (
     <div className="relative flex-1 overflow-hidden select-none" style={{ backgroundColor }}>
+      <span id={keyboardHintId} className="sr-only">
+        {t('editor.map.keyboardHint')}
+      </span>
       <MapOverlays geometry={geometry} tooltipPos={tooltipPos} />
 
       <svg
@@ -117,7 +163,10 @@ export function MapCanvas({ geometry, focusRequest }: MapCanvasProps) {
         viewBox={`0 0 ${MAP_VIEWBOX_WIDTH} ${MAP_VIEWBOX_HEIGHT}`}
         className="h-full w-full touch-none cursor-grab active:cursor-grabbing"
         role="img"
+        tabIndex={0}
         aria-label={title || t('editor.map.canvasAria')}
+        aria-describedby={keyboardHintId}
+        onKeyDown={onSvgKeyDown}
         onPointerMove={(event) => paintAtPointer(event.clientX, event.clientY)}
       >
         <g transform={transform.toString()}>
@@ -128,7 +177,6 @@ export function MapCanvas({ geometry, focusRequest }: MapCanvasProps) {
                 <CountryPath
                   key={c.iso3}
                   iso3={c.iso3}
-                  name={c.name}
                   d={c.d}
                   onPointerDown={onDown}
                   onPointerEnter={onEnter}
@@ -143,7 +191,6 @@ export function MapCanvas({ geometry, focusRequest }: MapCanvasProps) {
                 <CountryPath
                   key={s.iso3}
                   iso3={s.iso3}
-                  name={s.name}
                   d={s.d}
                   onPointerDown={onDown}
                   onPointerEnter={onEnter}
@@ -182,7 +229,6 @@ export function MapCanvas({ geometry, focusRequest }: MapCanvasProps) {
                   </text>
                   <CountryPath
                     iso3={territory.code}
-                    name={territory.name}
                     d={territory.d}
                     onPointerDown={onDown}
                     onPointerEnter={onEnter}
@@ -199,7 +245,6 @@ export function MapCanvas({ geometry, focusRequest }: MapCanvasProps) {
                 <MicrostatePin
                   key={pin.iso3}
                   iso3={pin.iso3}
-                  name={pin.name}
                   x={pin.x}
                   y={pin.y}
                   zoomScale={transform.k}
@@ -228,7 +273,46 @@ export function MapCanvas({ geometry, focusRequest }: MapCanvasProps) {
         )}
       </svg>
 
-      <div className="absolute end-4 bottom-4 z-10 flex flex-col gap-1 border border-ink-600 bg-ink-950/90 p-1 shadow-lg backdrop-blur-md">
+      <div className="absolute end-4 bottom-4 z-10 flex flex-wrap items-end justify-end gap-1">
+        <div className="flex items-center border border-ink-600 bg-ink-950/90 p-1 shadow-lg backdrop-blur-md">
+          <button
+            type="button"
+            onClick={() => panBy(96, 0)}
+            title={t('editor.map.panLeft')}
+            aria-label={t('editor.map.panLeft')}
+            className="btn btn-ghost h-9 w-9 p-0 lg:h-7 lg:w-7"
+          >
+            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            onClick={() => panBy(0, 96)}
+            title={t('editor.map.panUp')}
+            aria-label={t('editor.map.panUp')}
+            className="btn btn-ghost h-9 w-9 p-0 lg:h-7 lg:w-7"
+          >
+            <ArrowUp className="h-4 w-4" aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            onClick={() => panBy(0, -96)}
+            title={t('editor.map.panDown')}
+            aria-label={t('editor.map.panDown')}
+            className="btn btn-ghost h-9 w-9 p-0 lg:h-7 lg:w-7"
+          >
+            <ArrowDown className="h-4 w-4" aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            onClick={() => panBy(-96, 0)}
+            title={t('editor.map.panRight')}
+            aria-label={t('editor.map.panRight')}
+            className="btn btn-ghost h-9 w-9 p-0 lg:h-7 lg:w-7"
+          >
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </button>
+        </div>
+        <div className="flex flex-col gap-1 border border-ink-600 bg-ink-950/90 p-1 shadow-lg backdrop-blur-md">
         <button
           type="button"
           onClick={() => zoomBy(1.45)}
@@ -256,6 +340,7 @@ export function MapCanvas({ geometry, focusRequest }: MapCanvasProps) {
         >
           <Crosshair className="h-4 w-4" aria-hidden="true" />
         </button>
+        </div>
       </div>
     </div>
   );

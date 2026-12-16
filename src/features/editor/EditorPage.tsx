@@ -14,6 +14,7 @@ import { AiPromptPanel } from '../ai/AiPromptPanel';
 import { AiLoadingOverlay } from '../ai/AiLoadingOverlay';
 import { useAiGenerationStore } from '../ai/useAiGenerationStore';
 import type { FocusRequest } from './components/useMapZoom';
+import { usePageTitle } from '../../lib/usePageTitle';
 import { t, type MessageKey } from '../../i18n';
 
 type SidebarTab = 'prompt' | 'legend' | 'countries' | 'style';
@@ -33,7 +34,13 @@ interface EditorPageProps {
 
 export function EditorPage({ mapType, onBackToMaps, onOpenHome }: EditorPageProps) {
   const docBaseMap = useMapEditorStore((s) => s.doc.baseMap);
+  const docTitle = useMapEditorStore((s) => s.doc.title);
   const sessionRef = useRef<BaseMapId | null>(null);
+  usePageTitle(
+    t('pageTitles.editor', {
+      title: docTitle.trim() || t('pageTitles.untitledMap'),
+    }),
+  );
 
   // Every editor visit starts from a fresh document for this map type: maps are not persisted
   // locally, so leaving the editor and coming back resets the canvas. A document imported from a

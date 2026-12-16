@@ -59,11 +59,18 @@ export function useMapZoom(
     }
   };
 
+  /** Single-pointer / keyboard pan alternative to dragging the map (WCAG 2.5.7). */
+  const panBy = (dx: number, dy: number) => {
+    if (svgRef.current && zoomRef.current) {
+      select(svgRef.current).call(zoomRef.current.translateBy, dx, dy);
+    }
+  };
+
   const resetView = () => {
     if (svgRef.current && zoomRef.current) {
       select(svgRef.current).call(zoomRef.current.transform, zoomIdentity);
     }
   };
 
-  return { transform, zoomBy, resetView };
+  return { transform, zoomBy, panBy, resetView };
 }

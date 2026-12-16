@@ -15,10 +15,14 @@ describe('auth error copy mapping', () => {
     expect(authErrorToMessageKey('auth/email-already-in-use')).toBe('auth.errors.emailInUse');
     expect(authErrorToMessageKey('auth/popup-blocked')).toBe('auth.errors.popupBlocked');
     expect(authErrorToMessageKey('auth/network-request-failed')).toBe('auth.errors.network');
+    // One account per email: a provider collision points back to the email/password sign-in.
+    expect(authErrorToMessageKey('auth/account-exists-with-different-credential')).toBe(
+      'auth.errors.accountExistsOtherProvider',
+    );
   });
 
-  it('maps backend username/password codes to actionable en.json keys', () => {
-    expect(authErrorToMessageKey('USERNAME_TAKEN')).toBe('auth.errors.usernameTaken');
+  it('maps backend email/password codes to actionable en.json keys', () => {
+    expect(authErrorToMessageKey('EMAIL_IN_USE')).toBe('auth.errors.emailInUse');
     expect(authErrorToMessageKey('PASSWORD_BREACHED')).toBe('auth.errors.passwordBreached');
     expect(authErrorToMessageKey('ACCOUNT_LOCKED')).toBe('auth.errors.accountLocked');
     expect(authErrorToMessageKey('EMAIL_VERIFICATION_REQUIRED')).toBe(

@@ -14,6 +14,10 @@ const AUTH_ERROR_KEYS: ReadonlyMap<string, MessageKey> = new Map<string, Message
   ['auth/user-not-found', 'auth.errors.userNotFound'],
   ['auth/user-disabled', 'auth.errors.userDisabled'],
   ['auth/email-already-in-use', 'auth.errors.emailInUse'],
+  // One account per email: a Google popup cannot create a second account on an email that
+  // already belongs to an email/password account (and vice versa).
+  ['auth/account-exists-with-different-credential', 'auth.errors.accountExistsOtherProvider'],
+  ['auth/credential-already-in-use', 'auth.errors.accountExistsOtherProvider'],
   ['auth/weak-password', 'auth.errors.weakPassword'],
   ['auth/too-many-requests', 'auth.errors.tooManyRequests'],
   ['auth/network-request-failed', 'auth.errors.network'],
@@ -23,18 +27,16 @@ const AUTH_ERROR_KEYS: ReadonlyMap<string, MessageKey> = new Map<string, Message
   ['auth/operation-not-allowed', 'auth.errors.operationNotAllowed'],
   ['auth/unauthorized-domain', 'auth.errors.unauthorizedDomain'],
   ['auth/requires-recent-login', 'auth.errors.requiresRecentLogin'],
-  // Backend /api/auth codes (username + password accounts).
+  // Backend /api/auth codes (email + password accounts; the email is the username).
   ['REGISTRATION_FIELDS_REQUIRED', 'auth.errors.registrationFieldsRequired'],
   ['INVALID_EMAIL', 'auth.errors.invalidEmail'],
   ['DISPOSABLE_EMAIL', 'auth.errors.disposableEmail'],
-  ['INVALID_USERNAME', 'auth.errors.invalidUsername'],
   ['WEAK_PASSWORD', 'auth.errors.weakPassword'],
   ['PASSWORD_BREACHED', 'auth.errors.passwordBreached'],
   ['PASSWORD_SECURITY_UNAVAILABLE', 'auth.errors.passwordSecurityUnavailable'],
   ['INVALID_PHONE', 'auth.errors.invalidPhone'],
   ['TERMS_REQUIRED', 'auth.errors.acceptTermsRequired'],
   ['AGE_REQUIRED', 'auth.errors.ageConfirmationRequired'],
-  ['USERNAME_TAKEN', 'auth.errors.usernameTaken'],
   ['EMAIL_IN_USE', 'auth.errors.emailInUse'],
   ['LOGIN_FIELDS_REQUIRED', 'auth.errors.loginFieldsRequired'],
   ['INVALID_CREDENTIAL', 'auth.errors.invalidCredential'],

@@ -117,7 +117,7 @@ export function MapTypeCard({
           className="btn btn-outline pointer-events-none w-full justify-between px-2.5 py-2 text-[11px] tracking-[0.08em] uppercase group-hover:border-mean-500/70 group-hover:bg-mean-500/10 group-hover:text-mean-200"
         >
           {actionLabel}
-          <ArrowRight className="h-3.5 w-3.5 shrink-0" />
+          <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
         </span>
         <button
           type="button"

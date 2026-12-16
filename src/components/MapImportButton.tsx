@@ -61,7 +61,7 @@ export function MapImportButton({
         title={t('maps.import.importHint')}
         className={className}
       >
-        <Upload className="h-3.5 w-3.5" />
+        <Upload className="h-3.5 w-3.5" aria-hidden="true" />
         {label}
       </button>
       <input

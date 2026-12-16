@@ -37,7 +37,7 @@ export function AiFullLoadingScreen({
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
             <div className="flex h-10 w-10 items-center justify-center border border-mean-500/40 bg-mean-500/10 text-mean-300">
-              <Sparkles className="h-5 w-5" />
+              <Sparkles className="h-5 w-5" aria-hidden="true" />
             </div>
             <div>
               <h2 className="text-sm font-bold text-paper">{t('ai.loading.fullScreenHeading')}</h2>
@@ -47,7 +47,7 @@ export function AiFullLoadingScreen({
           <div className="text-right">
             <div className="font-mono text-2xl font-extrabold tracking-tight text-paper tabular-nums">
               {completed}
-              <span className="text-warm-500">/{total}</span>
+              <span className="text-warm-400">/{total}</span>
             </div>
             <div className="text-[11px] text-warm-400">
               {t('common.percentWithSeconds', { pct, seconds: elapsedSec })}
@@ -63,7 +63,7 @@ export function AiFullLoadingScreen({
         </div>
 
         <p className="mt-3 flex items-center gap-2 text-xs text-warm-400">
-          <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin text-mean-300" />
+          <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin text-mean-300" aria-hidden="true" />
           <span className="truncate">{statusMessage}</span>
         </p>
 
@@ -90,7 +90,7 @@ export function AiFullLoadingScreen({
             onClick={onSwitchToLive}
             className="btn btn-outline border-mean-500/40 bg-mean-500/10 px-3 py-1.5 text-mean-200 hover:bg-mean-500/20 hover:text-mean-100"
           >
-            <Eye className="h-3.5 w-3.5" />
+            <Eye className="h-3.5 w-3.5" aria-hidden="true" />
             {t('ai.loading.watchLive')}
           </button>
           <button
@@ -98,7 +98,7 @@ export function AiFullLoadingScreen({
             onClick={onCancel}
             className="btn btn-danger px-3 py-1.5"
           >
-            <Square className="h-3 w-3 fill-current" />
+            <Square className="h-3 w-3 fill-current" aria-hidden="true" />
             {t('common.cancel')}
           </button>
         </div>

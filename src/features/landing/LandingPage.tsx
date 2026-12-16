@@ -227,7 +227,10 @@ export function LandingPage({ onNavigate }: LandingPageProps) {
 
   return (
     <div className="min-h-dvh bg-ink-950 text-paper-dim">
-      <div className="border-b border-ink-800 bg-ink-900">
+      <aside
+        aria-label={t('landing.topbar.aria')}
+        className="border-b border-ink-800 bg-ink-900"
+      >
         <div className="mx-auto flex h-9 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
           <p className="micro-label truncate">{t('landing.topbar.tagline')}</p>
           <button
@@ -239,7 +242,7 @@ export function LandingPage({ onNavigate }: LandingPageProps) {
             <ArrowRight className="h-3 w-3" aria-hidden="true" />
           </button>
         </div>
-      </div>
+      </aside>
 
       <LandingHeader onNavigate={onNavigate} onScrollTo={scrollToSection} />
 

@@ -72,7 +72,7 @@ export function WorldBulkColorPanel({
   return (
     <section className="border border-ink-700 bg-ink-900 p-2.5">
       <div className="flex items-center justify-between gap-2">
-        <h3 className="micro-label">{t('editor.countries.bulkHeading')}</h3>
+        <h2 className="micro-label">{t('editor.countries.bulkHeading')}</h2>
         {targetCategory && (
           <span className="inline-flex min-w-0 items-center gap-1.5 text-[10px] text-warm-400">
             <span
@@ -114,7 +114,7 @@ export function WorldBulkColorPanel({
         title={applyHint}
         className="btn btn-primary mt-2 w-full px-2.5 py-1.5 text-[11px] disabled:bg-ink-800 disabled:text-warm-500 disabled:opacity-100"
       >
-        <Paintbrush className="h-3.5 w-3.5" />
+        <Paintbrush className="h-3.5 w-3.5" aria-hidden="true" />
         {applyLabel}
       </button>
 

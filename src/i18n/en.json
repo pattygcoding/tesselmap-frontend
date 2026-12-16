@@ -7,6 +7,13 @@
     "tagline": "AI-powered map builder",
     "versionLabel": "alpha {version}"
   },
+  "pageTitles": {
+    "gallery": "Map gallery — TesselMapper",
+    "counties": "US county maps — TesselMapper",
+    "territories": "US territory maps — TesselMapper",
+    "editor": "{title} — TesselMapper",
+    "untitledMap": "Untitled map"
+  },
   "auth": {
     "signIn": "Sign in",
     "account": "Account",
@@ -16,17 +23,16 @@
     "dialogCreateTitle": "Create an account",
     "dialogResetTitle": "Reset your password",
     "dialogAccountTitle": "Your account",
-    "dialogSignInDescription": "Use your username or email and password, or continue with Google. The map editor stays available without an account.",
-    "dialogCreateDescription": "Create an account with a username, email, and a password of at least 8 characters that includes uppercase, lowercase, a number, and a symbol.",
+    "dialogSignInDescription": "Use your email (your username) and password, or continue with Google. The map editor stays available without an account.",
+    "dialogCreateDescription": "Create an account with your email and a password of at least 8 characters that includes uppercase, lowercase, a number, and a symbol. Your email is your username.",
     "dialogResetDescription": "Enter the email for your account. The reset link lets you choose a new password.",
     "dialogAccountDescription": "Signed in as {email}.",
     "dialogAccountDescriptionNoEmail": "Signed in with an account that has no email address.",
-    "identifierLabel": "Username or email",
-    "identifierPlaceholder": "username or you@example.com",
+    "identifierLabel": "Email (username)",
+    "identifierPlaceholder": "you@example.com",
     "emailLabel": "Email",
     "emailPlaceholder": "you@example.com",
     "usernameLabel": "Username",
-    "usernamePlaceholder": "yourname",
     "firstNameLabel": "First name",
     "firstNamePlaceholder": "Jane",
     "lastNameLabel": "Last name",
@@ -73,9 +79,9 @@
     "passwordUpdated": "Password updated.",
     "accountDeleted": "Account deleted.",
     "deleteAccountTitle": "Delete account",
-    "deleteAccountHint": "This permanently removes your profile, credits, and username.",
-    "deleteAccountConfirmLabel": "Confirm your username",
-    "deleteAccountConfirmPlaceholder": "Your username",
+    "deleteAccountHint": "This permanently removes your profile, credits, and username. Your email is your username.",
+    "deleteAccountConfirmLabel": "Confirm your username (email)",
+    "deleteAccountConfirmPlaceholder": "you@example.com",
     "deleteAccountAction": "Delete account",
     "deletingAccount": "Deleting account…",
     "initializing": "Checking sign-in configuration…",
@@ -89,7 +95,7 @@
       "sessionInvalid": "Your session expired. Sign in again.",
       "invalidEmail": "Enter a valid email address.",
       "missingPassword": "Enter your password.",
-      "invalidCredential": "That username, email, or password is not correct.",
+      "invalidCredential": "That email or password is not correct.",
       "wrongPassword": "That password is incorrect. Reset it if you do not remember it.",
       "userNotFound": "No account uses that email address.",
       "userDisabled": "This account is disabled.",
@@ -103,22 +109,21 @@
       "operationNotAllowed": "This sign-in method is disabled for the project. Enable it in the Firebase console.",
       "unauthorizedDomain": "This domain is not authorized for Google sign-in. Add it in the Firebase console.",
       "requiresRecentLogin": "Sign in again before changing account security settings.",
-      "registrationFieldsRequired": "Enter a username, first name, last name, email, and password.",
-      "invalidUsername": "Usernames are 3 to 30 characters using letters, numbers, dots, underscores, or hyphens, and start with a letter or number.",
+      "registrationFieldsRequired": "Enter your first name, last name, email, and password.",
       "disposableEmail": "Disposable email addresses are not allowed. Use a permanent email address.",
       "passwordBreached": "That password appeared in a data breach. Choose a different password.",
       "passwordSecurityUnavailable": "Password security verification is unavailable. Try again shortly.",
       "invalidPhone": "Enter a 10-digit phone number or leave the field blank.",
       "acceptTermsRequired": "Agree to the Terms of Service and Privacy Policy to create an account.",
       "ageConfirmationRequired": "Confirm that you are at least 18 years old to create an account.",
-      "usernameTaken": "That username is taken. Choose another.",
-      "loginFieldsRequired": "Enter your username or email and your password.",
+      "accountExistsOtherProvider": "An account already exists for that email. Sign in with your email and password instead.",
+      "loginFieldsRequired": "Enter your email (username) and your password.",
       "accountLocked": "This account is temporarily locked after 5 failed sign-in attempts. Try again in 15 minutes or reset your password.",
       "emailVerificationRequired": "Verify your email address before signing in. Check your inbox for the verification link.",
       "currentPasswordRequired": "Enter your current password.",
       "newPasswordRequired": "Enter a new password.",
       "currentPasswordIncorrect": "Your current password is incorrect.",
-      "deleteAccountConfirmMismatch": "Type your username to confirm account deletion.",
+      "deleteAccountConfirmMismatch": "Type your username (your email) to confirm account deletion.",
       "generic": "Sign-in failed. Try again."
     }
   },
@@ -128,6 +133,7 @@
       "description": "Turn a topic into a categorized choropleth map. Refine regions by hand, then export PNG or SVG. World, country, county, and territory maps."
     },
     "topbar": {
+      "aria": "Project status",
       "tagline": "AI-powered map builder",
       "link": "Open the map gallery"
     },
@@ -762,6 +768,7 @@
     },
     "checklist": {
       "heading": "Coverage Checklist",
+      "filterAria": "Filter regions",
       "listAria": "Alphabetical country population list",
       "listAriaUs": "Alphabetical state list",
       "listAriaUsTerritories": "Alphabetical state and territory list",
@@ -1005,6 +1012,7 @@
     },
     "countries": {
       "searchPlaceholder": "Search region, microstate, or code...",
+      "searchAria": "Search regions",
       "filterAll": "All ({count})",
       "filterMicrostates": "Micro ({count})",
       "filterPainted": "Labeled ({count})",
@@ -1024,6 +1032,7 @@
     "inspector": {
       "subheading": "Assign category & hover note",
       "closeAria": "Close inspector",
+      "noteAria": "Region note",
       "notePlaceholder": "Optional hover note (e.g., historical context or data value)..."
     },
     "overlays": {
@@ -1033,9 +1042,14 @@
     },
     "map": {
       "canvasAria": "Interactive choropleth map",
+      "keyboardHint": "Use the arrow keys to pan the map, plus and minus to zoom, and 0 to reset the view.",
       "zoomIn": "Zoom in",
       "zoomOut": "Zoom out",
-      "resetView": "Reset zoom & pan"
+      "resetView": "Reset zoom and pan",
+      "panUp": "Pan map up",
+      "panDown": "Pan map down",
+      "panLeft": "Pan map left",
+      "panRight": "Pan map right"
     },
     "export": {
       "legendHeading": "LEGEND",

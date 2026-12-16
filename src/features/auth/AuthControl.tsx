@@ -16,8 +16,10 @@ export function AuthControl() {
   const user = useAuthStore((s) => s.user);
   const pendingAction = useAuthStore((s) => s.pendingAction);
   const signedIn = session === 'signedIn';
+  // Email is the username for every account (password and Google alike), so the header label
+  // shows it consistently across providers.
   const label = signedIn
-    ? user?.displayName?.trim() || user?.email || t('auth.account')
+    ? user?.email?.trim() || user?.displayName?.trim() || t('auth.account')
     : t('auth.signIn');
 
   return (

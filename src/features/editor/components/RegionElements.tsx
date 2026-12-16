@@ -26,7 +26,6 @@ function useRegionFill(iso3: string): string {
 
 interface CountryPathProps {
   iso3: string;
-  name: string;
   d: string;
   onPointerDown: (iso3: string) => void;
   onPointerEnter: (iso3: string, event: React.PointerEvent<SVGPathElement>) => void;
@@ -40,7 +39,6 @@ interface CountryPathProps {
  */
 export const CountryPath = memo(function CountryPath({
   iso3,
-  name,
   d,
   onPointerDown,
   onPointerEnter,
@@ -61,7 +59,6 @@ export const CountryPath = memo(function CountryPath({
       strokeLinejoin="round"
       vectorEffect="non-scaling-stroke"
       data-iso3={iso3}
-      aria-label={`${name} (${iso3})`}
       className="cursor-pointer transition-[filter] duration-75 hover:brightness-110"
       onPointerDown={(e) => {
         if (e.button !== 0) return;
@@ -119,7 +116,6 @@ export const RegionLabel = memo(function RegionLabel({
 
 interface MicrostatePinProps {
   iso3: string;
-  name: string;
   x: number;
   y: number;
   zoomScale: number;
@@ -136,7 +132,6 @@ interface MicrostatePinProps {
  */
 export const MicrostatePin = memo(function MicrostatePin({
   iso3,
-  name,
   x,
   y,
   zoomScale,
@@ -171,7 +166,6 @@ export const MicrostatePin = memo(function MicrostatePin({
       strokeWidth={strokeW}
       data-iso3={iso3}
       data-microstate="true"
-      aria-label={`${name} (${iso3}) microstate`}
       className="cursor-pointer transition-[filter] duration-75 hover:brightness-125"
       onPointerDown={(e) => {
         if (e.button !== 0) return;

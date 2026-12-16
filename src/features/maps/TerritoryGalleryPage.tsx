@@ -6,6 +6,7 @@ import { MapImportButton } from '../../components/MapImportButton';
 import { MapImportErrorBanner } from '../../components/MapImportErrorBanner';
 import type { BaseMapId } from '../../lib/contract/mapContract';
 import { TERRITORY_MAPS, type CountyBaseMapId } from '../../geo/usCounties';
+import { usePageTitle } from '../../lib/usePageTitle';
 import { useAiGenerationStore } from '../ai/useAiGenerationStore';
 import { AuthControl } from '../auth/AuthControl';
 import { useMapEditorStore } from '../editor/store/useMapEditorStore';
@@ -26,6 +27,7 @@ export function TerritoryGalleryPage({
   onOpenTerritoryMap,
   onMapImported,
 }: TerritoryGalleryPageProps) {
+  usePageTitle(t('pageTitles.territories'));
   const [importError, setImportError] = useState<string | null>(null);
   const isGenerating = useAiGenerationStore((s) => s.isGenerating);
 
@@ -40,7 +42,7 @@ export function TerritoryGalleryPage({
             title={t('maps.territories.back')}
             className="btn btn-outline h-8 w-8 p-0"
           >
-            <ArrowLeft className="h-4 w-4" />
+            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           </button>
           <AppBrand subtitle={t('app.tagline')} onOpenHome={onOpenHome} />
         </div>

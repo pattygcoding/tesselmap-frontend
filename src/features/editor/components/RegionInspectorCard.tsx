@@ -35,10 +35,10 @@ export function RegionInspectorCard({ geometry }: RegionInspectorCardProps) {
         <button
           type="button"
           onClick={() => setSelectedRegionId(null)}
-          className="btn btn-ghost p-1"
+          className="btn btn-ghost h-6 w-6 shrink-0 p-0"
           aria-label={t('editor.inspector.closeAria')}
         >
-          <X className="h-3.5 w-3.5" />
+          <X className="h-3.5 w-3.5" aria-hidden="true" />
         </button>
       </div>
 
@@ -50,7 +50,7 @@ export function RegionInspectorCard({ geometry }: RegionInspectorCardProps) {
               key={cat.id}
               type="button"
               onClick={() => paintRegionWithCategory(selectedRegionId, cat.id)}
-              className={`inline-flex items-center gap-1.5 px-2 py-1 text-[11px] font-medium transition ${
+              className={`inline-flex min-h-6 items-center gap-1.5 px-2 py-1 text-[11px] font-medium transition ${
                 active
                   ? 'bg-paper text-ink-950'
                   : 'border border-ink-700 bg-ink-900 text-paper-dim hover:border-ink-600'
@@ -68,7 +68,7 @@ export function RegionInspectorCard({ geometry }: RegionInspectorCardProps) {
           <button
             type="button"
             onClick={() => paintRegionWithCategory(selectedRegionId, null)}
-            className="border border-ink-700 bg-ink-900 px-2 py-1 text-[11px] text-red-300 hover:bg-red-500/20"
+            className="inline-flex min-h-6 items-center border border-ink-700 bg-ink-900 px-2 py-1 text-[11px] text-red-300 hover:bg-red-500/20"
           >
             {t('common.clear')}
           </button>
@@ -79,6 +79,7 @@ export function RegionInspectorCard({ geometry }: RegionInspectorCardProps) {
         value={selectedAssignment?.note ?? ''}
         onChange={(e) => setRegionNote(selectedRegionId, e.target.value)}
         placeholder={t('editor.inspector.notePlaceholder')}
+        aria-label={t('editor.inspector.noteAria')}
         rows={2}
         className="field mt-2 resize-none text-xs"
       />

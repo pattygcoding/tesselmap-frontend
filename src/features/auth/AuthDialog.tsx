@@ -14,13 +14,13 @@ import {
   X,
 } from 'lucide-react';
 import { t, type MessageKey } from '../../i18n';
+import { trapDialogTabKey } from '../../lib/dialogFocus';
 import type { RegisterAccountPayload } from './authApi';
 import {
   PASSWORD_MIN_LENGTH,
   isValidEmail,
   isValidPassword,
   isValidPhoneNumber,
-  isValidUsername,
 } from './authValidation';
 import { useAuthStore, type AuthNotice } from './useAuthStore';
 
@@ -41,7 +41,6 @@ function noticeMessage(notice: AuthNotice): string {
 }
 
 interface RegistrationValues {
-  username: string;
   firstName: string;
   lastName: string;
   email: string;
@@ -53,10 +52,9 @@ interface RegistrationValues {
 
 /** First invalid registration field (same rules as the backend), or null when complete. */
 function registrationFieldError(values: RegistrationValues): MessageKey | null {
-  if (!values.username.trim() || !values.firstName.trim() || !values.lastName.trim() || !values.email.trim()) {
+  if (!values.firstName.trim() || !values.lastName.trim() || !values.email.trim()) {
     return 'auth.errors.registrationFieldsRequired';
   }
-  if (!isValidUsername(values.username)) return 'auth.errors.invalidUsername';
   if (!isValidEmail(values.email)) return 'auth.errors.invalidEmail';
   if (!isValidPhoneNumber(values.phone)) return 'auth.errors.invalidPhone';
   if (!isValidPassword(values.password)) return 'auth.errors.weakPassword';
@@ -133,7 +131,6 @@ export function AuthDialog({ open, onClose }: AuthDialogProps) {
   const descriptionId = useId();
   const identifierId = useId();
   const emailId = useId();
-  const usernameId = useId();
   const firstNameId = useId();
   const lastNameId = useId();
   const phoneId = useId();
@@ -150,7 +147,6 @@ export function AuthDialog({ open, onClose }: AuthDialogProps) {
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [email, setEmail] = useState('');
-  const [username, setUsername] = useState('');
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
   const [phone, setPhone] = useState('');
@@ -253,7 +249,6 @@ export function AuthDialog({ open, onClose }: AuthDialogProps) {
   const submitCreate = async () => {
     if (!available || pending) return;
     const validation = registrationFieldError({
-      username,
       firstName,
       lastName,
       email,
@@ -268,7 +263,6 @@ export function AuthDialog({ open, onClose }: AuthDialogProps) {
     }
     setLocalErrorKey(null);
     const payload: RegisterAccountPayload = {
-      username: username.trim(),
       password: regPassword,
       firstName: firstName.trim(),
       lastName: lastName.trim(),
@@ -393,6 +387,7 @@ export function AuthDialog({ open, onClose }: AuthDialogProps) {
       aria-modal="true"
       aria-labelledby={titleId}
       aria-describedby={descriptionId}
+      onKeyDown={(event) => trapDialogTabKey(event, dialogRef.current)}
       onCancel={(event) => {
         event.preventDefault();
         onClose();
@@ -439,11 +434,7 @@ export function AuthDialog({ open, onClose }: AuthDialogProps) {
             <div className="border border-ink-700 bg-ink-850 p-3">
               <p className="micro-label">{t('auth.usernameLabel')}</p>
               <p className="mt-1 truncate text-sm font-semibold text-paper">
-                {user.displayName?.trim() || t('auth.account')}
-              </p>
-              <p className="micro-label mt-2">{t('auth.emailLabel')}</p>
-              <p className="mt-1 truncate text-sm font-semibold text-paper">
-                {user.email ?? t('auth.dialogAccountDescriptionNoEmail')}
+                {user.email?.trim() || user.displayName?.trim() || t('auth.account')}
               </p>
               <p
                 className={`mt-2 inline-flex items-center gap-1.5 text-xs ${
@@ -623,20 +614,6 @@ export function AuthDialog({ open, onClose }: AuthDialogProps) {
                     />
                   </label>
                 </div>
-                <label htmlFor={usernameId} className="block">
-                  <span className="micro-label block mb-1">{t('auth.usernameLabel')}</span>
-                  <input
-                    id={usernameId}
-                    type="text"
-                    required
-                    autoComplete="username"
-                    className="field"
-                    placeholder={t('auth.usernamePlaceholder')}
-                    value={username}
-                    onChange={(event) => setUsername(event.target.value)}
-                    disabled={pending}
-                  />
-                </label>
                 <label htmlFor={emailId} className="block">
                   <span className="micro-label block mb-1">{t('auth.emailLabel')}</span>
                   <input

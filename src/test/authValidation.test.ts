@@ -5,7 +5,6 @@ import {
   isValidEmail,
   isValidPassword,
   isValidPhoneNumber,
-  isValidUsername,
   normalizePhoneDigits,
 } from '../features/auth/authValidation';
 
@@ -33,13 +32,5 @@ describe('auth validation', () => {
     expect(isValidPhoneNumber('+1 940 565 2324')).toBe(true);
     expect(isValidPhoneNumber('940-565')).toBe(false);
     expect(normalizePhoneDigits('1-940-565-2324')).toBe('9405652324');
-  });
-
-  it('validates usernames with letters, numbers, dots, underscores, and hyphens', () => {
-    expect(isValidUsername('patty')).toBe(true);
-    expect(isValidUsername('patty.g_7-x')).toBe(true);
-    expect(isValidUsername('ab')).toBe(false);
-    expect(isValidUsername('has space')).toBe(false);
-    expect(isValidUsername('-leading-dash')).toBe(false);
   });
 });

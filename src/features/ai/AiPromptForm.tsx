@@ -181,7 +181,7 @@ export function AiPromptForm() {
 
       {s.backendReachable && s.backendStatus && !s.backendStatus.configured && (
         <div className="flex items-start gap-2 border border-amber-500/30 bg-amber-500/10 p-2.5 text-[11px] text-amber-200">
-          <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-400" />
+          <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-400" aria-hidden="true" />
           <span>{t('ai.form.apiKeyHint', { path: 'tesselmapper-backend/.env' })}</span>
         </div>
       )}
@@ -204,7 +204,7 @@ export function AiPromptForm() {
               type="button"
               disabled={s.isGenerating}
               onClick={() => s.setPrompt(t(key))}
-              className="border border-ink-700 bg-ink-950 px-2 py-1 text-left text-[10px] text-warm-400 transition hover:border-mean-500/60 hover:text-mean-200 disabled:opacity-40"
+              className="inline-flex min-h-6 items-center border border-ink-700 bg-ink-950 px-2 py-1 text-left text-[10px] text-warm-400 transition hover:border-mean-500/60 hover:text-mean-200 disabled:opacity-40"
             >
               {t(key)}
             </button>
@@ -212,26 +212,26 @@ export function AiPromptForm() {
         </div>
 
         <div className="grid grid-cols-2 gap-1.5 border border-ink-700 bg-ink-900 p-2 text-[11px]">
-          <label className="flex cursor-pointer items-center gap-1.5 text-paper-muted">
+          <label className="flex cursor-pointer items-center gap-1.5 py-1 text-paper-muted">
             <input
               type="checkbox"
               checked={s.enableWebSearch}
               disabled={s.isGenerating}
               onChange={(e) => s.setEnableWebSearch(e.target.checked)}
-              className="h-3.5 w-3.5 accent-mean-500"
+              className="h-4 w-4 accent-mean-500"
             />
-            <Globe2 className="h-3 w-3 text-mean-300" />
+            <Globe2 className="h-3 w-3 text-mean-300" aria-hidden="true" />
             <span title={t('ai.form.webResearchHint')}>{t('ai.form.webResearch')}</span>
           </label>
-          <label className="flex cursor-pointer items-center gap-1.5 text-paper-muted">
+          <label className="flex cursor-pointer items-center gap-1.5 py-1 text-paper-muted">
             <input
               type="checkbox"
               checked={s.enableThinking}
               disabled={s.isGenerating}
               onChange={(e) => s.setEnableThinking(e.target.checked)}
-              className="h-3.5 w-3.5 accent-mean-500"
+              className="h-4 w-4 accent-mean-500"
             />
-            <Brain className="h-3 w-3 text-mean-300" />
+            <Brain className="h-3 w-3 text-mean-300" aria-hidden="true" />
             <span title={t('ai.form.reasoningHint')}>{t('ai.form.reasoning')}</span>
           </label>
 
@@ -359,16 +359,16 @@ export function AiPromptForm() {
         {baseMap === 'us_states' && (
           <fieldset className="border border-ink-700 bg-ink-900 p-2">
             <legend className="flex items-center gap-1 px-1 text-[10px] font-bold tracking-[0.14em] text-warm-400 uppercase">
-              <Flag className="h-3 w-3 text-mean-300" />
+              <Flag className="h-3 w-3 text-mean-300" aria-hidden="true" />
               {t('ai.form.territoriesHeading')}
             </legend>
-            <label className="flex cursor-pointer items-center gap-1.5 text-[11px] text-paper-muted">
+            <label className="flex cursor-pointer items-center gap-1.5 py-1 text-[11px] text-paper-muted">
               <input
                 type="checkbox"
                 checked={usTerritories}
                 disabled={s.isGenerating}
                 onChange={(e) => updateDisplay({ showUsTerritories: e.target.checked })}
-                className="h-3.5 w-3.5 accent-mean-500"
+                className="h-4 w-4 accent-mean-500"
               />
               <span title={t('ai.form.territoriesHint')}>{t('ai.form.territories')}</span>
             </label>
@@ -378,18 +378,18 @@ export function AiPromptForm() {
         {(baseMap === 'world' || baseMap === 'europe') && (
           <fieldset className="border border-ink-700 bg-ink-900 p-2">
             <legend className="flex items-center gap-1 px-1 text-[10px] font-bold tracking-[0.14em] text-warm-400 uppercase">
-              <Flag className="h-3 w-3 text-mean-300" />
+              <Flag className="h-3 w-3 text-mean-300" aria-hidden="true" />
               {t('ai.form.breakUpHeading')}
             </legend>
             <div className="grid grid-cols-2 gap-x-2 gap-y-1 text-[11px]">
               {visibleBreakUpOptions.map(({ id, labelKey, hintKey, checked, onChange }) => (
-                <label key={id} className="flex cursor-pointer items-center gap-1.5 text-paper-muted">
+                <label key={id} className="flex cursor-pointer items-center gap-1.5 py-1 text-paper-muted">
                   <input
                     type="checkbox"
                     checked={checked}
                     disabled={s.isGenerating}
                     onChange={(e) => onChange(e.target.checked)}
-                    className="h-3.5 w-3.5 accent-mean-500"
+                    className="h-4 w-4 accent-mean-500"
                   />
                   <span title={t(hintKey)}>{t(labelKey)}</span>
                 </label>
@@ -409,7 +409,7 @@ export function AiPromptForm() {
             role="alert"
             className="flex items-start gap-2 border border-amber-500/40 bg-amber-500/10 p-2.5 text-[11px] text-amber-200"
           >
-            <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-400" />
+            <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-400" aria-hidden="true" />
             <span>
               {isCountyLevel
                 ? t('ai.errors.tooManyRegionsCounties', {
@@ -431,12 +431,12 @@ export function AiPromptForm() {
           >
             {s.isGenerating ? (
               <>
-                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
                 {t('ai.form.generating', { completed: s.completed, total: s.total })}
               </>
             ) : (
               <>
-                <Wand2 className="h-3.5 w-3.5" />
+                <Wand2 className="h-3.5 w-3.5" aria-hidden="true" />
                 {isCountyLevel
                   ? baseMap === 'us_counties'
                     ? t('ai.form.generateAllCounties')
@@ -496,7 +496,7 @@ export function AiPromptForm() {
               title={t('ai.form.stopHint')}
               className="btn btn-danger px-3 py-2"
             >
-              <Square className="h-3 w-3 fill-current" />
+              <Square className="h-3 w-3 fill-current" aria-hidden="true" />
               {t('common.stop')}
             </button>
           )}

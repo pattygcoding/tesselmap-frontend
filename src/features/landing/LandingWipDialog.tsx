@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef } from 'react';
 import { ArrowRight, Construction } from 'lucide-react';
 import { t } from '../../i18n';
+import { trapDialogTabKey } from '../../lib/dialogFocus';
 
 interface LandingWipDialogProps {
   open: boolean;
@@ -60,6 +61,7 @@ export function LandingWipDialog({ open, onClose, onOpenGallery }: LandingWipDia
       aria-modal="true"
       aria-labelledby={titleId}
       aria-describedby={welcomeId}
+      onKeyDown={(event) => trapDialogTabKey(event, dialogRef.current)}
       onCancel={(event) => {
         event.preventDefault();
         close();

@@ -10,6 +10,7 @@ const apiMocks = vi.hoisted(() => ({
   resendVerification: vi.fn(),
   updatePassword: vi.fn(),
   deleteAccount: vi.fn(),
+  syncProfile: vi.fn(),
 }));
 
 vi.mock('../features/auth/authApi', () => ({
@@ -31,6 +32,7 @@ const authMocks = vi.hoisted(() => {
     email: 'user@example.com',
     displayName: 'patty',
     emailVerified: true,
+    getIdToken: vi.fn(async () => 'id-token-1'),
   };
   return {
     user,
@@ -60,7 +62,6 @@ vi.mock('../lib/firebase', () => ({
 }));
 
 const REGISTER_PAYLOAD: RegisterAccountPayload = {
-  username: 'patty',
   password: 'Str0ng!Pass',
   firstName: 'Patty',
   lastName: 'Smith',
@@ -90,6 +91,8 @@ describe('auth store', () => {
     apiMocks.resendVerification.mockReset();
     apiMocks.updatePassword.mockReset();
     apiMocks.deleteAccount.mockReset();
+    apiMocks.syncProfile.mockReset();
+    apiMocks.syncProfile.mockResolvedValue(undefined);
     authMocks.customToken.mockReset();
     authMocks.popup.mockReset();
     authMocks.signOut.mockReset();
@@ -118,6 +121,8 @@ describe('auth store', () => {
     });
     expect(state.pendingAction).toBeNull();
     expect(state.errorKey).toBeNull();
+    // Signing in also syncs the server profile with the same handling for every provider.
+    await vi.waitFor(() => expect(apiMocks.syncProfile).toHaveBeenCalledWith('id-token-1'));
   });
 
   it('maps a backend credential failure to the actionable error key', async () => {
@@ -163,22 +168,35 @@ describe('auth store', () => {
     expect(authMocks.customToken).not.toHaveBeenCalled();
   });
 
-  it('surfaces a taken username from registration', async () => {
-    apiMocks.register.mockRejectedValue(new AuthApiError('USERNAME_TAKEN'));
+  it('surfaces an email that is already registered', async () => {
+    apiMocks.register.mockRejectedValue(new AuthApiError('EMAIL_IN_USE'));
 
     await useAuthStore.getState().createAccount(REGISTER_PAYLOAD);
 
-    expect(useAuthStore.getState().errorKey).toBe('auth.errors.usernameTaken');
+    expect(useAuthStore.getState().errorKey).toBe('auth.errors.emailInUse');
     expect(useAuthStore.getState().pendingAction).toBeNull();
   });
 
-  it('signs in with Google through the popup provider', async () => {
+  it('signs in with Google through the popup provider and syncs the server profile', async () => {
     authMocks.popup.mockResolvedValue({ user: authMocks.user });
 
     await useAuthStore.getState().signInWithGoogle();
 
     expect(useAuthStore.getState().session).toBe('signedIn');
     expect(useAuthStore.getState().user?.displayName).toBe('patty');
+    // Google sign-ins go through the same profile sync as email/password accounts.
+    await vi.waitFor(() => expect(apiMocks.syncProfile).toHaveBeenCalledWith('id-token-1'));
+  });
+
+  it('keeps the session when the best-effort profile sync fails', async () => {
+    apiMocks.syncProfile.mockRejectedValue(new AuthApiError('NETWORK'));
+    authMocks.popup.mockResolvedValue({ user: authMocks.user });
+
+    await useAuthStore.getState().signInWithGoogle();
+
+    expect(useAuthStore.getState().session).toBe('signedIn');
+    expect(useAuthStore.getState().errorKey).toBeNull();
+    await vi.waitFor(() => expect(apiMocks.syncProfile).toHaveBeenCalled());
   });
 
   it('records a password-reset notice without changing the session', async () => {

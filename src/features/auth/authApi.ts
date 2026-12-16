@@ -1,7 +1,6 @@
 import { getApiBaseUrl } from '../../lib/apiBase';
 
 export interface RegisterAccountPayload {
-  username: string;
   password: string;
   firstName: string;
   lastName: string;
@@ -53,7 +52,7 @@ function readErrorBody(payload: unknown): { code: string | null; lockedUntil: st
   };
 }
 
-async function requestAuth<T>(
+async function requestApi<T>(
   method: 'POST' | 'DELETE',
   path: string,
   body: unknown,
@@ -61,7 +60,7 @@ async function requestAuth<T>(
 ): Promise<T> {
   let response: Response;
   try {
-    response = await fetch(`${getApiBaseUrl()}/api/auth/${path}`, {
+    response = await fetch(`${getApiBaseUrl()}/api/${path}`, {
       method,
       headers: {
         'Content-Type': 'application/json',
@@ -78,6 +77,15 @@ async function requestAuth<T>(
     throw new AuthApiError(code, lockedUntil);
   }
   return payload as T;
+}
+
+function requestAuth<T>(
+  method: 'POST' | 'DELETE',
+  path: string,
+  body: unknown,
+  bearerToken?: string,
+): Promise<T> {
+  return requestApi<T>(method, `auth/${path}`, body, bearerToken);
 }
 
 export const authApi = {
@@ -102,5 +110,14 @@ export const authApi = {
   },
   deleteAccount(bearerToken: string, confirmUsername: string): Promise<AuthNoticeResult> {
     return requestAuth('DELETE', 'account', { confirmUsername }, bearerToken);
+  },
+  /**
+   * Syncs the signed-in account's server profile (`POST /api/users/bootstrap`) after any sign-in
+   * provider, so Google and email/password accounts go through the same data handling: the
+   * verified email is the username, the registry entry exists, and ADMIN_EMAILS accounts receive
+   * the admin plan category (highest plan, unlimited AI uses).
+   */
+  async syncProfile(bearerToken: string): Promise<void> {
+    await requestApi<unknown>('POST', 'users/bootstrap', {}, bearerToken);
   },
 };

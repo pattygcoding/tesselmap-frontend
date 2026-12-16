@@ -127,9 +127,9 @@ export function ColorGradientPicker({ value, onChange, onClose }: ColorGradientP
             onClick={onClose}
             aria-label={t('editor.colorPicker.close')}
             title={t('editor.colorPicker.close')}
-            className="btn btn-ghost p-0.5"
+            className="btn btn-ghost h-6 w-6 p-0"
           >
-            <X className="h-3 w-3" />
+            <X className="h-3 w-3" aria-hidden="true" />
           </button>
         </div>
       </div>
@@ -185,8 +185,7 @@ export function ColorGradientPicker({ value, onChange, onClose }: ColorGradientP
         aria-valuemax={360}
         aria-valuenow={Math.round(hsv.h)}
         aria-valuetext={t('editor.colorPicker.hueValue', { hue: Math.round(hsv.h), hex: currentHex })}
-        className="relative h-3 w-full touch-none cursor-pointer ring-1 ring-ink-600 focus-visible:ring-2 focus-visible:ring-mean-400 focus-visible:outline-none"
-        style={{ background: HUE_GRADIENT }}
+        className="relative h-6 w-full touch-none cursor-pointer focus-visible:ring-2 focus-visible:ring-mean-400 focus-visible:outline-none"
         onPointerDown={(e) => {
           e.preventDefault();
           e.currentTarget.setPointerCapture(e.pointerId);
@@ -206,6 +205,11 @@ export function ColorGradientPicker({ value, onChange, onClose }: ColorGradientP
         }}
         onKeyDown={onHueKeyDown}
       >
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-1/2 h-3 -translate-y-1/2 ring-1 ring-ink-600"
+          style={{ background: HUE_GRADIENT }}
+        />
         <span
           className="pointer-events-none absolute top-1/2 h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white shadow-[0_0_0_1px_rgba(11,15,25,0.9)]"
           style={{ left: hueCursorLeft }}
@@ -235,21 +239,29 @@ export function ColorGradientPicker({ value, onChange, onClose }: ColorGradientP
         <div className="space-y-1">
           <span className="micro-label block">{t('editor.colorPicker.recent')}</span>
           <div className="flex flex-wrap gap-1">
-            {recentColors.map((color) => (
-              <button
-                key={color}
-                type="button"
-                onClick={() => applyHsv(hexToHsv(color), true)}
-                aria-label={t('editor.legend.swatchAria', { color })}
-                title={color}
-                className={`h-4 w-4 transition hover:scale-110 ${
-                  currentHex === color
-                    ? 'ring-2 ring-paper ring-offset-1 ring-offset-ink-900'
-                    : 'ring-1 ring-ink-600'
-                }`}
-                style={{ backgroundColor: color }}
-              />
-            ))}
+            {recentColors.map((color) => {
+              const active = currentHex === color;
+              return (
+                <button
+                  key={color}
+                  type="button"
+                  onClick={() => applyHsv(hexToHsv(color), true)}
+                  aria-label={t('editor.legend.swatchAria', { color })}
+                  aria-pressed={active}
+                  title={color}
+                  className="inline-flex h-6 w-6 items-center justify-center"
+                >
+                  <span
+                    className={`h-4 w-4 transition-transform hover:scale-110 ${
+                      active
+                        ? 'ring-2 ring-paper ring-offset-1 ring-offset-ink-900'
+                        : 'ring-1 ring-ink-600'
+                    }`}
+                    style={{ backgroundColor: color }}
+                  />
+                </button>
+              );
+            })}
           </div>
         </div>
       )}

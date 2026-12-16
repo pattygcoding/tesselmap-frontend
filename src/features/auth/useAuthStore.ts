@@ -110,6 +110,31 @@ function activeAuth(): Auth | null {
 
 let authListenerStarted = false;
 
+const profileSyncInFlight = new Map<string, Promise<void>>();
+
+/**
+ * Best-effort server profile sync after any sign-in (Google popup, email/password, restored
+ * session). The backend creates or updates `users/{uid}` with the verified email as username,
+ * keeps the registry entry in step, and grants ADMIN_EMAILS accounts the admin plan category.
+ * A failed sync never invalidates the Firebase session.
+ */
+function syncAccountProfile(user: User): Promise<void> {
+  const existing = profileSyncInFlight.get(user.uid);
+  if (existing) return existing;
+  const task = (async () => {
+    try {
+      const token = await user.getIdToken();
+      await authApi.syncProfile(token);
+    } catch {
+      // Best-effort: the session stays valid and the next sign-in retries the sync.
+    } finally {
+      profileSyncInFlight.delete(user.uid);
+    }
+  })();
+  profileSyncInFlight.set(user.uid, task);
+  return task;
+}
+
 function initialize(): void {
   if (authListenerStarted) return;
   authListenerStarted = true;
@@ -140,6 +165,9 @@ function initialize(): void {
         pendingAction: null,
         errorKey: null,
       });
+      // Restored sessions (page reload) also sync the server profile, so Google sign-ins that
+      // predate a profile document get the same record as email/password accounts.
+      if (user) void syncAccountProfile(user);
     },
     (error) => {
       useAuthStore.setState({
@@ -167,6 +195,7 @@ async function signInWithEmail(usernameOrEmail: string, password: string): Promi
       pendingAction: null,
       errorKey: null,
     });
+    void syncAccountProfile(credential.user);
   } catch (error) {
     fail(error);
   }
@@ -202,6 +231,8 @@ async function signInWithGoogle(): Promise<void> {
       pendingAction: null,
       errorKey: null,
     });
+    // Google sign-ins go through the same server profile handling as email/password accounts.
+    void syncAccountProfile(credential.user);
   } catch (error) {
     fail(error);
   }

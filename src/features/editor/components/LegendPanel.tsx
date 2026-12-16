@@ -33,7 +33,7 @@ export function LegendPanel() {
           onClick={() => addCategory()}
           className="btn btn-primary px-2.5 py-1.5"
         >
-          <Plus className="h-3.5 w-3.5" />
+          <Plus className="h-3.5 w-3.5" aria-hidden="true" />
           {t('common.add')}
         </button>
       </div>

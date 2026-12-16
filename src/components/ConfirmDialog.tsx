@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, type RefObject } from 'react';
 import { AlertTriangle } from 'lucide-react';
 import { t } from '../i18n';
+import { trapDialogTabKey } from '../lib/dialogFocus';
 
 interface ConfirmDialogProps {
   open: boolean;
@@ -77,6 +78,7 @@ export function ConfirmDialog({
       aria-modal="true"
       aria-labelledby={titleId}
       aria-describedby={descriptionId}
+      onKeyDown={(event) => trapDialogTabKey(event, dialogRef.current)}
       onCancel={(event) => {
         event.preventDefault();
         onCancel();
@@ -95,7 +97,7 @@ export function ConfirmDialog({
                 : 'border-mean-500/40 bg-mean-500/10 text-mean-300'
             }`}
           >
-            <AlertTriangle className="h-4 w-4" />
+            <AlertTriangle className="h-4 w-4" aria-hidden="true" />
           </span>
           <div className="min-w-0">
             <h2 id={titleId} className="text-sm font-bold text-paper">

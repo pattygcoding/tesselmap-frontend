@@ -81,37 +81,49 @@ export function LegendCategoryRow({
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex flex-wrap items-center gap-1">
-          {PRESET_PALETTE.slice(0, 8).map((swatch) => (
-            <button
-              key={swatch}
-              type="button"
-              onClick={() => {
-                rememberColor(swatch);
-                onUpdate({ color: swatch });
-              }}
-              aria-label={t('editor.legend.swatchAria', { color: swatch })}
-              className={`h-3.5 w-3.5 transition hover:scale-110 ${
-                cat.color.toUpperCase() === swatch
-                  ? 'ring-2 ring-paper ring-offset-1 ring-offset-ink-900'
-                  : 'ring-1 ring-ink-600'
-              }`}
-              style={{ backgroundColor: swatch }}
-            />
-          ))}
+          {PRESET_PALETTE.slice(0, 8).map((swatch) => {
+            const active = cat.color.toUpperCase() === swatch;
+            return (
+              <button
+                key={swatch}
+                type="button"
+                onClick={() => {
+                  rememberColor(swatch);
+                  onUpdate({ color: swatch });
+                }}
+                aria-label={t('editor.legend.swatchAria', { color: swatch })}
+                aria-pressed={active}
+                className="inline-flex h-6 w-6 items-center justify-center"
+              >
+                <span
+                  className={`h-3.5 w-3.5 transition-transform hover:scale-110 ${
+                    active
+                      ? 'ring-2 ring-paper ring-offset-1 ring-offset-ink-900'
+                      : 'ring-1 ring-ink-600'
+                  }`}
+                  style={{ backgroundColor: swatch }}
+                />
+              </button>
+            );
+          })}
           <button
             type="button"
             onClick={togglePicker}
             aria-label={t('editor.colorPicker.open')}
             aria-expanded={pickerOpen}
             title={t('editor.colorPicker.open')}
-            className={`h-3.5 w-3.5 ring-1 transition hover:scale-110 ${
-              pickerOpen ? 'ring-2 ring-mean-300' : 'ring-ink-600'
-            }`}
-            style={{
-              background:
-                'conic-gradient(from 90deg, #FF0000, #FFFF00, #00FF00, #00FFFF, #0000FF, #FF00FF, #FF0000)',
-            }}
-          />
+            className="inline-flex h-6 w-6 items-center justify-center"
+          >
+            <span
+              className={`h-3.5 w-3.5 transition-transform hover:scale-110 ${
+                pickerOpen ? 'ring-2 ring-mean-300' : 'ring-1 ring-ink-600'
+              }`}
+              style={{
+                background:
+                  'conic-gradient(from 90deg, #FF0000, #FFFF00, #00FF00, #00FFFF, #0000FF, #FF00FF, #FF0000)',
+              }}
+            />
+          </button>
         </div>
 
         <div className="flex items-center gap-0.5">
@@ -120,26 +132,29 @@ export function LegendCategoryRow({
             disabled={index === 0}
             onClick={() => onMove(-1)}
             title={t('editor.legend.moveUp')}
-            className="btn btn-ghost p-1"
+            aria-label={t('editor.legend.moveUp')}
+            className="btn btn-ghost h-6 w-6 p-0"
           >
-            <ArrowUp className="h-3 w-3" />
+            <ArrowUp className="h-3 w-3" aria-hidden="true" />
           </button>
           <button
             type="button"
             disabled={index === total - 1}
             onClick={() => onMove(1)}
             title={t('editor.legend.moveDown')}
-            className="btn btn-ghost p-1"
+            aria-label={t('editor.legend.moveDown')}
+            className="btn btn-ghost h-6 w-6 p-0"
           >
-            <ArrowDown className="h-3 w-3" />
+            <ArrowDown className="h-3 w-3" aria-hidden="true" />
           </button>
           <button
             type="button"
             onClick={onDelete}
             title={t('editor.legend.delete')}
-            className="btn btn-ghost p-1 hover:bg-red-500/20 hover:text-red-300"
+            aria-label={t('editor.legend.delete')}
+            className="btn btn-ghost h-6 w-6 p-0 hover:bg-red-500/20 hover:text-red-300"
           >
-            <Trash2 className="h-3 w-3" />
+            <Trash2 className="h-3 w-3" aria-hidden="true" />
           </button>
         </div>
       </div>

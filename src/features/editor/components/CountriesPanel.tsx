@@ -64,12 +64,16 @@ export function CountriesPanel({ geometry, baseMap, onFocusRegion }: CountriesPa
 
       <div className="space-y-2">
         <div className="relative">
-          <Search className="pointer-events-none absolute top-1/2 left-2.5 h-3.5 w-3.5 -translate-y-1/2 text-warm-400" />
+          <Search
+            className="pointer-events-none absolute top-1/2 left-2.5 h-3.5 w-3.5 -translate-y-1/2 text-warm-400"
+            aria-hidden="true"
+          />
           <input
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={t('editor.countries.searchPlaceholder')}
+            aria-label={t('editor.countries.searchAria')}
             className="field py-1.5 pr-3 pl-8 text-xs"
           />
         </div>
@@ -94,7 +98,7 @@ export function CountriesPanel({ geometry, baseMap, onFocusRegion }: CountriesPa
               key={id}
               type="button"
               onClick={() => setFilterMode(id)}
-              className={`px-1 py-1 font-bold tracking-[0.06em] uppercase transition ${
+              className={`inline-flex min-h-6 items-center justify-center px-1 py-1 font-bold tracking-[0.06em] uppercase transition ${
                 filterMode === id
                   ? 'bg-mean-500/15 text-mean-200'
                   : 'text-warm-400 hover:text-paper'
@@ -141,9 +145,12 @@ export function CountriesPanel({ geometry, baseMap, onFocusRegion }: CountriesPa
                 />
                 <span className="truncate font-medium text-paper-dim">{item.name}</span>
                 {item.isMicrostate && (
-                  <Sparkles className="h-3 w-3 shrink-0 text-amber-400" aria-label={t('editor.countries.microstateAria')} />
+                  <>
+                    <Sparkles className="h-3 w-3 shrink-0 text-amber-400" aria-hidden="true" />
+                    <span className="sr-only">{t('editor.countries.microstateAria')}</span>
+                  </>
                 )}
-                <span className="ml-auto font-mono text-[10px] text-warm-500">{item.iso3}</span>
+                <span className="ml-auto font-mono text-[10px] text-warm-400">{item.iso3}</span>
               </button>
 
               {item.isMicrostate && (
@@ -154,9 +161,10 @@ export function CountriesPanel({ geometry, baseMap, onFocusRegion }: CountriesPa
                     onFocusRegion(item.iso3);
                   }}
                   title={t('editor.countries.zoomHint')}
-                  className="btn btn-ghost p-1 hover:text-mean-300"
+                  aria-label={t('editor.countries.zoomHint')}
+                  className="btn btn-ghost h-6 w-6 shrink-0 p-0 hover:text-mean-300"
                 >
-                  <Crosshair className="h-3.5 w-3.5" />
+                  <Crosshair className="h-3.5 w-3.5" aria-hidden="true" />
                 </button>
               )}
             </li>

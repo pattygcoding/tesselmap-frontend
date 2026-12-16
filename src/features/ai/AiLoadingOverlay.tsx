@@ -109,7 +109,7 @@ export function AiLoadingOverlay() {
         role="status"
         className="absolute top-16 end-4 z-30 flex max-w-[calc(100%-2rem)] items-center gap-2.5 border border-mean-500/40 bg-ink-950/95 px-3.5 py-2.5 text-xs text-paper-dim shadow-2xl backdrop-blur-md"
       >
-        <CheckCircle2 className="h-4 w-4 shrink-0 text-mean-300" />
+        <CheckCircle2 className="h-4 w-4 shrink-0 text-mean-300" aria-hidden="true" />
         <div>
           <p className="font-semibold text-paper">
             {t(readyKey, { completed: s.completed, total: s.total })}
@@ -122,9 +122,9 @@ export function AiLoadingOverlay() {
           type="button"
           onClick={s.dismissOverlay}
           aria-label={t('ai.loading.dismiss')}
-          className="btn btn-ghost p-1"
+          className="btn btn-ghost h-6 w-6 p-0"
         >
-          <X className="h-3.5 w-3.5" />
+          <X className="h-3.5 w-3.5" aria-hidden="true" />
         </button>
       </div>
     );
@@ -154,7 +154,7 @@ export function AiLoadingOverlay() {
     >
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <Loader2 className="h-4 w-4 animate-spin text-mean-300" />
+          <Loader2 className="h-4 w-4 animate-spin text-mean-300" aria-hidden="true" />
           <div>
             <p className="text-xs font-bold text-paper">{t('ai.loading.populatingLive')}</p>
             <p className="font-mono text-[10px] text-mean-200">{s.modelLabel}</p>
@@ -203,17 +203,17 @@ export function AiLoadingOverlay() {
         <button
           type="button"
           onClick={() => s.setDisplayMode('loading_screen')}
-          className="btn btn-outline px-2 py-1 text-[10px]"
+          className="btn btn-outline min-h-6 px-2 py-1 text-[10px]"
         >
-          <Layers className="h-3 w-3" />
+          <Layers className="h-3 w-3" aria-hidden="true" />
           {t('ai.loading.loadingScreen')}
         </button>
         <button
           type="button"
           onClick={s.cancelGeneration}
-          className="btn btn-danger px-2 py-1 text-[10px]"
+          className="btn btn-danger min-h-6 px-2 py-1 text-[10px]"
         >
-          <Square className="h-2.5 w-2.5 fill-current" />
+          <Square className="h-2.5 w-2.5 fill-current" aria-hidden="true" />
           {t('common.stop')}
         </button>
       </div>

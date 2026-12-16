@@ -5,6 +5,7 @@ import { MapImportButton } from '../../components/MapImportButton';
 import { MapImportErrorBanner } from '../../components/MapImportErrorBanner';
 import type { BaseMapId } from '../../lib/contract/mapContract';
 import { GALLERY_SECTIONS, type GalleryCardId } from '../../lib/gallerySections';
+import { usePageTitle } from '../../lib/usePageTitle';
 import { useAiGenerationStore } from '../ai/useAiGenerationStore';
 import { AuthControl } from '../auth/AuthControl';
 import { useMapEditorStore } from '../editor/store/useMapEditorStore';
@@ -71,6 +72,7 @@ export function MapGalleryPage({
   onOpenTerritories,
   onMapImported,
 }: MapGalleryPageProps) {
+  usePageTitle(t('pageTitles.gallery'));
   const [importError, setImportError] = useState<string | null>(null);
   const isGenerating = useAiGenerationStore((s) => s.isGenerating);
   // Typed record: every gallery card must have an open handler (enforced by the compiler).

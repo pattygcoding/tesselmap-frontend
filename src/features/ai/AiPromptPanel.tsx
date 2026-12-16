@@ -37,7 +37,7 @@ export function AiPromptPanel({ onSelectCountry }: AiPromptPanelProps) {
       <div className="flex items-center justify-between gap-2">
         <div>
           <h2 className="micro-label flex items-center gap-1.5">
-            <Sparkles className="h-3.5 w-3.5 text-mean-300" />
+            <Sparkles className="h-3.5 w-3.5 text-mean-300" aria-hidden="true" />
             {t('ai.panel.heading')}
           </h2>
           <p className="text-[11px] text-warm-400">
