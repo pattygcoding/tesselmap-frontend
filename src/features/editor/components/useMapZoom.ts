@@ -28,10 +28,13 @@ export function useMapZoom(
       .filter((event: Event) => {
         if (event.type === 'wheel') return true;
         if (event.type === 'dblclick') return false;
+        const target = event.target as Element | null;
+        // Touch: pan and pinch on the ocean; a touch that starts on a region paints instead.
+        if (event.type.startsWith('touch')) return !target?.hasAttribute('data-iso3');
         const m = event as MouseEvent;
         if (m.button === 1 || m.shiftKey || m.altKey) return true;
         if (m.button !== 0) return false;
-        return !(event.target as Element | null)?.hasAttribute('data-iso3');
+        return !target?.hasAttribute('data-iso3');
       })
       .on('zoom', (event) => setTransform(event.transform));
 

@@ -107,7 +107,7 @@ export function AiLoadingOverlay() {
     return (
       <div
         role="status"
-        className="absolute top-16 right-4 z-30 flex items-center gap-2.5 border border-mean-500/40 bg-ink-950/95 px-3.5 py-2.5 text-xs text-paper-dim shadow-2xl backdrop-blur-md"
+        className="absolute top-16 end-4 z-30 flex max-w-[calc(100%-2rem)] items-center gap-2.5 border border-mean-500/40 bg-ink-950/95 px-3.5 py-2.5 text-xs text-paper-dim shadow-2xl backdrop-blur-md"
       >
         <CheckCircle2 className="h-4 w-4 shrink-0 text-mean-300" />
         <div>
@@ -150,7 +150,7 @@ export function AiLoadingOverlay() {
     <div
       role="status"
       aria-live="polite"
-      className="absolute right-4 bottom-20 z-30 w-80 max-w-[calc(100%-2rem)] border border-mean-500/40 bg-ink-950/95 p-3.5 shadow-2xl backdrop-blur-md sm:top-4 sm:right-4 sm:bottom-auto"
+      className="absolute end-4 top-2 z-30 w-80 max-w-[calc(100%-1rem)] border border-mean-500/40 bg-ink-950/95 p-3.5 shadow-2xl backdrop-blur-md sm:top-4"
     >
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">

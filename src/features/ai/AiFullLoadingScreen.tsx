@@ -31,7 +31,7 @@ export function AiFullLoadingScreen({
     <div
       role="dialog"
       aria-label={t('ai.loading.dialogAria')}
-      className="absolute inset-0 z-30 flex items-center justify-center bg-ink-950/90 p-4 backdrop-blur-md"
+      className="fixed inset-0 z-40 flex items-start justify-center overflow-y-auto bg-ink-950/90 p-4 backdrop-blur-md sm:items-center"
     >
       <div className="w-full max-w-lg border border-ink-600 bg-ink-900 p-6 shadow-2xl">
         <div className="flex items-center justify-between gap-3">

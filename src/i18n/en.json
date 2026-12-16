@@ -1,10 +1,10 @@
 {
   "app": {
     "name": "TesselMapper",
-    "title": "TesselMapper — Interactive Choropleth Map Builder",
+    "title": "TesselMapper — Interactive AI-powered map builder",
     "description": "Build interactive choropleth maps: color countries or US states, customize legends, add region notes, and export high-resolution PNG and SVG.",
     "betaBadge": "World Beta",
-    "tagline": "Choropleth map builder",
+    "tagline": "AI-powered map builder",
     "versionLabel": "alpha {version}"
   },
   "auth": {
@@ -77,11 +77,11 @@
   },
   "landing": {
     "meta": {
-      "title": "TesselMapper: prompt-to-choropleth map builder",
+      "title": "TesselMapper: prompt-to-AI-powered map builder",
       "description": "Turn a topic into a categorized choropleth map. Refine regions by hand, then export PNG or SVG. World, country, county, and territory maps."
     },
     "topbar": {
-      "tagline": "Choropleth map builder",
+      "tagline": "AI-powered map builder",
       "link": "Open the map gallery"
     },
     "nav": {
@@ -541,7 +541,7 @@
     "percentWithSeconds": "{pct}% · {seconds}s"
   },
   "tabs": {
-    "prompt": "AI Prompt",
+    "prompt": "Prompt",
     "legend": "Legend",
     "countries": "Regions",
     "style": "Style"
@@ -855,7 +855,11 @@
       "clearConfirmBody": "Are you sure? This clears every region color and note on this map. You can undo it with Undo or Ctrl+Z.",
       "clearConfirmAction": "Clear regions",
       "clearConfirmCancel": "Keep regions",
-      "resetHint": "Reset map"
+      "resetHint": "Reset map",
+      "moreActions": "More actions",
+      "moreHeading": "Map actions",
+      "menuExportJson": "Export JSON",
+      "menuExportSvg": "Export SVG"
     },
     "style": {
       "labelsHeading": "Map Labels",

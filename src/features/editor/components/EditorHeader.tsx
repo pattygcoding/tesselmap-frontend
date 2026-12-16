@@ -18,12 +18,14 @@ import { ClearMapConfirmDialog } from '../../../components/ConfirmDialog';
 import { MapImportButton } from '../../../components/MapImportButton';
 import { AuthControl } from '../../auth/AuthControl';
 import type { WorldGeometryBundle } from '../../../geo/useWorldGeometry';
+import type { CanonicalMapDocument } from '../../../lib/contract/mapContract';
 import { countyMapForBaseMap } from '../../../geo/usCounties';
 import { downloadMapJson } from '../../../lib/mapFile';
 import { useAiGenerationStore } from '../../ai/useAiGenerationStore';
 import { composeExportSvg } from '../export/composeExportSvg';
 import { downloadSvgString, exportSvgAsPng, slugifyFilename } from '../export/downloadExport';
 import { useMapEditorStore, type EditorTool } from '../store/useMapEditorStore';
+import { EditorHeaderMenu } from './EditorHeaderMenu';
 import { t, type MessageKey } from '../../../i18n';
 
 interface EditorHeaderProps {
@@ -50,6 +52,9 @@ export function EditorHeader({
   const [exporting, setExporting] = useState(false);
   const [confirmingClear, setConfirmingClear] = useState(false);
   const undoButtonRef = useRef<HTMLButtonElement | null>(null);
+  const menuTriggerRef = useRef<HTMLButtonElement | null>(null);
+  const clearReturnFocusRef = useRef<HTMLElement | null>(null);
+  const clearFromMenuRef = useRef(false);
 
   const doc = useMapEditorStore((s) => s.doc);
   const activeTool = useMapEditorStore((s) => s.activeTool);
@@ -142,139 +147,213 @@ export function EditorHeader({
     downloadMapJson(doc, slugifyFilename(doc.title || fallback));
   };
 
-  return (
-    <header className="flex flex-wrap items-center justify-between gap-2 border-b border-ink-700 bg-ink-950 px-4 py-2.5">
-      <div className="flex items-center gap-2.5">
-        <button
-          type="button"
-          onClick={onBackToMaps}
-          aria-label={t('editor.header.backToMaps')}
-          title={t('editor.header.backToMaps')}
-          className="btn btn-outline h-8 w-8 p-0"
-        >
-          <ArrowLeft className="h-4 w-4" />
-        </button>
-        <AppBrand
-          subtitle={t('editor.header.paintedCount', { count: paintedCount })}
-          onOpenHome={onOpenHome}
-        />
-      </div>
+  const onImported = (imported: CanonicalMapDocument) => {
+    useMapEditorStore.getState().importDocument(imported);
+    useAiGenerationStore.getState().resetGenerationState();
+    onImportError(null);
+  };
 
-      <div className="flex flex-wrap items-center gap-2">
-        {onOpenPrompt && (
+  const openClearDialog = (returnFocus: HTMLElement | null, fromMenu = false) => {
+    clearReturnFocusRef.current = returnFocus;
+    clearFromMenuRef.current = fromMenu;
+    setConfirmingClear(true);
+  };
+
+  const renderTools = (className: string) => (
+    <div className={`flex items-center border border-ink-700 bg-ink-900 p-0.5 ${className}`}>
+      {TOOLS.map(({ id, labelKey, icon: Icon }) => (
+        <button
+          key={id}
+          type="button"
+          onClick={() => setActiveTool(id)}
+          aria-pressed={activeTool === id}
+          className={`inline-flex h-9 flex-1 items-center justify-center gap-1.5 px-1.5 text-[11px] font-semibold tracking-[0.06em] uppercase transition lg:h-7 lg:flex-none lg:px-2.5 ${
+            activeTool === id
+              ? 'bg-mean-500 text-white'
+              : 'text-warm-400 hover:bg-ink-850 hover:text-paper'
+          }`}
+        >
+          <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+          {t(labelKey)}
+        </button>
+      ))}
+    </div>
+  );
+
+  const renderHistory = (undoRef?: React.RefObject<HTMLButtonElement | null>) => (
+    <div className="flex items-center border border-ink-700 bg-ink-900 p-0.5">
+      <button
+        ref={undoRef}
+        type="button"
+        disabled={!canUndo}
+        onClick={undo}
+        title={t('editor.header.undoHint')}
+        aria-label={t('editor.header.undoHint')}
+        className="btn btn-ghost h-9 w-9 p-0 lg:h-7 lg:w-7"
+      >
+        <Undo2 className="h-3.5 w-3.5" aria-hidden="true" />
+      </button>
+      <button
+        type="button"
+        disabled={!canRedo}
+        onClick={redo}
+        title={t('editor.header.redoHint')}
+        aria-label={t('editor.header.redoHint')}
+        className="btn btn-ghost h-9 w-9 p-0 lg:h-7 lg:w-7"
+      >
+        <Redo2 className="h-3.5 w-3.5" aria-hidden="true" />
+      </button>
+    </div>
+  );
+
+  return (
+    <header className="shrink-0 border-b border-ink-700 bg-ink-950">
+      <div className="flex items-center gap-2 px-3 py-2 sm:px-4 lg:flex-wrap lg:justify-between lg:gap-2 lg:py-2.5">
+        <div className="flex min-w-0 flex-1 items-center gap-2.5 lg:flex-none">
           <button
             type="button"
-            onClick={onOpenPrompt}
-            className="btn btn-outline h-8 border-mean-500/40 bg-mean-500/10 px-2.5 py-0 text-mean-200 hover:border-mean-500/60 hover:bg-mean-500/20 hover:text-mean-100"
+            onClick={onBackToMaps}
+            aria-label={t('editor.header.backToMaps')}
+            title={t('editor.header.backToMaps')}
+            className="btn btn-outline h-8 w-8 shrink-0 p-0"
           >
-            {isGenerating ? (
-              <>
-                <Loader2 className="h-3.5 w-3.5 animate-spin text-mean-300" />
-                <span>
-                  {t('editor.header.aiProgress', { completed: aiCompleted, total: aiTotal })}
-                </span>
-              </>
-            ) : (
-              <>
-                <Sparkles className="h-3.5 w-3.5 text-mean-300" />
-                <span>{t('editor.header.aiPrompt')}</span>
-              </>
-            )}
+            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           </button>
-        )}
+          <AppBrand
+            subtitle={t('editor.header.paintedCount', { count: paintedCount })}
+            subtitleClassName="hidden sm:block"
+            onOpenHome={onOpenHome}
+          />
+        </div>
 
-        <div className="flex items-center border border-ink-700 bg-ink-900 p-0.5">
-          {TOOLS.map(({ id, labelKey, icon: Icon }) => (
+        {/* Desktop toolbar */}
+        <div className="hidden items-center gap-2 lg:flex lg:flex-wrap">
+          {onOpenPrompt && (
             <button
-              key={id}
               type="button"
-              onClick={() => setActiveTool(id)}
-              aria-pressed={activeTool === id}
-              className={`inline-flex h-7 items-center gap-1.5 px-2.5 py-0 text-[11px] font-semibold tracking-[0.06em] uppercase transition ${
-                activeTool === id
-                  ? 'bg-mean-500 text-white'
-                  : 'text-warm-400 hover:bg-ink-850 hover:text-paper'
-              }`}
+              onClick={onOpenPrompt}
+              className="btn btn-outline h-8 border-mean-500/40 bg-mean-500/10 px-2.5 py-0 text-mean-200 hover:border-mean-500/60 hover:bg-mean-500/20 hover:text-mean-100"
             >
-              <Icon className="h-3.5 w-3.5" />
-              {t(labelKey)}
+              {isGenerating ? (
+                <>
+                  <Loader2 className="h-3.5 w-3.5 animate-spin text-mean-300" aria-hidden="true" />
+                  <span>
+                    {t('editor.header.aiProgress', { completed: aiCompleted, total: aiTotal })}
+                  </span>
+                </>
+              ) : (
+                <>
+                  <Sparkles className="h-3.5 w-3.5 text-mean-300" aria-hidden="true" />
+                  <span>{t('editor.header.aiPrompt')}</span>
+                </>
+              )}
             </button>
-          ))}
+          )}
+
+          {renderTools('')}
+          {renderHistory(undoButtonRef)}
+
+          <button
+            type="button"
+            disabled={paintedCount === 0}
+            onClick={() => openClearDialog(undoButtonRef.current)}
+            title={t('editor.header.clearHint')}
+            aria-label={t('editor.header.clearHint')}
+            className="btn btn-outline h-8 px-2.5 py-0 font-medium hover:border-red-500/40 hover:text-red-300"
+          >
+            <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+            <span className="hidden sm:inline">{t('common.clear')}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={resetMap}
+            title={t('editor.header.resetHint')}
+            aria-label={t('editor.header.resetHint')}
+            className="btn btn-outline h-8 w-8 p-0"
+          >
+            <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+          </button>
+
+          <div className="h-5 w-px bg-ink-700" />
+
+          <button
+            type="button"
+            disabled={isGenerating}
+            onClick={onSaveJson}
+            title={t('maps.import.exportHint')}
+            aria-label={t('maps.import.exportHint')}
+            className="btn btn-outline h-8 px-2.5 py-0 font-medium"
+          >
+            <FileJson className="h-3.5 w-3.5" aria-hidden="true" />
+            <span className="hidden sm:inline">{t('maps.import.export')}</span>
+          </button>
+          <MapImportButton
+            expectedBaseMap={doc.baseMap}
+            disabled={isGenerating}
+            label={t('maps.import.importShort')}
+            onImported={onImported}
+            onError={onImportError}
+          />
+
+          <button
+            type="button"
+            disabled={!geometry || exporting}
+            onClick={onPng}
+            className="btn btn-primary h-8 px-3 py-0"
+          >
+            <Download className="h-3.5 w-3.5" aria-hidden="true" />
+            {exporting ? t('common.exporting') : t('common.png')}
+          </button>
+          <button
+            type="button"
+            disabled={!geometry}
+            onClick={onSvg}
+            className="btn btn-outline h-8 px-2.5 py-0 font-medium"
+          >
+            {t('common.svg')}
+          </button>
+          <AuthControl />
         </div>
 
-        <div className="flex items-center border border-ink-700 bg-ink-900 p-0.5">
-          <button ref={undoButtonRef} type="button" disabled={!canUndo} onClick={undo} title={t('editor.header.undoHint')} className="btn btn-ghost h-7 w-7 p-0">
-            <Undo2 className="h-3.5 w-3.5" />
+        {/* Mobile primary actions */}
+        <div className="ms-auto flex shrink-0 items-center gap-1.5 lg:hidden">
+          <AuthControl />
+          <button
+            type="button"
+            disabled={!geometry || exporting}
+            onClick={onPng}
+            className="btn btn-primary h-8 px-3 py-0"
+          >
+            <Download className="h-3.5 w-3.5" aria-hidden="true" />
+            {exporting ? t('common.exporting') : t('common.png')}
           </button>
-          <button type="button" disabled={!canRedo} onClick={redo} title={t('editor.header.redoHint')} className="btn btn-ghost h-7 w-7 p-0">
-            <Redo2 className="h-3.5 w-3.5" />
-          </button>
+          <EditorHeaderMenu
+            triggerRef={menuTriggerRef}
+            paintedCount={paintedCount}
+            disabled={isGenerating}
+            svgDisabled={!geometry}
+            onClear={() => openClearDialog(menuTriggerRef.current, true)}
+            onReset={resetMap}
+            onExportJson={onSaveJson}
+            onExportSvg={onSvg}
+            onImported={onImported}
+            onImportError={onImportError}
+            expectedBaseMap={doc.baseMap}
+          />
         </div>
+      </div>
 
-        <button
-          type="button"
-          disabled={paintedCount === 0}
-          onClick={() => setConfirmingClear(true)}
-          title={t('editor.header.clearHint')}
-          aria-label={t('editor.header.clearHint')}
-          className="btn btn-outline h-8 px-2.5 py-0 font-medium hover:border-red-500/40 hover:text-red-300"
-        >
-          <Trash2 className="h-3.5 w-3.5" />
-          <span className="hidden sm:inline">{t('common.clear')}</span>
-        </button>
-
-        <button type="button" onClick={resetMap} title={t('editor.header.resetHint')} className="btn btn-outline h-8 w-8 p-0">
-          <RotateCcw className="h-3.5 w-3.5" />
-        </button>
-
-        <div className="h-5 w-px bg-ink-700" />
-
-        <button
-          type="button"
-          disabled={isGenerating}
-          onClick={onSaveJson}
-          title={t('maps.import.exportHint')}
-          aria-label={t('maps.import.exportHint')}
-          className="btn btn-outline h-8 px-2.5 py-0 font-medium"
-        >
-          <FileJson className="h-3.5 w-3.5" />
-          <span className="hidden sm:inline">{t('maps.import.export')}</span>
-        </button>
-        <MapImportButton
-          expectedBaseMap={doc.baseMap}
-          disabled={isGenerating}
-          label={t('maps.import.importShort')}
-          onImported={(imported) => {
-            useMapEditorStore.getState().importDocument(imported);
-            useAiGenerationStore.getState().resetGenerationState();
-            onImportError(null);
-          }}
-          onError={onImportError}
-        />
-
-        <button
-          type="button"
-          disabled={!geometry || exporting}
-          onClick={onPng}
-          className="btn btn-primary h-8 px-3 py-0"
-        >
-          <Download className="h-3.5 w-3.5" />
-          {exporting ? t('common.exporting') : t('common.png')}
-        </button>
-        <button
-          type="button"
-          disabled={!geometry}
-          onClick={onSvg}
-          className="btn btn-outline h-8 px-2.5 py-0 font-medium"
-        >
-          {t('common.svg')}
-        </button>
-        <AuthControl />
+      {/* Mobile toolbar: tools and history stay one tap away without a third header row. */}
+      <div className="flex items-center gap-1.5 border-t border-ink-800 px-3 py-1.5 lg:hidden">
+        {renderTools('flex-1')}
+        {renderHistory()}
       </div>
 
       <ClearMapConfirmDialog
         open={confirmingClear}
-        returnFocusAfterConfirmRef={undoButtonRef}
+        returnFocusAfterConfirmRef={clearReturnFocusRef}
+        returnFocusOnCloseRef={clearFromMenuRef.current ? clearReturnFocusRef : undefined}
         onCancel={() => setConfirmingClear(false)}
         onConfirm={() => {
           clearAllRegions();

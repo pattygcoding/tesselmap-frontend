@@ -1,5 +1,5 @@
 import { useLayoutEffect, useCallback, useEffect, useState } from 'react';
-import { Globe, Layers, SlidersHorizontal, Sparkles } from 'lucide-react';
+import { Globe, Layers, Loader2, SlidersHorizontal, Sparkles } from 'lucide-react';
 import { useWorldGeometry } from '../../geo/useWorldGeometry';
 import type { BaseMapId } from '../../lib/contract/mapContract';
 import { AppFooter } from '../../components/AppFooter';
@@ -12,6 +12,7 @@ import { CountriesPanel } from './components/CountriesPanel';
 import { StylePanel } from './components/StylePanel';
 import { AiPromptPanel } from '../ai/AiPromptPanel';
 import { AiLoadingOverlay } from '../ai/AiLoadingOverlay';
+import { useAiGenerationStore } from '../ai/useAiGenerationStore';
 import type { FocusRequest } from './components/useMapZoom';
 import { t, type MessageKey } from '../../i18n';
 
@@ -74,6 +75,7 @@ function EditorWorkspace({ mapType, onBackToMaps, onOpenHome }: EditorWorkspaceP
   const showUsTerritories = useMapEditorStore((s) => s.doc.display.showUsTerritories);
   const undo = useMapEditorStore((s) => s.undo);
   const redo = useMapEditorStore((s) => s.redo);
+  const aiGenerating = useAiGenerationStore((s) => s.isGenerating);
 
   const { geometry, loading, error } = useWorldGeometry(
     projection,
@@ -137,23 +139,45 @@ function EditorWorkspace({ mapType, onBackToMaps, onOpenHome }: EditorWorkspaceP
         />
       )}
 
-      <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
-        {/* Left Sidebar: AI Prompt / Legend / Countries & Microstates / Map Style */}
-        <aside className="flex max-h-[56vh] w-full shrink-0 flex-col border-b border-ink-700 bg-ink-900 lg:max-h-none lg:w-80 lg:border-r lg:border-b-0 xl:w-96">
-          <nav className="grid grid-cols-4 gap-1 border-b border-ink-700 bg-ink-950 p-1.5">
+      <div className="flex min-h-0 flex-1 flex-col sm:landscape:flex-row lg:flex-row">
+        {/* Map viewport: first on mobile so the map is the focus, right of the sidebar on desktop. */}
+        <main className="relative order-1 flex w-full shrink-0 flex-col sm:landscape:order-2 sm:landscape:min-h-0 sm:landscape:flex-1 lg:order-2 lg:min-h-0 lg:flex-1">
+          <div className="relative flex aspect-[15/8] max-h-[46dvh] w-full flex-col border-b border-ink-700 sm:landscape:aspect-auto sm:landscape:max-h-none sm:landscape:flex-1 sm:landscape:border-b-0 lg:aspect-auto lg:max-h-none lg:flex-1 lg:border-b-0">
+            {loading && (
+              <div className="flex flex-1 items-center justify-center text-sm text-warm-400">
+                {t('common.loadingGeometry')}
+              </div>
+            )}
+            {error && (
+              <div className="flex flex-1 items-center justify-center p-6 text-sm text-red-300">
+                {error}
+              </div>
+            )}
+            {geometry && <MapCanvas geometry={geometry} focusRequest={focusRequest} />}
+            <AiLoadingOverlay />
+          </div>
+        </main>
+
+        {/* Controls: below the map on mobile, left sidebar on desktop. */}
+        <aside className="order-2 flex min-h-0 w-full flex-1 flex-col bg-ink-900 sm:landscape:order-1 sm:landscape:w-80 sm:landscape:flex-none sm:landscape:border-e sm:landscape:border-ink-700 lg:order-1 lg:w-80 lg:flex-none lg:border-e lg:border-ink-700 xl:w-96">
+          <nav className="grid shrink-0 grid-cols-4 gap-1 border-b border-ink-700 bg-ink-950 p-1.5">
             {TABS.map(({ id, labelKey, icon: Icon }) => (
               <button
                 key={id}
                 type="button"
                 onClick={() => setActiveTab(id)}
                 aria-pressed={activeTab === id}
-                className={`inline-flex items-center justify-center gap-1 border px-1 py-2 text-[10px] font-bold tracking-[0.06em] uppercase transition ${
+                className={`inline-flex items-center justify-center gap-0.5 border px-0.5 py-2.5 text-[10px] font-bold tracking-[0.06em] uppercase transition lg:gap-1 lg:px-0.5 lg:py-2 ${
                   activeTab === id
                     ? 'border-mean-500/50 bg-mean-500/15 text-mean-200'
                     : 'border-transparent text-warm-400 hover:bg-ink-850 hover:text-paper'
                 }`}
               >
-                <Icon className="h-3.5 w-3.5 shrink-0" />
+                {id === 'prompt' && aiGenerating ? (
+                  <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin" aria-hidden="true" />
+                ) : (
+                  <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                )}
                 <span className="truncate">{t(labelKey)}</span>
               </button>
             ))}
@@ -172,22 +196,6 @@ function EditorWorkspace({ mapType, onBackToMaps, onOpenHome }: EditorWorkspaceP
             {activeTab === 'style' && <StylePanel />}
           </div>
         </aside>
-
-        {/* Main World Map Viewport */}
-        <main className="relative flex min-h-0 flex-1 flex-col">
-          {loading && (
-            <div className="flex flex-1 items-center justify-center text-sm text-warm-400">
-              {t('common.loadingGeometry')}
-            </div>
-          )}
-          {error && (
-            <div className="flex flex-1 items-center justify-center p-6 text-sm text-red-300">
-              {error}
-            </div>
-          )}
-          {geometry && <MapCanvas geometry={geometry} focusRequest={focusRequest} />}
-          <AiLoadingOverlay />
-        </main>
       </div>
 
       <AppFooter />

@@ -99,7 +99,7 @@ export function MapCanvas({ geometry, focusRequest }: MapCanvasProps) {
       <svg
         ref={svgRef}
         viewBox={`0 0 ${MAP_VIEWBOX_WIDTH} ${MAP_VIEWBOX_HEIGHT}`}
-        className="h-full w-full cursor-grab active:cursor-grabbing"
+        className="h-full w-full touch-none cursor-grab active:cursor-grabbing"
         role="img"
         aria-label={title || t('editor.map.canvasAria')}
       >
@@ -211,30 +211,33 @@ export function MapCanvas({ geometry, focusRequest }: MapCanvasProps) {
         )}
       </svg>
 
-      <div className="absolute right-4 bottom-4 z-10 flex flex-col gap-1 border border-ink-600 bg-ink-950/90 p-1 shadow-lg backdrop-blur-md">
+      <div className="absolute end-4 bottom-4 z-10 flex flex-col gap-1 border border-ink-600 bg-ink-950/90 p-1 shadow-lg backdrop-blur-md">
         <button
           type="button"
           onClick={() => zoomBy(1.45)}
           title={t('editor.map.zoomIn')}
-          className="btn btn-ghost p-1.5"
+          aria-label={t('editor.map.zoomIn')}
+          className="btn btn-ghost h-9 w-9 p-0 lg:h-7 lg:w-7"
         >
-          <Plus className="h-4 w-4" />
+          <Plus className="h-4 w-4" aria-hidden="true" />
         </button>
         <button
           type="button"
           onClick={() => zoomBy(1 / 1.45)}
           title={t('editor.map.zoomOut')}
-          className="btn btn-ghost p-1.5"
+          aria-label={t('editor.map.zoomOut')}
+          className="btn btn-ghost h-9 w-9 p-0 lg:h-7 lg:w-7"
         >
-          <Minus className="h-4 w-4" />
+          <Minus className="h-4 w-4" aria-hidden="true" />
         </button>
         <button
           type="button"
           onClick={resetView}
           title={t('editor.map.resetView')}
-          className="btn btn-ghost p-1.5"
+          aria-label={t('editor.map.resetView')}
+          className="btn btn-ghost h-9 w-9 p-0 lg:h-7 lg:w-7"
         >
-          <Crosshair className="h-4 w-4" />
+          <Crosshair className="h-4 w-4" aria-hidden="true" />
         </button>
       </div>
     </div>

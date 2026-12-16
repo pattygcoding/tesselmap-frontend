@@ -15,6 +15,11 @@ interface ConfirmDialogProps {
    * (e.g. Clear after the map is empty), so native focus restoration would fall to <body>.
    */
   returnFocusAfterConfirmRef?: RefObject<HTMLElement | null>;
+  /**
+   * Focus target after the dialog closes for any reason. Use when the trigger is removed
+   * while the dialog is open (e.g. an item inside a menu that closes on selection).
+   */
+  returnFocusOnCloseRef?: RefObject<HTMLElement | null>;
   onConfirm: () => void;
   onCancel: () => void;
 }
@@ -32,6 +37,7 @@ export function ConfirmDialog({
   cancelLabel,
   tone = 'default',
   returnFocusAfterConfirmRef,
+  returnFocusOnCloseRef,
   onConfirm,
   onCancel,
 }: ConfirmDialogProps) {
@@ -49,8 +55,9 @@ export function ConfirmDialog({
     } else if (!open && dialog.open) {
       dialog.close();
       if (confirmedRef.current) returnFocusAfterConfirmRef?.current?.focus();
+      else returnFocusOnCloseRef?.current?.focus();
     }
-  }, [open, returnFocusAfterConfirmRef]);
+  }, [open, returnFocusAfterConfirmRef, returnFocusOnCloseRef]);
 
   // Close only on unmount; closing in the effect cleanup above would skip the
   // confirm focus handoff because it runs before the state-change effect body.
@@ -129,11 +136,13 @@ export function ConfirmDialog({
 export function ClearMapConfirmDialog({
   open,
   returnFocusAfterConfirmRef,
+  returnFocusOnCloseRef,
   onConfirm,
   onCancel,
 }: {
   open: boolean;
   returnFocusAfterConfirmRef?: RefObject<HTMLElement | null>;
+  returnFocusOnCloseRef?: RefObject<HTMLElement | null>;
   onConfirm: () => void;
   onCancel: () => void;
 }) {
@@ -146,6 +155,7 @@ export function ClearMapConfirmDialog({
       confirmLabel={t('editor.header.clearConfirmAction')}
       cancelLabel={t('editor.header.clearConfirmCancel')}
       returnFocusAfterConfirmRef={returnFocusAfterConfirmRef}
+      returnFocusOnCloseRef={returnFocusOnCloseRef}
       onConfirm={onConfirm}
       onCancel={onCancel}
     />
