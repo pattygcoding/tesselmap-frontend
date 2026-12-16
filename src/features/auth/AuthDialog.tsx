@@ -10,6 +10,7 @@ import {
   Loader2,
   LogOut,
   MailWarning,
+  Trash2,
   X,
 } from 'lucide-react';
 import { t, type MessageKey } from '../../i18n';
@@ -35,6 +36,7 @@ function noticeMessage(notice: AuthNotice): string {
   if (notice.kind === 'passwordResetSent') return t('auth.passwordResetSent', { email: notice.email });
   if (notice.kind === 'verificationSent') return t('auth.verificationSent', { email: notice.email });
   if (notice.kind === 'passwordUpdated') return t('auth.passwordUpdated');
+  if (notice.kind === 'accountDeleted') return t('auth.accountDeleted');
   return t('auth.signedOutNotice');
 }
 
@@ -139,6 +141,7 @@ export function AuthDialog({ open, onClose }: AuthDialogProps) {
   const regPasswordId = useId();
   const currentPasswordId = useId();
   const newPasswordId = useId();
+  const confirmUsernameId = useId();
   const ageCheckboxId = useId();
   const termsCheckboxId = useId();
 
@@ -158,6 +161,7 @@ export function AuthDialog({ open, onClose }: AuthDialogProps) {
   const [honeypot, setHoneypot] = useState('');
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
+  const [confirmUsername, setConfirmUsername] = useState('');
   const [localErrorKey, setLocalErrorKey] = useState<MessageKey | null>(null);
 
   const initialized = useAuthStore((s) => s.initialized);
@@ -174,6 +178,7 @@ export function AuthDialog({ open, onClose }: AuthDialogProps) {
   const resendVerificationEmail = useAuthStore((s) => s.resendVerificationEmail);
   const sendVerificationEmail = useAuthStore((s) => s.sendVerificationEmail);
   const updatePassword = useAuthStore((s) => s.updatePassword);
+  const deleteAccount = useAuthStore((s) => s.deleteAccount);
   const signOut = useAuthStore((s) => s.signOut);
 
   const pending = pendingAction !== null;
@@ -209,6 +214,7 @@ export function AuthDialog({ open, onClose }: AuthDialogProps) {
       setRegPassword('');
       setCurrentPassword('');
       setNewPassword('');
+      setConfirmUsername('');
       setLocalErrorKey(null);
       return;
     }
@@ -336,6 +342,20 @@ export function AuthDialog({ open, onClose }: AuthDialogProps) {
       return;
     }
     void resendVerificationEmail(email.trim() || identifier.trim());
+  };
+
+  const submitDeleteAccount = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!available || pending) return;
+    setLocalErrorKey(null);
+    if (!confirmUsername.trim()) {
+      setLocalErrorKey('auth.errors.deleteAccountConfirmMismatch');
+      return;
+    }
+    await deleteAccount(confirmUsername);
+    if (useAuthStore.getState().notice?.kind === 'accountDeleted') {
+      setConfirmUsername('');
+    }
   };
 
   const title = !initialized
@@ -516,6 +536,41 @@ export function AuthDialog({ open, onClose }: AuthDialogProps) {
               )}
               {pendingAction === 'signOut' ? t('auth.signingOut') : t('auth.signOut')}
             </button>
+
+            <form
+              onSubmit={submitDeleteAccount}
+              aria-busy={pending}
+              className="space-y-3 border border-red-500/30 bg-red-500/5 p-3"
+            >
+              <div>
+                <p className="micro-label">{t('auth.deleteAccountTitle')}</p>
+                <p className="mt-1 text-xs leading-relaxed text-warm-400">{t('auth.deleteAccountHint')}</p>
+              </div>
+              <label htmlFor={confirmUsernameId} className="block">
+                <span className="micro-label block mb-1">{t('auth.deleteAccountConfirmLabel')}</span>
+                <input
+                  id={confirmUsernameId}
+                  type="text"
+                  required
+                  autoComplete="off"
+                  className="field"
+                  placeholder={t('auth.deleteAccountConfirmPlaceholder')}
+                  value={confirmUsername}
+                  onChange={(event) => setConfirmUsername(event.target.value)}
+                  disabled={pending}
+                />
+              </label>
+              <button type="submit" disabled={pending} className="btn btn-danger w-full py-2">
+                {pendingAction === 'accountDelete' ? (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                ) : (
+                  <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                )}
+                {pendingAction === 'accountDelete'
+                  ? t('auth.deletingAccount')
+                  : t('auth.deleteAccountAction')}
+              </button>
+            </form>
           </div>
         ) : (
           <form onSubmit={submit} aria-busy={pending} className="mt-5">

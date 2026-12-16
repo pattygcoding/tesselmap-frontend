@@ -71,6 +71,13 @@
     "updatePasswordAction": "Update password",
     "updatingPassword": "Updating password…",
     "passwordUpdated": "Password updated.",
+    "accountDeleted": "Account deleted.",
+    "deleteAccountTitle": "Delete account",
+    "deleteAccountHint": "This permanently removes your profile, credits, and username.",
+    "deleteAccountConfirmLabel": "Confirm your username",
+    "deleteAccountConfirmPlaceholder": "Your username",
+    "deleteAccountAction": "Delete account",
+    "deletingAccount": "Deleting account…",
     "initializing": "Checking sign-in configuration…",
     "unconfiguredTitle": "Sign-in is not configured",
     "unconfiguredBody": "Add VITE_FIREBASE_API_KEY, VITE_FIREBASE_AUTH_DOMAIN, VITE_FIREBASE_PROJECT_ID, and VITE_FIREBASE_APP_ID to tesselmapper-frontend/.env, then restart the dev server.",
@@ -111,6 +118,7 @@
       "currentPasswordRequired": "Enter your current password.",
       "newPasswordRequired": "Enter a new password.",
       "currentPasswordIncorrect": "Your current password is incorrect.",
+      "deleteAccountConfirmMismatch": "Type your username to confirm account deletion.",
       "generic": "Sign-in failed. Try again."
     }
   },
@@ -248,13 +256,13 @@
       "title": "Before you start",
       "description": "Short answers about accounts, AI pricing, and where maps are stored.",
       "q1": "Do I need an account?",
-      "a1": "No. TesselMapper runs in the browser and keeps each map draft in local storage.",
+      "a1": "No. TesselMapper runs in the browser and nothing is saved to an account.",
       "q2": "How will AI generation be priced?",
       "a2": "AI generation will be usage-based. The subscription details and the rate per run are not final, and nothing is charged during the beta.",
       "q3": "Which maps are included?",
       "a3": "All {count} gallery maps, from the world to a single country, plus county maps for all 50 states and 5 US territory maps.",
       "q4": "What happens to my map?",
-      "a4": "Drafts stay in this browser. Download a .tesselmapper.json file to move a map, or export a PNG or SVG to share it."
+      "a4": "Leaving a map resets it. Download a .tesselmapper.json file to keep a copy, or export a PNG or SVG to share it."
     },
     "cta": {
       "tag": "Start here",
@@ -286,7 +294,7 @@
       "welcome": "You are looking at an early public build. The editor works, but parts of the product are still moving.",
       "p1": "AI generation can be slow and can return categories you disagree with. Review every map before you export it.",
       "p2": "AI pricing is not final. Generation is planned to be part of a usage-based subscription, and nothing is charged today.",
-      "p3": "Drafts stay in this browser. Download a .tesselmapper.json file to keep a copy.",
+      "p3": "Leaving a map resets it. Download a .tesselmapper.json file to keep a copy.",
       "confirm": "Continue to TesselMapper",
       "gallery": "Open the map gallery"
     }

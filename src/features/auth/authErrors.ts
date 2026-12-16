@@ -47,6 +47,8 @@ const AUTH_ERROR_KEYS: ReadonlyMap<string, MessageKey> = new Map<string, Message
   ['CURRENT_PASSWORD_REQUIRED', 'auth.errors.currentPasswordRequired'],
   ['NEW_PASSWORD_REQUIRED', 'auth.errors.newPasswordRequired'],
   ['CURRENT_PASSWORD_INCORRECT', 'auth.errors.currentPasswordIncorrect'],
+  ['USERNAME_CONFIRMATION_REQUIRED', 'auth.errors.deleteAccountConfirmMismatch'],
+  ['USERNAME_CONFIRMATION_FAILED', 'auth.errors.deleteAccountConfirmMismatch'],
   ['AUTH_NOT_CONFIGURED', 'auth.errors.notConfigured'],
   ['NETWORK', 'auth.errors.network'],
 ]);

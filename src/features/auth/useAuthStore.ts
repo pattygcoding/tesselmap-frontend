@@ -26,6 +26,7 @@ export type AuthNotice =
   | { kind: 'passwordResetSent'; email: string }
   | { kind: 'verificationSent'; email: string }
   | { kind: 'passwordUpdated' }
+  | { kind: 'accountDeleted' }
   | { kind: 'signedOut' };
 
 export type AuthPendingAction =
@@ -35,6 +36,7 @@ export type AuthPendingAction =
   | 'passwordReset'
   | 'verificationEmail'
   | 'passwordUpdate'
+  | 'accountDelete'
   | 'signOut'
   | null;
 
@@ -54,6 +56,7 @@ export interface AuthStoreState {
   resendVerificationEmail: (email: string) => Promise<void>;
   sendVerificationEmail: () => Promise<void>;
   updatePassword: (currentPassword: string, newPassword: string) => Promise<void>;
+  deleteAccount: (confirmUsername: string) => Promise<void>;
   signOut: () => Promise<void>;
   clearFeedback: () => void;
 }
@@ -281,6 +284,31 @@ async function updatePassword(currentPassword: string, newPassword: string): Pro
   }
 }
 
+async function deleteAccount(confirmUsername: string): Promise<void> {
+  const auth = activeAuth();
+  if (!auth) return;
+  const current = auth.currentUser;
+  if (!current) {
+    useAuthStore.setState({ pendingAction: null, errorKey: 'auth.errors.sessionInvalid' });
+    return;
+  }
+  begin('accountDelete');
+  try {
+    const token = await current.getIdToken();
+    await authApi.deleteAccount(token, confirmUsername);
+    await firebaseSignOut(auth);
+    useAuthStore.setState({
+      session: 'signedOut',
+      user: null,
+      pendingAction: null,
+      errorKey: null,
+      notice: { kind: 'accountDeleted' },
+    });
+  } catch (error) {
+    fail(error);
+  }
+}
+
 async function signOut(): Promise<void> {
   const auth = activeAuth();
   if (!auth) return;
@@ -319,6 +347,7 @@ export const useAuthStore = create<AuthStoreState>(() => ({
   resendVerificationEmail,
   sendVerificationEmail,
   updatePassword,
+  deleteAccount,
   signOut,
   clearFeedback,
 }));

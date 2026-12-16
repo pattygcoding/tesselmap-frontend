@@ -110,5 +110,7 @@ notes all round-trip.
 9. **Limits.** The UI refuses files larger than 2 MB. Invalid JSON, unknown versions, missing map
    types, and invalid top-level shapes get an inline error banner.
 
-Imported maps are saved to the corresponding `localStorage` draft (`world`, `us_states`, or
-`europe`) and replace the current undo/redo history. The other map types' drafts are untouched.
+Imported maps replace the current map and its undo/redo history. Maps are session-only: nothing
+about a map's colors is written to `localStorage`, and leaving an editor (for the gallery, the
+landing page, or another map) resets the canvas to that map type's defaults. A file imported from a
+gallery is the one exception: the editor adopts it once on open.

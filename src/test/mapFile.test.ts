@@ -1,9 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { CanonicalMapDocument } from '../lib/contract/mapContract';
-import {
-  createDefaultMapDocument,
-  loadSavedDocument,
-} from '../features/editor/store/mapDefaults';
+import { createDefaultMapDocument } from '../features/editor/store/mapDefaults';
 import { useMapEditorStore } from '../features/editor/store/useMapEditorStore';
 import {
   mapDocumentToJson,
@@ -392,7 +389,7 @@ describe('editor import action', () => {
     });
   });
 
-  it('takes over the imported map type, persists it, and clears undo history', () => {
+  it('takes over the imported map type, clears undo history, and writes nothing to localStorage', () => {
     useMapEditorStore.getState().paintRegionWithCategory('FRA', 'cat_1');
     const imported = parseMapFileJson(
       '{"tm":1,"m":"us_states","t":"Imported States","r":{"CA":[1,"West"]}}',
@@ -408,10 +405,28 @@ describe('editor import action', () => {
     expect(state.activeCategoryId).toBe('cat_1');
     expect(state.selectedRegionId).toBeNull();
     expect(state.aiRunBaseline).toBeNull();
+    expect(state.pendingImportBaseMap).toBeNull();
 
-    // The imported map is saved to the US draft; the world draft is untouched.
-    expect(loadSavedDocument('us_states').title).toBe('Imported States');
-    expect(loadSavedDocument('us_states').regions.CA).toBeTruthy();
-    expect(loadSavedDocument('world').regions.FRA).toBeTruthy();
+    // Maps are session-only: the imported map is never written to localStorage.
+    expect(window.localStorage.length).toBe(0);
+  });
+
+  it('adopts a gallery-staged import once on editor entry, then resets on the next visit', () => {
+    const imported = parseMapFileJson(
+      '{"tm":1,"m":"us_states","t":"Staged States","r":{"CA":[1,"West"]}}',
+    );
+
+    useMapEditorStore.getState().stageImportedDocument(imported);
+    expect(useMapEditorStore.getState().pendingImportBaseMap).toBe('us_states');
+
+    useMapEditorStore.getState().startEditorSession('us_states');
+    expect(useMapEditorStore.getState().doc.title).toBe('Staged States');
+    expect(useMapEditorStore.getState().doc.regions.CA).toBeTruthy();
+    expect(useMapEditorStore.getState().pendingImportBaseMap).toBeNull();
+
+    // Leaving the editor and coming back resets to the default map.
+    useMapEditorStore.getState().startEditorSession('us_states');
+    expect(useMapEditorStore.getState().doc.regions).toEqual({});
+    expect(useMapEditorStore.getState().doc.title).toBe('Untitled United States Map');
   });
 });

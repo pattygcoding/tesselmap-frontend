@@ -53,11 +53,16 @@ function readErrorBody(payload: unknown): { code: string | null; lockedUntil: st
   };
 }
 
-async function postAuth<T>(path: string, body: unknown, bearerToken?: string): Promise<T> {
+async function requestAuth<T>(
+  method: 'POST' | 'DELETE',
+  path: string,
+  body: unknown,
+  bearerToken?: string,
+): Promise<T> {
   let response: Response;
   try {
     response = await fetch(`${getApiBaseUrl()}/api/auth/${path}`, {
-      method: 'POST',
+      method,
       headers: {
         'Content-Type': 'application/json',
         ...(bearerToken ? { Authorization: `Bearer ${bearerToken}` } : {}),
@@ -77,22 +82,25 @@ async function postAuth<T>(path: string, body: unknown, bearerToken?: string): P
 
 export const authApi = {
   register(payload: RegisterAccountPayload): Promise<AuthNoticeResult> {
-    return postAuth('register', payload);
+    return requestAuth('POST', 'register', payload);
   },
   login(usernameOrEmail: string, password: string): Promise<LoginResult> {
-    return postAuth('login', { usernameOrEmail, password });
+    return requestAuth('POST', 'login', { usernameOrEmail, password });
   },
   forgotPassword(email: string): Promise<AuthNoticeResult> {
-    return postAuth('forgot-password', { email });
+    return requestAuth('POST', 'forgot-password', { email });
   },
   resendVerification(email: string): Promise<AuthNoticeResult> {
-    return postAuth('resend-verification', { email });
+    return requestAuth('POST', 'resend-verification', { email });
   },
   updatePassword(
     bearerToken: string,
     currentPassword: string,
     newPassword: string,
   ): Promise<AuthNoticeResult> {
-    return postAuth('update-password', { currentPassword, newPassword }, bearerToken);
+    return requestAuth('POST', 'update-password', { currentPassword, newPassword }, bearerToken);
+  },
+  deleteAccount(bearerToken: string, confirmUsername: string): Promise<AuthNoticeResult> {
+    return requestAuth('DELETE', 'account', { confirmUsername }, bearerToken);
   },
 };

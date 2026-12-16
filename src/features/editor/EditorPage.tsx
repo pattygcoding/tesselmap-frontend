@@ -1,4 +1,4 @@
-import { useLayoutEffect, useCallback, useEffect, useState } from 'react';
+import { useLayoutEffect, useCallback, useEffect, useRef, useState } from 'react';
 import { Globe, Layers, Loader2, SlidersHorizontal, Sparkles } from 'lucide-react';
 import { useWorldGeometry } from '../../geo/useWorldGeometry';
 import type { BaseMapId } from '../../lib/contract/mapContract';
@@ -33,14 +33,18 @@ interface EditorPageProps {
 
 export function EditorPage({ mapType, onBackToMaps, onOpenHome }: EditorPageProps) {
   const docBaseMap = useMapEditorStore((s) => s.doc.baseMap);
+  const sessionRef = useRef<BaseMapId | null>(null);
 
-  // Switch to (and load) this map type's draft before paint, so the previous map type's
-  // geometry never flashes or gets fetched.
+  // Every editor visit starts from a fresh document for this map type: maps are not persisted
+  // locally, so leaving the editor and coming back resets the canvas. A document imported from a
+  // gallery is adopted once instead. The ref keeps React StrictMode's development-only double
+  // effect invocation from resetting the adopted map right after it loads. Runs before paint so
+  // stale geometry never flashes or loads.
   useLayoutEffect(() => {
-    if (docBaseMap !== mapType) {
-      useMapEditorStore.getState().loadMapDocument(mapType);
-    }
-  }, [docBaseMap, mapType]);
+    if (sessionRef.current === mapType) return;
+    sessionRef.current = mapType;
+    useMapEditorStore.getState().startEditorSession(mapType);
+  }, [mapType]);
 
   if (docBaseMap !== mapType) {
     return (

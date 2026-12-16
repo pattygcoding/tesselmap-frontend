@@ -10,10 +10,9 @@ import type {
 import type { SubdivisionFlags } from '../../../lib/subdivisions';
 import {
   HISTORY_LIMIT,
+  clearLegacyDraftStorage,
   createBlankMapDocument,
   createDefaultMapDocument,
-  loadSavedDocument,
-  persistDocument,
   pushHistory,
 } from './mapDefaults';
 import {
@@ -37,6 +36,8 @@ export interface MapEditorState {
   strokeSnapshot: CanonicalMapDocument | null;
   /** Snapshot captured when an AI run blanks the canvas; prevents duplicate undo entries. */
   aiRunBaseline: CanonicalMapDocument | null;
+  /** Base map of a document staged by a gallery import, adopted once on editor entry. */
+  pendingImportBaseMap: BaseMapId | null;
 
   setActiveTool: (tool: EditorTool) => void;
   setActiveCategoryId: (categoryId: string | null) => void;
@@ -67,10 +68,14 @@ export interface MapEditorState {
   clearAllRegions: () => void;
   resetMap: () => void;
   loadDocument: (doc: CanonicalMapDocument) => void;
-  /** Switches to another map type's saved draft (world vs. 50 states). */
+  /** Resets to a fresh default document for a map type; maps are never persisted locally. */
   loadMapDocument: (baseMap: BaseMapId) => void;
-  /** Replaces the current map with an imported document and persists it to its map draft. */
+  /** Called when an editor opens: adopts a staged gallery import once, else resets the map. */
+  startEditorSession: (baseMap: BaseMapId) => void;
+  /** Replaces the current map with an imported file and clears undo history (in-editor). */
   importDocument: (doc: CanonicalMapDocument) => void;
+  /** Stages an imported file from a gallery so the next editor visit adopts it once. */
+  stageImportedDocument: (doc: CanonicalMapDocument) => void;
   /** Blanks the canvas before an AI run paints into it. Undo returns to the pre-run map. */
   beginAiRun: (flags?: Partial<SubdivisionFlags>) => void;
   /** Clears the run baseline after a failure or cancellation so normal edits resume history. */
@@ -88,7 +93,9 @@ export interface MapEditorState {
   ) => void;
 }
 
-const initialDoc = loadSavedDocument();
+// Maps live only in memory: drop drafts saved by earlier builds and start from defaults.
+clearLegacyDraftStorage();
+const initialDoc = createDefaultMapDocument();
 
 export const useMapEditorStore = create<MapEditorState>((set, get) => {
   const commitDoc = (
@@ -96,7 +103,6 @@ export const useMapEditorStore = create<MapEditorState>((set, get) => {
     extra: Partial<MapEditorState> = {},
     recordHistory = true,
   ) => {
-    persistDocument(nextDoc);
     const state = get();
     set({
       doc: nextDoc,
@@ -115,6 +121,7 @@ export const useMapEditorStore = create<MapEditorState>((set, get) => {
     hoveredRegionId: null,
     strokeSnapshot: null,
     aiRunBaseline: null,
+    pendingImportBaseMap: null,
 
     setActiveTool: (tool) => set({ activeTool: tool }),
     setActiveCategoryId: (categoryId) =>
@@ -265,7 +272,6 @@ export const useMapEditorStore = create<MapEditorState>((set, get) => {
       const { past, doc, future, activeCategoryId } = get();
       if (past.length === 0) return;
       const previous = past[past.length - 1];
-      persistDocument(previous);
       set({
         doc: previous,
         past: past.slice(0, -1),
@@ -280,7 +286,6 @@ export const useMapEditorStore = create<MapEditorState>((set, get) => {
       const { past, doc, future, activeCategoryId } = get();
       if (future.length === 0) return;
       const next = future[0];
-      persistDocument(next);
       set({
         doc: next,
         past: pushHistory(past, doc),
@@ -305,12 +310,45 @@ export const useMapEditorStore = create<MapEditorState>((set, get) => {
       commitDoc(doc, { activeCategoryId: doc.legend[0]?.id ?? null, selectedRegionId: null }),
 
     loadMapDocument: (baseMap) => {
+      const fresh = createDefaultMapDocument(baseMap);
+      set({
+        doc: fresh,
+        pendingImportBaseMap: null,
+        past: [],
+        future: [],
+        activeTool: 'paint',
+        activeCategoryId: fresh.legend[0]?.id ?? null,
+        selectedRegionId: null,
+        hoveredRegionId: null,
+        strokeSnapshot: null,
+        aiRunBaseline: null,
+      });
+    },
+
+    startEditorSession: (baseMap) => {
       const state = get();
-      if (state.doc.baseMap === baseMap) return;
-      persistDocument(state.doc);
-      const doc = loadSavedDocument(baseMap);
+      if (state.pendingImportBaseMap === baseMap && state.doc.baseMap === baseMap) {
+        // Adopt the document staged by a gallery import; it is now the active map.
+        set({
+          pendingImportBaseMap: null,
+          past: [],
+          future: [],
+          activeTool: 'paint',
+          activeCategoryId: state.doc.legend[0]?.id ?? null,
+          selectedRegionId: null,
+          hoveredRegionId: null,
+          strokeSnapshot: null,
+          aiRunBaseline: null,
+        });
+        return;
+      }
+      state.loadMapDocument(baseMap);
+    },
+
+    importDocument: (doc) => {
       set({
         doc,
+        pendingImportBaseMap: null,
         past: [],
         future: [],
         activeTool: 'paint',
@@ -322,10 +360,10 @@ export const useMapEditorStore = create<MapEditorState>((set, get) => {
       });
     },
 
-    importDocument: (doc) => {
-      persistDocument(doc);
+    stageImportedDocument: (doc) => {
       set({
         doc,
+        pendingImportBaseMap: doc.baseMap,
         past: [],
         future: [],
         activeTool: 'paint',
@@ -340,7 +378,6 @@ export const useMapEditorStore = create<MapEditorState>((set, get) => {
     beginAiRun: (flags) => {
       const state = get();
       const blank = createBlankMapDocument(state.doc, flags);
-      persistDocument(blank);
       set({
         doc: blank,
         // First run records the pre-run map once; a restarted run keeps the original baseline.
@@ -414,7 +451,6 @@ export const useMapEditorStore = create<MapEditorState>((set, get) => {
       };
       // When a run blanked the canvas, the pre-run map is already on the undo stack.
       const historyRecorded = state.aiRunBaseline !== null;
-      persistDocument(mergedDoc);
       set({
         doc: mergedDoc,
         past: historyRecorded

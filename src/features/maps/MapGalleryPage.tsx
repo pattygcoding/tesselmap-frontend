@@ -111,7 +111,7 @@ export function MapGalleryPage({
             disabled={isGenerating}
             onError={setImportError}
             onImported={(doc) => {
-              useMapEditorStore.getState().importDocument(doc);
+              useMapEditorStore.getState().stageImportedDocument(doc);
               useAiGenerationStore.getState().resetGenerationState();
               setImportError(null);
               onMapImported(doc.baseMap);

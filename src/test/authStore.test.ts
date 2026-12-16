@@ -9,6 +9,7 @@ const apiMocks = vi.hoisted(() => ({
   forgotPassword: vi.fn(),
   resendVerification: vi.fn(),
   updatePassword: vi.fn(),
+  deleteAccount: vi.fn(),
 }));
 
 vi.mock('../features/auth/authApi', () => ({
@@ -88,6 +89,7 @@ describe('auth store', () => {
     apiMocks.forgotPassword.mockReset();
     apiMocks.resendVerification.mockReset();
     apiMocks.updatePassword.mockReset();
+    apiMocks.deleteAccount.mockReset();
     authMocks.customToken.mockReset();
     authMocks.popup.mockReset();
     authMocks.signOut.mockReset();
@@ -208,6 +210,35 @@ describe('auth store', () => {
 
     expect(apiMocks.updatePassword).toHaveBeenCalledWith('id-token-1', 'Str0ng!Pass', 'N3w!Passw0rd');
     expect(useAuthStore.getState().notice).toEqual({ kind: 'passwordUpdated' });
+  });
+
+  it('deletes the account with the current ID token, signs out, and leaves a notice', async () => {
+    authMocks.auth.currentUser = { email: 'user@example.com', getIdToken: vi.fn(async () => 'id-token-1') };
+    apiMocks.deleteAccount.mockResolvedValue({ messageKey: 'auth.notice.accountDeleted' });
+    authMocks.signOut.mockResolvedValue(undefined);
+    useAuthStore.setState({ session: 'signedIn', user: authMocks.user });
+
+    await useAuthStore.getState().deleteAccount('patty');
+
+    expect(apiMocks.deleteAccount).toHaveBeenCalledWith('id-token-1', 'patty');
+    expect(authMocks.signOut).toHaveBeenCalledWith(authMocks.auth);
+    const state = useAuthStore.getState();
+    expect(state.session).toBe('signedOut');
+    expect(state.user).toBeNull();
+    expect(state.notice).toEqual({ kind: 'accountDeleted' });
+  });
+
+  it('keeps the session when account deletion is rejected', async () => {
+    authMocks.auth.currentUser = { email: 'user@example.com', getIdToken: vi.fn(async () => 'id-token-1') };
+    apiMocks.deleteAccount.mockRejectedValue(new AuthApiError('USERNAME_CONFIRMATION_FAILED'));
+    useAuthStore.setState({ session: 'signedIn', user: authMocks.user });
+
+    await useAuthStore.getState().deleteAccount('wrong');
+
+    const state = useAuthStore.getState();
+    expect(state.session).toBe('signedIn');
+    expect(state.errorKey).toBe('auth.errors.deleteAccountConfirmMismatch');
+    expect(authMocks.signOut).not.toHaveBeenCalled();
   });
 
   it('signs out, clears the user, and leaves a status notice', async () => {

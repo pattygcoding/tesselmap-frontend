@@ -28,6 +28,9 @@ describe('auth error copy mapping', () => {
     expect(authErrorToMessageKey('CURRENT_PASSWORD_INCORRECT')).toBe(
       'auth.errors.currentPasswordIncorrect',
     );
+    expect(authErrorToMessageKey('USERNAME_CONFIRMATION_FAILED')).toBe(
+      'auth.errors.deleteAccountConfirmMismatch',
+    );
     expect(authErrorToMessageKey('REGISTRATION_RATE_LIMIT_EXCEEDED')).toBe(
       'auth.errors.tooManyRequests',
     );
