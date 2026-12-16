@@ -1,6 +1,6 @@
-import type { CanonicalMapDocument, LegendCategory } from '../../../lib/contract/mapContract';
+import type { CanonicalMapDocument, LegendCategory } from '@/lib/contract/mapContract';
 import { PRESET_PALETTE, normalizeHex } from './mapDefaults';
-import { t } from '../../../i18n';
+import { t } from '@/i18n';
 
 export function applyCategoryUpdate(
   legend: LegendCategory[],

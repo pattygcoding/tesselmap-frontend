@@ -3,8 +3,8 @@ import {
   clearLegacyDraftStorage,
   createBlankMapDocument,
   createDefaultMapDocument,
-} from '../features/editor/store/mapDefaults';
-import { useMapEditorStore } from '../features/editor/store/useMapEditorStore';
+} from '@/features/editor/store/mapDefaults';
+import { useMapEditorStore } from '@/features/editor/store/useMapEditorStore';
 
 function resetEditor(): void {
   const doc = createDefaultMapDocument();

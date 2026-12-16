@@ -8,9 +8,9 @@ import {
   type Auth,
   type User,
 } from 'firebase/auth';
-import type { MessageKey } from '../../i18n';
-import { getFirebaseAuth } from '../../lib/firebase';
-import { getFirebaseWebConfigResolution } from '../../lib/firebaseConfig';
+import type { MessageKey } from '@/i18n';
+import { getFirebaseAuth } from '@/lib/firebase';
+import { getFirebaseWebConfigResolution } from '@/lib/firebaseConfig';
 import { authApi, type RegisterAccountPayload } from './authApi';
 import { authErrorToMessageKeyFromUnknown } from './authErrors';
 

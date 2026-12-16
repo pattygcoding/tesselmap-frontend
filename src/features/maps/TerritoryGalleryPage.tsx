@@ -1,18 +1,18 @@
 import { useState } from 'react';
 import { ArrowLeft } from 'lucide-react';
-import { AppBrand } from '../../components/AppBrand';
-import { AppFooter } from '../../components/AppFooter';
-import { MapImportButton } from '../../components/MapImportButton';
-import { MapImportErrorBanner } from '../../components/MapImportErrorBanner';
-import type { BaseMapId } from '../../lib/contract/mapContract';
-import { TERRITORY_MAPS, type CountyBaseMapId } from '../../geo/usCounties';
-import { usePageTitle } from '../../lib/usePageTitle';
-import { useAiGenerationStore } from '../ai/useAiGenerationStore';
-import { AuthControl } from '../auth/AuthControl';
-import { useMapEditorStore } from '../editor/store/useMapEditorStore';
+import { AppBrand } from '@/components/AppBrand';
+import { AppFooter } from '@/components/AppFooter';
+import { MapImportButton } from '@/components/MapImportButton';
+import { MapImportErrorBanner } from '@/components/MapImportErrorBanner';
+import type { BaseMapId } from '@/lib/contract/mapContract';
+import { TERRITORY_MAPS, type CountyBaseMapId } from '@/geo/usCounties';
+import { usePageTitle } from '@/lib/usePageTitle';
+import { useAiGenerationStore } from '@/features/ai/useAiGenerationStore';
+import { AuthControl } from '@/features/auth/AuthControl';
+import { useMapEditorStore } from '@/features/editor/store/useMapEditorStore';
 import { MapPreview, MapTypeCard } from './MapTypeCard';
 import { MoreMapsBanner } from './MoreMapsBanner';
-import { t } from '../../i18n';
+import { t } from '@/i18n';
 
 interface TerritoryGalleryPageProps {
   onOpenHome: () => void;

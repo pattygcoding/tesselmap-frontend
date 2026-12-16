@@ -6,7 +6,7 @@ import { geoArea } from 'd3-geo';
 import { feature } from 'topojson-client';
 import type { GeometryCollection, Topology } from 'topojson-specification';
 import type { FeatureCollection, Geometry } from 'geojson';
-import { MEXICO_MAP_FRAME, MEXICO_REGION_COUNT } from '../geo/mexico';
+import { MEXICO_MAP_FRAME, MEXICO_REGION_COUNT } from '@/geo/mexico';
 import {
   MAP_PADDING,
   MAP_VIEWBOX_HEIGHT,
@@ -14,7 +14,7 @@ import {
   MEXICO_PROJECT_OPTIONS,
   projectWorldGeometry,
   type SubdivisionFeatureProperties,
-} from '../geo/useWorldGeometry';
+} from '@/geo/useWorldGeometry';
 
 const base = resolve(dirname(fileURLToPath(import.meta.url)), '../../public/topo');
 

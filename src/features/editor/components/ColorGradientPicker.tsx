@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { X } from 'lucide-react';
-import { t } from '../../../i18n';
-import { clamp01, hexToHsv, hsvToHex, isHexColor, type HsvColor } from '../color/colorUtils';
-import { useRecentColorsStore } from '../color/recentColors';
-import { normalizeHex } from '../store/mapDefaults';
+import { t } from '@/i18n';
+import { clamp01, hexToHsv, hsvToHex, isHexColor, type HsvColor } from '@/features/editor/color/colorUtils';
+import { useRecentColorsStore } from '@/features/editor/color/recentColors';
+import { normalizeHex } from '@/features/editor/store/mapDefaults';
 
 interface ColorGradientPickerProps {
   value: string;

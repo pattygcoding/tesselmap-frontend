@@ -1,6 +1,6 @@
-import type { WorldGeometryBundle } from '../../../geo/useWorldGeometry';
-import { useMapEditorStore } from '../store/useMapEditorStore';
-import { t } from '../../../i18n';
+import type { WorldGeometryBundle } from '@/geo/useWorldGeometry';
+import { useMapEditorStore } from '@/features/editor/store/useMapEditorStore';
+import { t } from '@/i18n';
 
 const LEGEND_POSITION_CLASS = {
   'bottom-left': 'bottom-4 start-4',

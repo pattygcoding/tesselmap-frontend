@@ -6,8 +6,8 @@ import type {
   LegendPosition,
   MapDisplaySettings,
   ProjectionId,
-} from '../../../lib/contract/mapContract';
-import type { SubdivisionFlags } from '../../../lib/subdivisions';
+} from '@/lib/contract/mapContract';
+import type { SubdivisionFlags } from '@/lib/subdivisions';
 import {
   HISTORY_LIMIT,
   clearLegacyDraftStorage,
@@ -21,7 +21,7 @@ import {
   removeCategoryAndRegions,
   reorderLegend,
 } from './legendReducers';
-import { isCountyBaseMap, isTerritoryBaseMap } from '../../../geo/usCounties';
+import { isCountyBaseMap, isTerritoryBaseMap } from '@/geo/usCounties';
 
 export type EditorTool = 'paint' | 'erase' | 'inspect';
 

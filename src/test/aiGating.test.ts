@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { aiGate } from '../features/ai/aiGating';
-import type { AiEntitlement } from '../features/ai/aiStreamClient';
+import { aiGate } from '@/features/ai/aiGating';
+import type { AiEntitlement } from '@/features/ai/aiStreamClient';
 
 function entitlement(overrides: Partial<AiEntitlement> = {}): AiEntitlement {
   return {

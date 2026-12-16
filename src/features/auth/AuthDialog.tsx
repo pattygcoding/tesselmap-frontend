@@ -13,8 +13,8 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
-import { t, type MessageKey } from '../../i18n';
-import { trapDialogTabKey } from '../../lib/dialogFocus';
+import { t, type MessageKey } from '@/i18n';
+import { trapDialogTabKey } from '@/lib/dialogFocus';
 import type { RegisterAccountPayload } from './authApi';
 import {
   PASSWORD_MIN_LENGTH,
@@ -23,7 +23,7 @@ import {
   isValidPhoneNumber,
 } from './authValidation';
 import { useAuthStore, type AuthNotice } from './useAuthStore';
-import { useAccountCreationDisabled, usePricingStore } from '../billing/usePricingStore';
+import { useAccountCreationDisabled, usePricingStore } from '@/features/billing/usePricingStore';
 
 type AuthMode = 'signIn' | 'create' | 'reset';
 

@@ -1,6 +1,6 @@
 import { geoMercator, geoPath, type GeoPermissibleObjects } from 'd3-geo';
 import type { Feature, Geometry } from 'geojson';
-import { US_STATE_COUNT } from '../lib/subdivisions';
+import { US_STATE_COUNT } from '@/lib/subdivisions';
 
 export interface UsTerritorySpec {
   /** Two-letter region id used on the US map (USPS / ISO 3166-2). */

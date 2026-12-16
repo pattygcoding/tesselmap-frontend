@@ -1,11 +1,11 @@
 import { useEffect } from 'react';
 import { Sparkles } from 'lucide-react';
 import { useAiGenerationStore } from './useAiGenerationStore';
-import { useMapEditorStore } from '../editor/store/useMapEditorStore';
+import { useMapEditorStore } from '@/features/editor/store/useMapEditorStore';
 import { AiPromptForm } from './AiPromptForm';
 import { AiCountryChecklist } from './AiCountryChecklist';
-import { isCountyBaseMap } from '../../geo/usCounties';
-import { t } from '../../i18n';
+import { isCountyBaseMap } from '@/geo/usCounties';
+import { t } from '@/i18n';
 
 interface AiPromptPanelProps {
   onSelectCountry?: (iso3: string) => void;

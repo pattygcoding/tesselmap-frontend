@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { CircleUserRound, Loader2, LogIn } from 'lucide-react';
-import { t } from '../../i18n';
+import { t } from '@/i18n';
 import { useAuthDialogStore } from './useAuthDialogStore';
 import { useAuthStore } from './useAuthStore';
 

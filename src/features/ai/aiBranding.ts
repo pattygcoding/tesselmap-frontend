@@ -1,4 +1,4 @@
-import { t } from '../../i18n';
+import { t } from '@/i18n';
 
 /**
  * User-facing AI label, sourced from `en.json`.

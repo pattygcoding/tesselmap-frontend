@@ -1,6 +1,6 @@
-import { APP_VERSION } from '../lib/version';
+import { APP_VERSION } from '@/lib/version';
 import { InfisicalEnvironmentBadge } from './InfisicalEnvironmentBadge';
-import { t } from '../i18n';
+import { t } from '@/i18n';
 
 export function AppFooter() {
   return (

@@ -10,7 +10,7 @@ import {
   US_TERRITORY_BAND_HEIGHT,
   US_TERRITORY_COUNT,
   usRegionCount,
-} from '../geo/usTerritories';
+} from '@/geo/usTerritories';
 import {
   MAP_PADDING,
   MAP_VIEWBOX_HEIGHT,
@@ -18,8 +18,8 @@ import {
   projectUsMapGeometry,
   type CountryFeatureProperties,
   type SubdivisionFeatureProperties,
-} from '../geo/useWorldGeometry';
-import { US_STATE_COUNT } from '../lib/subdivisions';
+} from '@/geo/useWorldGeometry';
+import { US_STATE_COUNT } from '@/lib/subdivisions';
 
 const fixturesDir = resolve(dirname(fileURLToPath(import.meta.url)), '../../public/topo');
 

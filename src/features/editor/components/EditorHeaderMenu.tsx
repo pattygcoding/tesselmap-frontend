@@ -8,9 +8,9 @@ import {
   RotateCcw,
   Trash2,
 } from 'lucide-react';
-import type { BaseMapId, CanonicalMapDocument } from '../../../lib/contract/mapContract';
-import { MapImportButton } from '../../../components/MapImportButton';
-import { t } from '../../../i18n';
+import type { BaseMapId, CanonicalMapDocument } from '@/lib/contract/mapContract';
+import { MapImportButton } from '@/components/MapImportButton';
+import { t } from '@/i18n';
 
 interface EditorHeaderMenuProps {
   triggerRef: RefObject<HTMLButtonElement | null>;

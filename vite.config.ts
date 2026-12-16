@@ -1,6 +1,10 @@
 import { defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 export default defineConfig(({ command }) => {
   // Infisical injects the shared project environment into `npm run build`; that includes the
@@ -15,6 +19,11 @@ export default defineConfig(({ command }) => {
     // `npm run build`; CI exports them with `Infisical/secrets-action`.
     envDir: false,
     plugins: [react(), tailwindcss()],
+    resolve: {
+      alias: {
+        '@': path.resolve(__dirname, './src'),
+      },
+    },
     server: {
       proxy: {
         '/api': {

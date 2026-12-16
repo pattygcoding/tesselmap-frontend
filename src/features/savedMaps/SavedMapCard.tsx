@@ -1,9 +1,9 @@
 import { FolderOpen, Loader2, Trash2 } from 'lucide-react';
-import { baseMapLabel } from '../../lib/mapFile';
-import { t } from '../../i18n';
+import { baseMapLabel } from '@/lib/mapFile';
+import { t } from '@/i18n';
 import { formatSavedMapDate } from './savedMapsFormat';
 import type { SavedMapSummary } from './savedMapsApi';
-import { MapPreview } from '../maps/MapTypeCard';
+import { MapPreview } from '@/features/maps/MapTypeCard';
 
 interface SavedMapCardProps {
   record: SavedMapSummary;

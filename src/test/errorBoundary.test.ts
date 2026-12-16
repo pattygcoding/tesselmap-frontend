@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { AppErrorBoundary } from '../components/AppErrorBoundary';
-import { normalizeError } from '../lib/errors';
+import { AppErrorBoundary } from '@/components/AppErrorBoundary';
+import { normalizeError } from '@/lib/errors';
 
 describe('normalizeError', () => {
   it('keeps Error instances as-is', () => {

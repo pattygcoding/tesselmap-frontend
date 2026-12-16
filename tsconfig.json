@@ -11,6 +11,9 @@
     "moduleDetection": "force",
     "noEmit": true,
     "resolveJsonModule": true,
+    "paths": {
+      "@/*": ["./src/*"]
+    },
     "jsx": "react-jsx",
     "strict": true,
     "noUnusedLocals": true,

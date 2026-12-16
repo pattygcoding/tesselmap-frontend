@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import en from '../i18n/en.json';
-import { t } from '../i18n';
+import en from '@/i18n/en.json';
+import { t } from '@/i18n';
 
 function flattenKeys(node: unknown, prefix = ''): string[] {
   if (typeof node !== 'object' || node === null) return [];

@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { t } from '../i18n';
+import { t } from '@/i18n';
 import {
   infisicalEnvironmentView,
   resolveInfisicalEnvironment,
-} from '../lib/infisicalEnvironment';
+} from '@/lib/infisicalEnvironment';
 
 describe('Infisical environment badge', () => {
   it('maps dev and prod markers case-insensitively and marks anything else unknown', () => {

@@ -1,12 +1,12 @@
 import { useRef, type ChangeEvent } from 'react';
 import { Upload } from 'lucide-react';
-import type { BaseMapId, CanonicalMapDocument } from '../lib/contract/mapContract';
+import type { BaseMapId, CanonicalMapDocument } from '@/lib/contract/mapContract';
 import {
   MapFileError,
   MAX_MAP_FILE_BYTES,
   parseMapFileJson,
-} from '../lib/mapFile';
-import { t } from '../i18n';
+} from '@/lib/mapFile';
+import { t } from '@/i18n';
 
 interface MapImportButtonProps {
   onImported: (doc: CanonicalMapDocument) => void;

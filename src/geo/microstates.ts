@@ -1,4 +1,4 @@
-import type { MicrostateSpec } from '../lib/contract/mapContract';
+import type { MicrostateSpec } from '@/lib/contract/mapContract';
 
 /**
  * Sovereign microstates, tiny island nations, and prominent small territories

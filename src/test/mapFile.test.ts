@@ -1,12 +1,12 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import type { CanonicalMapDocument } from '../lib/contract/mapContract';
-import { createDefaultMapDocument } from '../features/editor/store/mapDefaults';
-import { useMapEditorStore } from '../features/editor/store/useMapEditorStore';
+import type { CanonicalMapDocument } from '@/lib/contract/mapContract';
+import { createDefaultMapDocument } from '@/features/editor/store/mapDefaults';
+import { useMapEditorStore } from '@/features/editor/store/useMapEditorStore';
 import {
   mapDocumentToJson,
   parseMapFileJson,
   serializeMapDocument,
-} from '../lib/mapFile';
+} from '@/lib/mapFile';
 
 describe('compact map file format', () => {
   it('omits every default for a fresh map and restores them on import', () => {

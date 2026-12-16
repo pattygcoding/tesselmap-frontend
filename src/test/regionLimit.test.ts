@@ -5,24 +5,24 @@ import {
   NO_SUBDIVISIONS,
   regionTotalForScope,
   US_STATE_COUNT,
-} from '../lib/subdivisions';
-import { EUROPE_REGION_COUNT, europeRegionCount } from '../geo/europe';
-import { CANADA_REGION_COUNT } from '../geo/canada';
-import { BRAZIL_REGION_COUNT } from '../geo/brazil';
-import { ARGENTINA_REGION_COUNT } from '../geo/argentina';
-import { CHINA_REGION_COUNT } from '../geo/china';
-import { AUSTRALIA_REGION_COUNT } from '../geo/australia';
-import { UK_REGION_COUNT } from '../geo/uk';
-import { MEXICO_REGION_COUNT } from '../geo/mexico';
-import { INDIA_REGION_COUNT } from '../geo/india';
-import { RUSSIA_REGION_COUNT } from '../geo/russia';
-import { US_COUNTY_TOTAL } from '../geo/usCounties';
-import { ITALY_REGION_COUNT } from '../geo/italy';
-import { JAPAN_REGION_COUNT } from '../geo/japan';
-import { MIDDLE_EAST_REGION_COUNT } from '../geo/middleEast';
-import { SOUTH_AFRICA_REGION_COUNT } from '../geo/southAfrica';
-import { usRegionCount } from '../geo/usTerritories';
-import { t } from '../i18n';
+} from '@/lib/subdivisions';
+import { EUROPE_REGION_COUNT, europeRegionCount } from '@/geo/europe';
+import { CANADA_REGION_COUNT } from '@/geo/canada';
+import { BRAZIL_REGION_COUNT } from '@/geo/brazil';
+import { ARGENTINA_REGION_COUNT } from '@/geo/argentina';
+import { CHINA_REGION_COUNT } from '@/geo/china';
+import { AUSTRALIA_REGION_COUNT } from '@/geo/australia';
+import { UK_REGION_COUNT } from '@/geo/uk';
+import { MEXICO_REGION_COUNT } from '@/geo/mexico';
+import { INDIA_REGION_COUNT } from '@/geo/india';
+import { RUSSIA_REGION_COUNT } from '@/geo/russia';
+import { US_COUNTY_TOTAL } from '@/geo/usCounties';
+import { ITALY_REGION_COUNT } from '@/geo/italy';
+import { JAPAN_REGION_COUNT } from '@/geo/japan';
+import { MIDDLE_EAST_REGION_COUNT } from '@/geo/middleEast';
+import { SOUTH_AFRICA_REGION_COUNT } from '@/geo/southAfrica';
+import { usRegionCount } from '@/geo/usTerritories';
+import { t } from '@/i18n';
 
 describe('AI region budget', () => {
   it('caps AI generation at 500 regions', () => {

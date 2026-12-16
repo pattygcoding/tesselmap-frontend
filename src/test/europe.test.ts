@@ -11,8 +11,8 @@ import {
   EUROPE_REGION_COUNT,
   EUROPE_REGION_IDS,
   europeRegionCount,
-} from '../geo/europe';
-import { MICROSTATES } from '../geo/microstates';
+} from '@/geo/europe';
+import { MICROSTATES } from '@/geo/microstates';
 import {
   EUROPE_PROJECT_OPTIONS,
   MAP_PADDING,
@@ -21,7 +21,7 @@ import {
   projectWorldGeometry,
   type CountryFeatureProperties,
   type SubdivisionFeatureProperties,
-} from '../geo/useWorldGeometry';
+} from '@/geo/useWorldGeometry';
 
 const topoPath = resolve(
   dirname(fileURLToPath(import.meta.url)),

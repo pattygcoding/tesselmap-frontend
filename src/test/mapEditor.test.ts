@@ -1,9 +1,9 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { MICROSTATES, MICROSTATE_MAP } from '../geo/microstates';
-import { createDefaultMapDocument, normalizeHex } from '../features/editor/store/mapDefaults';
-import { useMapEditorStore } from '../features/editor/store/useMapEditorStore';
-import { composeExportSvg } from '../features/editor/export/composeExportSvg';
-import type { WorldGeometryBundle } from '../geo/useWorldGeometry';
+import { MICROSTATES, MICROSTATE_MAP } from '@/geo/microstates';
+import { createDefaultMapDocument, normalizeHex } from '@/features/editor/store/mapDefaults';
+import { useMapEditorStore } from '@/features/editor/store/useMapEditorStore';
+import { composeExportSvg } from '@/features/editor/export/composeExportSvg';
+import type { WorldGeometryBundle } from '@/geo/useWorldGeometry';
 
 describe('TesselMapper world editor store & microstates', () => {
   beforeEach(() => {

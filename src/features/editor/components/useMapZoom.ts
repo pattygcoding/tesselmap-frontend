@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { select } from 'd3-selection';
 import { zoom, zoomIdentity, type ZoomBehavior, type ZoomTransform } from 'd3-zoom';
-import { MAP_VIEWBOX_HEIGHT, MAP_VIEWBOX_WIDTH } from '../../../geo/useWorldGeometry';
+import { MAP_VIEWBOX_HEIGHT, MAP_VIEWBOX_WIDTH } from '@/geo/useWorldGeometry';
 
 export interface FocusRequest {
   x: number;

@@ -1,5 +1,5 @@
 import { Layers } from 'lucide-react';
-import { t } from '../../i18n';
+import { t } from '@/i18n';
 
 /** Full-width "More map types" strip shown below every gallery's card grid. */
 export function MoreMapsBanner() {

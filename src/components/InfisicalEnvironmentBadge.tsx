@@ -1,5 +1,5 @@
-import { t } from '../i18n';
-import { infisicalEnvironmentView } from '../lib/infisicalEnvironment';
+import { t } from '@/i18n';
+import { infisicalEnvironmentView } from '@/lib/infisicalEnvironment';
 
 /**
  * Footer environment marker: "B" when the build used the dev Infisical values (localhost dev

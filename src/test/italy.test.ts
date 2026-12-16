@@ -6,7 +6,7 @@ import { geoArea } from 'd3-geo';
 import { feature } from 'topojson-client';
 import type { GeometryCollection, Topology } from 'topojson-specification';
 import type { FeatureCollection, Geometry } from 'geojson';
-import { ITALY_MAP_FRAME, ITALY_REGION_COUNT } from '../geo/italy';
+import { ITALY_MAP_FRAME, ITALY_REGION_COUNT } from '@/geo/italy';
 import {
   ITALY_PROJECT_OPTIONS,
   MAP_PADDING,
@@ -14,7 +14,7 @@ import {
   MAP_VIEWBOX_WIDTH,
   projectWorldGeometry,
   type SubdivisionFeatureProperties,
-} from '../geo/useWorldGeometry';
+} from '@/geo/useWorldGeometry';
 
 const base = resolve(dirname(fileURLToPath(import.meta.url)), '../../public/topo');
 

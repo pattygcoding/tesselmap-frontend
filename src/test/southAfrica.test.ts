@@ -6,7 +6,7 @@ import { geoArea, geoContains } from 'd3-geo';
 import { feature } from 'topojson-client';
 import type { GeometryCollection, Topology } from 'topojson-specification';
 import type { FeatureCollection, Geometry } from 'geojson';
-import { SOUTH_AFRICA_MAP_FRAME, SOUTH_AFRICA_REGION_COUNT } from '../geo/southAfrica';
+import { SOUTH_AFRICA_MAP_FRAME, SOUTH_AFRICA_REGION_COUNT } from '@/geo/southAfrica';
 import {
   MAP_PADDING,
   MAP_VIEWBOX_HEIGHT,
@@ -14,7 +14,7 @@ import {
   SOUTH_AFRICA_PROJECT_OPTIONS,
   projectWorldGeometry,
   type SubdivisionFeatureProperties,
-} from '../geo/useWorldGeometry';
+} from '@/geo/useWorldGeometry';
 
 const base = resolve(dirname(fileURLToPath(import.meta.url)), '../../public/topo');
 

@@ -7,8 +7,8 @@ import {
   CONTINENT_BY_ISO3,
   continentForIso3,
   continentForMicrostateGroup,
-} from '../geo/continents';
-import { MICROSTATES } from '../geo/microstates';
+} from '@/geo/continents';
+import { MICROSTATES } from '@/geo/microstates';
 
 const topoPath = resolve(
   dirname(fileURLToPath(import.meta.url)),

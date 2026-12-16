@@ -7,7 +7,7 @@ import {
   projectWorldGeometry,
   type CountryFeatureProperties,
   type SubdivisionFeatureProperties,
-} from '../geo/useWorldGeometry';
+} from '@/geo/useWorldGeometry';
 
 const square = (offset: number): Geometry => ({
   type: 'Polygon',

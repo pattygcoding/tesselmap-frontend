@@ -1,6 +1,6 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react';
-import { normalizeError } from '../lib/errors';
-import { routeToPath } from '../lib/routes';
+import { normalizeError } from '@/lib/errors';
+import { routeToPath } from '@/lib/routes';
 import { AppErrorPage } from './AppErrorPage';
 
 interface AppErrorBoundaryProps {

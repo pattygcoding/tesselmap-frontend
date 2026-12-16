@@ -1,4 +1,4 @@
-import { REGION_DELTA_BY_SUBDIVISION } from '../lib/subdivisions';
+import { REGION_DELTA_BY_SUBDIVISION } from '@/lib/subdivisions';
 import { CONTINENT_BY_ISO3 } from './continents';
 import { MICROSTATES } from './microstates';
 

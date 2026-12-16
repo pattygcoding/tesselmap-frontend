@@ -1,6 +1,6 @@
 import { Eye, Loader2, Sparkles, Square } from 'lucide-react';
 import type { AiCountryChecklistItem } from './aiStreamClient';
-import { t } from '../../i18n';
+import { t } from '@/i18n';
 
 interface AiFullLoadingScreenProps {
   modelLabel: string;

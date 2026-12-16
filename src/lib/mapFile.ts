@@ -10,14 +10,14 @@ import {
   createDefaultMapDocument,
   normalizeHex,
   PRESET_PALETTE,
-} from '../features/editor/store/mapDefaults';
+} from '@/features/editor/store/mapDefaults';
 import {
   countyMapForBaseMap,
   isCountyBaseMap,
   isLocalBaseMapId,
   isTerritoryBaseMap,
-} from '../geo/usCounties';
-import { t } from '../i18n';
+} from '@/geo/usCounties';
+import { t } from '@/i18n';
 
 /**
  * Compact `.tesselmapper.json` format. The exporter writes only what differs from the map

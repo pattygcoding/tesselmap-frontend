@@ -1,5 +1,5 @@
-import type { BaseMapId } from '../lib/contract/mapContract';
-import { t, type MessageKey } from '../i18n';
+import type { BaseMapId } from '@/lib/contract/mapContract';
+import { t, type MessageKey } from '@/i18n';
 
 /**
  * County-level base maps. The 50 state maps each render a single state's counties;

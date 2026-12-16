@@ -11,7 +11,7 @@ import {
   CARIBBEAN_REGION_COUNT,
   CARIBBEAN_REGION_IDS,
   buildCaribbeanFeatureCollection,
-} from '../geo/caribbean';
+} from '@/geo/caribbean';
 import {
   MAP_PADDING,
   MAP_VIEWBOX_HEIGHT,
@@ -19,7 +19,7 @@ import {
   CARIBBEAN_PROJECT_OPTIONS,
   projectWorldGeometry,
   type CountryFeatureProperties,
-} from '../geo/useWorldGeometry';
+} from '@/geo/useWorldGeometry';
 
 const topoPath = resolve(
   dirname(fileURLToPath(import.meta.url)),

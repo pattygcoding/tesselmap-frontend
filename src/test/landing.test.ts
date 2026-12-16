@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { useAiGenerationStore } from '../features/ai/useAiGenerationStore';
-import { openPromptInEditor } from '../features/landing/landingActions';
-import type { AppRoute } from '../lib/routes';
+import { useAiGenerationStore } from '@/features/ai/useAiGenerationStore';
+import { openPromptInEditor } from '@/features/landing/landingActions';
+import type { AppRoute } from '@/lib/routes';
 
 describe('landing prompt handoff', () => {
   beforeEach(() => {

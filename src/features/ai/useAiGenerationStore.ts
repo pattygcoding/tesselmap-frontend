@@ -1,6 +1,6 @@
 import { create } from 'zustand';
-import { useMapEditorStore } from '../editor/store/useMapEditorStore';
-import { getFirebaseAuth } from '../../lib/firebase';
+import { useMapEditorStore } from '@/features/editor/store/useMapEditorStore';
+import { getFirebaseAuth } from '@/lib/firebase';
 import {
   fetchAiEntitlement,
   fetchAiStatus,
@@ -13,37 +13,37 @@ import {
 import type { AiEntitlementStatus } from './aiGating';
 import { applyAiStreamEvent } from './aiStreamReducer';
 import { AI_MODEL_LABEL } from './aiBranding';
-import type { BaseMapId } from '../../lib/contract/mapContract';
+import type { BaseMapId } from '@/lib/contract/mapContract';
 import {
   AI_REGION_LIMIT,
   isOverAiRegionLimit,
   regionTotalForScope,
   type SubdivisionFlags,
-} from '../../lib/subdivisions';
-import { europeRegionCount } from '../../geo/europe';
-import { SOUTH_AMERICA_REGION_COUNT } from '../../geo/southAmerica';
-import { NORTH_AMERICA_REGION_COUNT } from '../../geo/northAmerica';
-import { CARIBBEAN_REGION_COUNT } from '../../geo/caribbean';
-import { AFRICA_REGION_COUNT } from '../../geo/africa';
-import { ASIA_REGION_COUNT } from '../../geo/asia';
-import { MIDDLE_EAST_REGION_COUNT } from '../../geo/middleEast';
-import { OCEANIA_REGION_COUNT } from '../../geo/oceania';
-import { US_CANADA_REGION_COUNT } from '../../geo/usCanada';
-import { CANADA_REGION_COUNT } from '../../geo/canada';
-import { BRAZIL_REGION_COUNT } from '../../geo/brazil';
-import { ARGENTINA_REGION_COUNT } from '../../geo/argentina';
-import { CHINA_REGION_COUNT } from '../../geo/china';
-import { AUSTRALIA_REGION_COUNT } from '../../geo/australia';
-import { UK_REGION_COUNT } from '../../geo/uk';
-import { MEXICO_REGION_COUNT } from '../../geo/mexico';
-import { INDIA_REGION_COUNT } from '../../geo/india';
-import { RUSSIA_REGION_COUNT } from '../../geo/russia';
-import { ITALY_REGION_COUNT } from '../../geo/italy';
-import { JAPAN_REGION_COUNT } from '../../geo/japan';
-import { SOUTH_AFRICA_REGION_COUNT } from '../../geo/southAfrica';
-import { usRegionCount } from '../../geo/usTerritories';
-import { countyRegionCount, isCountyBaseMap } from '../../geo/usCounties';
-import { t } from '../../i18n';
+} from '@/lib/subdivisions';
+import { europeRegionCount } from '@/geo/europe';
+import { SOUTH_AMERICA_REGION_COUNT } from '@/geo/southAmerica';
+import { NORTH_AMERICA_REGION_COUNT } from '@/geo/northAmerica';
+import { CARIBBEAN_REGION_COUNT } from '@/geo/caribbean';
+import { AFRICA_REGION_COUNT } from '@/geo/africa';
+import { ASIA_REGION_COUNT } from '@/geo/asia';
+import { MIDDLE_EAST_REGION_COUNT } from '@/geo/middleEast';
+import { OCEANIA_REGION_COUNT } from '@/geo/oceania';
+import { US_CANADA_REGION_COUNT } from '@/geo/usCanada';
+import { CANADA_REGION_COUNT } from '@/geo/canada';
+import { BRAZIL_REGION_COUNT } from '@/geo/brazil';
+import { ARGENTINA_REGION_COUNT } from '@/geo/argentina';
+import { CHINA_REGION_COUNT } from '@/geo/china';
+import { AUSTRALIA_REGION_COUNT } from '@/geo/australia';
+import { UK_REGION_COUNT } from '@/geo/uk';
+import { MEXICO_REGION_COUNT } from '@/geo/mexico';
+import { INDIA_REGION_COUNT } from '@/geo/india';
+import { RUSSIA_REGION_COUNT } from '@/geo/russia';
+import { ITALY_REGION_COUNT } from '@/geo/italy';
+import { JAPAN_REGION_COUNT } from '@/geo/japan';
+import { SOUTH_AFRICA_REGION_COUNT } from '@/geo/southAfrica';
+import { usRegionCount } from '@/geo/usTerritories';
+import { countyRegionCount, isCountyBaseMap } from '@/geo/usCounties';
+import { t } from '@/i18n';
 
 export type LoadingDisplayMode = 'realtime' | 'loading_screen';
 export type AiPhase =

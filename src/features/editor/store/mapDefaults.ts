@@ -1,15 +1,15 @@
-import type { BaseMapId, CanonicalMapDocument } from '../../../lib/contract/mapContract';
+import type { BaseMapId, CanonicalMapDocument } from '@/lib/contract/mapContract';
 import {
   SUBDIVISION_KEYS,
   type SubdivisionFlags,
-} from '../../../lib/subdivisions';
+} from '@/lib/subdivisions';
 import {
   countyMapForBaseMap,
   countyRegionCopy,
   countyStateName,
   isTerritoryBaseMap,
-} from '../../../geo/usCounties';
-import { t } from '../../../i18n';
+} from '@/geo/usCounties';
+import { t } from '@/i18n';
 
 export const PRESET_PALETTE = [
   '#00853E',

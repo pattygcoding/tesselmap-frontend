@@ -5,13 +5,13 @@ import { describe, expect, it } from 'vitest';
 import { feature } from 'topojson-client';
 import type { FeatureCollection, Geometry } from 'geojson';
 import type { GeometryCollection, Topology } from 'topojson-specification';
-import { US_COUNTY_TOTAL } from '../geo/usCounties';
+import { US_COUNTY_TOTAL } from '@/geo/usCounties';
 import {
   MAP_VIEWBOX_HEIGHT,
   MAP_VIEWBOX_WIDTH,
   projectCountyMapGeometry,
   type CountyFeatureProperties,
-} from '../geo/useWorldGeometry';
+} from '@/geo/useWorldGeometry';
 
 const topoPath = resolve(
   dirname(fileURLToPath(import.meta.url)),

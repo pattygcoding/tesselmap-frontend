@@ -1,9 +1,9 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { createDefaultMapDocument } from '../features/editor/store/mapDefaults';
-import { useMapEditorStore } from '../features/editor/store/useMapEditorStore';
-import { parseSseFrame } from '../features/ai/aiStreamClient';
-import { useAiGenerationStore } from '../features/ai/useAiGenerationStore';
-import { applyAiStreamEvent } from '../features/ai/aiStreamReducer';
+import { createDefaultMapDocument } from '@/features/editor/store/mapDefaults';
+import { useMapEditorStore } from '@/features/editor/store/useMapEditorStore';
+import { parseSseFrame } from '@/features/ai/aiStreamClient';
+import { useAiGenerationStore } from '@/features/ai/useAiGenerationStore';
+import { applyAiStreamEvent } from '@/features/ai/aiStreamReducer';
 
 describe('AI real-time streaming & map population', () => {
   beforeEach(() => {

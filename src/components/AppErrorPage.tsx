@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import { AlertTriangle, ArrowLeft, RotateCw } from 'lucide-react';
 import { AppBrand } from './AppBrand';
 import { AppFooter } from './AppFooter';
-import { t } from '../i18n';
+import { t } from '@/i18n';
 
 interface AppErrorPageProps {
   error: Error;

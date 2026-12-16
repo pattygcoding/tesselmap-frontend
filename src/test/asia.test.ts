@@ -11,7 +11,7 @@ import {
   ASIA_REGION_COUNT,
   ASIA_REGION_IDS,
   buildAsiaFeatureCollection,
-} from '../geo/asia';
+} from '@/geo/asia';
 import {
   ASIA_PROJECT_OPTIONS,
   MAP_PADDING,
@@ -20,7 +20,7 @@ import {
   createWorldProjection,
   projectWorldGeometry,
   type CountryFeatureProperties,
-} from '../geo/useWorldGeometry';
+} from '@/geo/useWorldGeometry';
 
 const topoPath = resolve(
   dirname(fileURLToPath(import.meta.url)),

@@ -1,9 +1,9 @@
 import { useEffect, useId, useRef, useState, type RefObject } from 'react';
 import { Bookmark, Loader2 } from 'lucide-react';
-import type { CanonicalMapDocument } from '../../lib/contract/mapContract';
-import { mapDocumentToJson } from '../../lib/mapFile';
-import { trapDialogTabKey } from '../../lib/dialogFocus';
-import { t } from '../../i18n';
+import type { CanonicalMapDocument } from '@/lib/contract/mapContract';
+import { mapDocumentToJson } from '@/lib/mapFile';
+import { trapDialogTabKey } from '@/lib/dialogFocus';
+import { t } from '@/i18n';
 import {
   SAVED_MAP_NAME_MAX_LENGTH,
   fetchSavedMapsQuota,

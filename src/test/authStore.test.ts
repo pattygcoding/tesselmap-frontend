@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { useAuthStore } from '../features/auth/useAuthStore';
-import { AuthApiError } from '../features/auth/authApi';
-import type { RegisterAccountPayload } from '../features/auth/authApi';
+import { useAuthStore } from '@/features/auth/useAuthStore';
+import { AuthApiError } from '@/features/auth/authApi';
+import type { RegisterAccountPayload } from '@/features/auth/authApi';
 
 const apiMocks = vi.hoisted(() => ({
   register: vi.fn(),
@@ -13,7 +13,7 @@ const apiMocks = vi.hoisted(() => ({
   syncProfile: vi.fn(),
 }));
 
-vi.mock('../features/auth/authApi', () => ({
+vi.mock('@/features/auth/authApi', () => ({
   authApi: apiMocks,
   AuthApiError: class AuthApiError extends Error {
     code: string | null;
@@ -57,7 +57,7 @@ vi.mock('firebase/auth', () => ({
   },
 }));
 
-vi.mock('../lib/firebase', () => ({
+vi.mock('@/lib/firebase', () => ({
   getFirebaseAuth: () => authMocks.auth,
 }));
 

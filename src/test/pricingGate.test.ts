@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { isPricingCatalog, type PricingCatalog } from '../features/billing/pricingApi';
+import { isPricingCatalog, type PricingCatalog } from '@/features/billing/pricingApi';
 import {
   accountCreationDisabled,
   pricingUnavailable,
-} from '../features/billing/pricingGating';
+} from '@/features/billing/pricingGating';
 
 const AVAILABLE: PricingCatalog = { available: true, currency: 'USD', plans: [] };
 const UNAVAILABLE: PricingCatalog = { available: false, currency: 'USD', plans: [] };

@@ -1,7 +1,7 @@
-import type { BaseMapId } from '../../lib/contract/mapContract';
-import { getApiBaseUrl } from '../../lib/apiBase';
-import { getFirebaseAuth } from '../../lib/firebase';
-import { t, type MessageKey } from '../../i18n';
+import type { BaseMapId } from '@/lib/contract/mapContract';
+import { getApiBaseUrl } from '@/lib/apiBase';
+import { getFirebaseAuth } from '@/lib/firebase';
+import { t, type MessageKey } from '@/i18n';
 
 /** Must match SAVED_MAP_NAME_MAX_LENGTH in tesselmapper-backend saved-maps.helpers.ts. */
 export const SAVED_MAP_NAME_MAX_LENGTH = 80;

@@ -1,5 +1,5 @@
 import { Globe2 } from 'lucide-react';
-import { t } from '../i18n';
+import { t } from '@/i18n';
 
 interface AppBrandProps {
   subtitle: string;

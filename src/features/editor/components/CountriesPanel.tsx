@@ -1,11 +1,11 @@
 import { useMemo, useState } from 'react';
 import { Crosshair, Search, Sparkles } from 'lucide-react';
-import type { BaseMapId } from '../../../lib/contract/mapContract';
-import type { WorldGeometryBundle } from '../../../geo/useWorldGeometry';
+import type { BaseMapId } from '@/lib/contract/mapContract';
+import type { WorldGeometryBundle } from '@/geo/useWorldGeometry';
 import { WorldBulkColorPanel, type BulkScope } from './WorldBulkColorPanel';
-import { useMapEditorStore } from '../store/useMapEditorStore';
+import { useMapEditorStore } from '@/features/editor/store/useMapEditorStore';
 import { RegionInspectorCard } from './RegionInspectorCard';
-import { t } from '../../../i18n';
+import { t } from '@/i18n';
 
 interface CountriesPanelProps {
   geometry: WorldGeometryBundle;

@@ -6,7 +6,7 @@ import { geoArea } from 'd3-geo';
 import { feature } from 'topojson-client';
 import type { Feature, Geometry } from 'geojson';
 import type { GeometryCollection, Topology } from 'topojson-specification';
-import type { SubdivisionFeatureProperties } from '../geo/useWorldGeometry';
+import type { SubdivisionFeatureProperties } from '@/geo/useWorldGeometry';
 
 const topoPath = resolve(
   dirname(fileURLToPath(import.meta.url)),

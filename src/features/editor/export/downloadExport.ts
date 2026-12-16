@@ -1,5 +1,5 @@
 import { EXPORT_HEIGHT, EXPORT_WIDTH } from './composeExportSvg';
-import { t } from '../../../i18n';
+import { t } from '@/i18n';
 
 export function slugifyFilename(title: string): string {
   const clean = title

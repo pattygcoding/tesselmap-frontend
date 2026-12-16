@@ -14,8 +14,8 @@ import {
   Type,
   Wand2,
 } from 'lucide-react';
-import { t, type MessageKey } from '../../i18n';
-import type { AppRoute } from '../../lib/routes';
+import { t, type MessageKey } from '@/i18n';
+import type { AppRoute } from '@/lib/routes';
 
 const SAMPLE_CATEGORIES: ReadonlyArray<{ labelKey: MessageKey; color: string }> = [
   { labelKey: 'landing.hero.previewLegendLeft', color: '#2fa96d' },

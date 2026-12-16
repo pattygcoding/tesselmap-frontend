@@ -1,19 +1,19 @@
 import { useState } from 'react';
-import type { LegendPosition, ProjectionId } from '../../../lib/contract/mapContract';
-import type { SubdivisionKey } from '../../../lib/subdivisions';
-import { EUROPE_MICROSTATE_IDS } from '../../../geo/europe';
-import { NORTH_AMERICA_MICROSTATE_IDS } from '../../../geo/northAmerica';
-import { CARIBBEAN_MICROSTATE_IDS } from '../../../geo/caribbean';
-import { AFRICA_MICROSTATE_IDS } from '../../../geo/africa';
-import { ASIA_MICROSTATE_IDS } from '../../../geo/asia';
-import { MIDDLE_EAST_MICROSTATE_IDS } from '../../../geo/middleEast';
-import { OCEANIA_MICROSTATE_IDS } from '../../../geo/oceania';
-import { MICROSTATES } from '../../../geo/microstates';
-import { US_TERRITORY_COUNT } from '../../../geo/usTerritories';
-import { isCountyBaseMap, isTerritoryBaseMap, countyRegionCopy } from '../../../geo/usCounties';
-import { useMapEditorStore } from '../store/useMapEditorStore';
+import type { LegendPosition, ProjectionId } from '@/lib/contract/mapContract';
+import type { SubdivisionKey } from '@/lib/subdivisions';
+import { EUROPE_MICROSTATE_IDS } from '@/geo/europe';
+import { NORTH_AMERICA_MICROSTATE_IDS } from '@/geo/northAmerica';
+import { CARIBBEAN_MICROSTATE_IDS } from '@/geo/caribbean';
+import { AFRICA_MICROSTATE_IDS } from '@/geo/africa';
+import { ASIA_MICROSTATE_IDS } from '@/geo/asia';
+import { MIDDLE_EAST_MICROSTATE_IDS } from '@/geo/middleEast';
+import { OCEANIA_MICROSTATE_IDS } from '@/geo/oceania';
+import { MICROSTATES } from '@/geo/microstates';
+import { US_TERRITORY_COUNT } from '@/geo/usTerritories';
+import { isCountyBaseMap, isTerritoryBaseMap, countyRegionCopy } from '@/geo/usCounties';
+import { useMapEditorStore } from '@/features/editor/store/useMapEditorStore';
 import { ColorGradientPicker } from './ColorGradientPicker';
-import { t, type MessageKey } from '../../../i18n';
+import { t, type MessageKey } from '@/i18n';
 
 const PROJECTIONS: { id: ProjectionId; labelKey: MessageKey }[] = [
   { id: 'naturalEarth1', labelKey: 'editor.style.projectionNaturalEarth1' },

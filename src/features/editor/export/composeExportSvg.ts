@@ -1,12 +1,12 @@
-import type { CanonicalMapDocument } from '../../../lib/contract/mapContract';
+import type { CanonicalMapDocument } from '@/lib/contract/mapContract';
 import {
   MAP_VIEWBOX_HEIGHT,
   MAP_VIEWBOX_WIDTH,
   type WorldGeometryBundle,
-} from '../../../geo/useWorldGeometry';
-import { layoutLabels } from '../../../geo/labelLayout';
-import { isDarkHex } from '../../editor/color/colorUtils';
-import { t } from '../../../i18n';
+} from '@/geo/useWorldGeometry';
+import { layoutLabels } from '@/geo/labelLayout';
+import { isDarkHex } from '@/features/editor/color/colorUtils';
+import { t } from '@/i18n';
 
 export const EXPORT_WIDTH = 1600;
 export const EXPORT_HEIGHT = 960;

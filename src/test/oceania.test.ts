@@ -11,7 +11,7 @@ import {
   OCEANIA_REGION_COUNT,
   OCEANIA_REGION_IDS,
   buildOceaniaFeatureCollection,
-} from '../geo/oceania';
+} from '@/geo/oceania';
 import {
   MAP_PADDING,
   MAP_VIEWBOX_HEIGHT,
@@ -19,7 +19,7 @@ import {
   OCEANIA_PROJECT_OPTIONS,
   projectWorldGeometry,
   type CountryFeatureProperties,
-} from '../geo/useWorldGeometry';
+} from '@/geo/useWorldGeometry';
 
 const topoPath = resolve(
   dirname(fileURLToPath(import.meta.url)),

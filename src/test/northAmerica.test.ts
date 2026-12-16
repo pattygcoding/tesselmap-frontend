@@ -11,7 +11,7 @@ import {
   NORTH_AMERICA_REGION_COUNT,
   NORTH_AMERICA_REGION_IDS,
   buildNorthAmericaFeatureCollection,
-} from '../geo/northAmerica';
+} from '@/geo/northAmerica';
 import {
   MAP_PADDING,
   MAP_VIEWBOX_HEIGHT,
@@ -19,7 +19,7 @@ import {
   NORTH_AMERICA_PROJECT_OPTIONS,
   projectWorldGeometry,
   type CountryFeatureProperties,
-} from '../geo/useWorldGeometry';
+} from '@/geo/useWorldGeometry';
 
 const topoPath = resolve(
   dirname(fileURLToPath(import.meta.url)),

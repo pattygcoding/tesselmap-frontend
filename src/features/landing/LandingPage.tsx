@@ -8,15 +8,15 @@ import {
   Map as MapIcon,
   Wand2,
 } from 'lucide-react';
-import { t, type MessageKey } from '../../i18n';
-import { GALLERY_SECTIONS } from '../../lib/gallerySections';
-import { COUNTY_MAPS, TERRITORY_MAPS } from '../../geo/usCounties';
-import type { BaseMapId } from '../../lib/contract/mapContract';
-import type { AppRoute } from '../../lib/routes';
-import { APP_VERSION } from '../../lib/version';
-import { InfisicalEnvironmentBadge } from '../../components/InfisicalEnvironmentBadge';
-import { MapPreview, MapTypeCard } from '../maps/MapTypeCard';
-import { useAiGenerationStore } from '../ai/useAiGenerationStore';
+import { t, type MessageKey } from '@/i18n';
+import { GALLERY_SECTIONS } from '@/lib/gallerySections';
+import { COUNTY_MAPS, TERRITORY_MAPS } from '@/geo/usCounties';
+import type { BaseMapId } from '@/lib/contract/mapContract';
+import type { AppRoute } from '@/lib/routes';
+import { APP_VERSION } from '@/lib/version';
+import { InfisicalEnvironmentBadge } from '@/components/InfisicalEnvironmentBadge';
+import { MapPreview, MapTypeCard } from '@/features/maps/MapTypeCard';
+import { useAiGenerationStore } from '@/features/ai/useAiGenerationStore';
 import { LandingHeader, type LandingSectionId } from './LandingHeader';
 import { LandingSectionHeading } from './LandingSectionHeading';
 import { LandingBento } from './LandingBento';

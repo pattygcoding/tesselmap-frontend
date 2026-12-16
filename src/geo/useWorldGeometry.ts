@@ -11,12 +11,12 @@ import {
 import { feature } from 'topojson-client';
 import type { GeometryCollection, Topology } from 'topojson-specification';
 import type { Feature, FeatureCollection, Geometry, Polygon } from 'geojson';
-import type { BaseMapId, ProjectionId } from '../lib/contract/mapContract';
+import type { BaseMapId, ProjectionId } from '@/lib/contract/mapContract';
 import {
   PARENT_ISO3_BY_SUBDIVISION,
   enabledSubdivisionParents,
   type SubdivisionFlags,
-} from '../lib/subdivisions';
+} from '@/lib/subdivisions';
 import type { LabelCandidate } from './labelLayout';
 import { MICROSTATES, MICROSTATE_MAP } from './microstates';
 import {
@@ -79,7 +79,7 @@ import { RUSSIA_MAP_ROTATION } from './russia';
 import { ITALY_MAP_FRAME } from './italy';
 import { JAPAN_MAP_FRAME } from './japan';
 import { SOUTH_AFRICA_MAP_FRAME } from './southAfrica';
-import { t } from '../i18n';
+import { t } from '@/i18n';
 
 export const MAP_VIEWBOX_WIDTH = 1200;
 export const MAP_VIEWBOX_HEIGHT = 640;

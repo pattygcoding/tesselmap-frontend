@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { layoutLabels, type LabelCandidate, type LabelLayoutOptions } from '../geo/labelLayout';
+import { layoutLabels, type LabelCandidate, type LabelLayoutOptions } from '@/geo/labelLayout';
 
 function candidate(overrides: Partial<LabelCandidate>): LabelCandidate {
   return { iso3: 'X', name: 'Example', x: 100, y: 100, area: 500, ...overrides };

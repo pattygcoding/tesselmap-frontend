@@ -1,10 +1,10 @@
-import type { CanonicalMapDocument } from '../../lib/contract/mapContract';
-import { useMapEditorStore } from '../editor/store/useMapEditorStore';
+import type { CanonicalMapDocument } from '@/lib/contract/mapContract';
+import { useMapEditorStore } from '@/features/editor/store/useMapEditorStore';
 import type { AiCountryChecklistItem, MapStreamEvent } from './aiStreamClient';
 import type { AiGenerationState } from './useAiGenerationStore';
 import { AI_MODEL_LABEL } from './aiBranding';
-import { isCountyBaseMap } from '../../geo/usCounties';
-import { t, type MessageKey } from '../../i18n';
+import { isCountyBaseMap } from '@/geo/usCounties';
+import { t, type MessageKey } from '@/i18n';
 
 type StateSetter = (
   partial:

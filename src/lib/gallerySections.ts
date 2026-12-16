@@ -1,4 +1,4 @@
-import type { MessageKey } from '../i18n';
+import type { MessageKey } from '@/i18n';
 import type { BaseMapId } from './contract/mapContract';
 
 /** Stable identifiers for every card on the map gallery. */

@@ -10,7 +10,7 @@ import {
   SOUTH_AMERICA_REGION_COUNT,
   SOUTH_AMERICA_REGION_IDS,
   buildSouthAmericaFeatureCollection,
-} from '../geo/southAmerica';
+} from '@/geo/southAmerica';
 import {
   MAP_PADDING,
   MAP_VIEWBOX_HEIGHT,
@@ -18,7 +18,7 @@ import {
   SOUTH_AMERICA_PROJECT_OPTIONS,
   projectWorldGeometry,
   type CountryFeatureProperties,
-} from '../geo/useWorldGeometry';
+} from '@/geo/useWorldGeometry';
 
 const topoPath = resolve(
   dirname(fileURLToPath(import.meta.url)),

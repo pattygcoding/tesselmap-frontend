@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { FIREBASE_WEB_ENV_KEYS, resolveFirebaseWebConfig } from '../lib/firebaseConfig';
+import { FIREBASE_WEB_ENV_KEYS, resolveFirebaseWebConfig } from '@/lib/firebaseConfig';
 
 const COMPLETE_ENV = {
   VITE_FIREBASE_API_KEY: 'AIza-test',

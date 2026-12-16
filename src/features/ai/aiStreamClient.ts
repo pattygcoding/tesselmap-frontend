@@ -1,8 +1,8 @@
-import type { BaseMapId, CanonicalMapDocument, LegendCategory } from '../../lib/contract/mapContract';
-import { t, type MessageKey } from '../../i18n';
-import { getApiBaseUrl } from '../../lib/apiBase';
+import type { BaseMapId, CanonicalMapDocument, LegendCategory } from '@/lib/contract/mapContract';
+import { t, type MessageKey } from '@/i18n';
+import { getApiBaseUrl } from '@/lib/apiBase';
 
-export { getApiBaseUrl } from '../../lib/apiBase';
+export { getApiBaseUrl } from '@/lib/apiBase';
 
 export type CoverageScope = 'countries' | 'all_regions';
 

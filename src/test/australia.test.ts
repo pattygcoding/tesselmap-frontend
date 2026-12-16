@@ -9,7 +9,7 @@ import {
   AUSTRALIA_MAP_FRAME,
   AUSTRALIA_REGION_COUNT,
   buildAustraliaFeatureCollection,
-} from '../geo/australia';
+} from '@/geo/australia';
 import {
   AUSTRALIA_PROJECT_OPTIONS,
   MAP_PADDING,
@@ -17,7 +17,7 @@ import {
   MAP_VIEWBOX_WIDTH,
   projectWorldGeometry,
   type SubdivisionFeatureProperties,
-} from '../geo/useWorldGeometry';
+} from '@/geo/useWorldGeometry';
 
 const base = resolve(dirname(fileURLToPath(import.meta.url)), '../../public/topo');
 

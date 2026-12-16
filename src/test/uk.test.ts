@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { feature } from 'topojson-client';
 import type { GeometryCollection, Topology } from 'topojson-specification';
 import type { FeatureCollection, Geometry } from 'geojson';
-import { UK_MAP_FRAME, UK_REGION_COUNT, buildUkFeatureCollection } from '../geo/uk';
+import { UK_MAP_FRAME, UK_REGION_COUNT, buildUkFeatureCollection } from '@/geo/uk';
 import {
   MAP_PADDING,
   MAP_VIEWBOX_HEIGHT,
@@ -13,7 +13,7 @@ import {
   UK_PROJECT_OPTIONS,
   projectWorldGeometry,
   type SubdivisionFeatureProperties,
-} from '../geo/useWorldGeometry';
+} from '@/geo/useWorldGeometry';
 
 const base = resolve(dirname(fileURLToPath(import.meta.url)), '../../public/topo');
 

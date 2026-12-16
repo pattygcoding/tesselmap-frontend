@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
 import { CheckCircle2, Layers, Loader2, Square, X } from 'lucide-react';
 import { useAiGenerationStore } from './useAiGenerationStore';
-import { useMapEditorStore } from '../editor/store/useMapEditorStore';
+import { useMapEditorStore } from '@/features/editor/store/useMapEditorStore';
 import { AiFullLoadingScreen } from './AiFullLoadingScreen';
-import { isCountyBaseMap } from '../../geo/usCounties';
-import { t, type MessageKey } from '../../i18n';
+import { isCountyBaseMap } from '@/geo/usCounties';
+import { t, type MessageKey } from '@/i18n';
 
 export function AiLoadingOverlay() {
   const s = useAiGenerationStore();

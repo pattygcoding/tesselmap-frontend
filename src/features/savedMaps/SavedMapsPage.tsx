@@ -7,19 +7,19 @@ import {
   Loader2,
   LogIn,
 } from 'lucide-react';
-import type { BaseMapId } from '../../lib/contract/mapContract';
-import { AppBrand } from '../../components/AppBrand';
-import { AppFooter } from '../../components/AppFooter';
-import { ConfirmDialog } from '../../components/ConfirmDialog';
-import { MapImportErrorBanner } from '../../components/MapImportErrorBanner';
-import { parseMapFileJson } from '../../lib/mapFile';
-import { usePageTitle } from '../../lib/usePageTitle';
-import { t } from '../../i18n';
-import { AuthControl } from '../auth/AuthControl';
-import { useAuthDialogStore } from '../auth/useAuthDialogStore';
-import { useAuthStore } from '../auth/useAuthStore';
-import { useAiGenerationStore } from '../ai/useAiGenerationStore';
-import { useMapEditorStore } from '../editor/store/useMapEditorStore';
+import type { BaseMapId } from '@/lib/contract/mapContract';
+import { AppBrand } from '@/components/AppBrand';
+import { AppFooter } from '@/components/AppFooter';
+import { ConfirmDialog } from '@/components/ConfirmDialog';
+import { MapImportErrorBanner } from '@/components/MapImportErrorBanner';
+import { parseMapFileJson } from '@/lib/mapFile';
+import { usePageTitle } from '@/lib/usePageTitle';
+import { t } from '@/i18n';
+import { AuthControl } from '@/features/auth/AuthControl';
+import { useAuthDialogStore } from '@/features/auth/useAuthDialogStore';
+import { useAuthStore } from '@/features/auth/useAuthStore';
+import { useAiGenerationStore } from '@/features/ai/useAiGenerationStore';
+import { useMapEditorStore } from '@/features/editor/store/useMapEditorStore';
 import { SavedMapCard } from './SavedMapCard';
 import {
   deleteSavedMapRequest,

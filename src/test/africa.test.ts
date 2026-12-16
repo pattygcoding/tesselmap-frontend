@@ -11,7 +11,7 @@ import {
   AFRICA_REGION_COUNT,
   AFRICA_REGION_IDS,
   buildAfricaFeatureCollection,
-} from '../geo/africa';
+} from '@/geo/africa';
 import {
   AFRICA_PROJECT_OPTIONS,
   MAP_PADDING,
@@ -19,7 +19,7 @@ import {
   MAP_VIEWBOX_WIDTH,
   projectWorldGeometry,
   type CountryFeatureProperties,
-} from '../geo/useWorldGeometry';
+} from '@/geo/useWorldGeometry';
 
 const topoPath = resolve(
   dirname(fileURLToPath(import.meta.url)),

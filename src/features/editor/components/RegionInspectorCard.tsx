@@ -1,7 +1,7 @@
 import { X } from 'lucide-react';
-import type { WorldGeometryBundle } from '../../../geo/useWorldGeometry';
-import { useMapEditorStore } from '../store/useMapEditorStore';
-import { t } from '../../../i18n';
+import type { WorldGeometryBundle } from '@/geo/useWorldGeometry';
+import { useMapEditorStore } from '@/features/editor/store/useMapEditorStore';
+import { t } from '@/i18n';
 
 interface RegionInspectorCardProps {
   geometry: WorldGeometryBundle;

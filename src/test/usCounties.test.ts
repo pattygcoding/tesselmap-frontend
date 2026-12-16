@@ -15,13 +15,13 @@ import {
   countyStateName,
   isCountyBaseMap,
   isLocalBaseMapId,
-} from '../geo/usCounties';
+} from '@/geo/usCounties';
 import {
   projectCountyMapGeometry,
   type CountyFeatureProperties,
-} from '../geo/useWorldGeometry';
-import { createDefaultMapDocument } from '../features/editor/store/mapDefaults';
-import { parseMapFileJson, serializeMapDocument, MapFileError } from '../lib/mapFile';
+} from '@/geo/useWorldGeometry';
+import { createDefaultMapDocument } from '@/features/editor/store/mapDefaults';
+import { parseMapFileJson, serializeMapDocument, MapFileError } from '@/lib/mapFile';
 
 const topoPath = resolve(
   dirname(fileURLToPath(import.meta.url)),

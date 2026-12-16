@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatSavedMapDate } from '../features/savedMaps/savedMapsFormat';
+import { formatSavedMapDate } from '@/features/savedMaps/savedMapsFormat';
 
 describe('saved map formatting', () => {
   it('formats ISO timestamps for the requested locale and time zone', () => {

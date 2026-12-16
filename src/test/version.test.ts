@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { APP_VERSION } from '../lib/version';
-import { t } from '../i18n';
+import { APP_VERSION } from '@/lib/version';
+import { t } from '@/i18n';
 
 describe('app version footer', () => {
   it('follows the v<YY>.<MMDD>.<build> release format', () => {

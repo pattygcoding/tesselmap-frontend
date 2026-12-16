@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseAppRoute, routeToPath, type AppRoute } from '../lib/routes';
+import { parseAppRoute, routeToPath, type AppRoute } from '@/lib/routes';
 
 describe('app routes', () => {
   const EDITOR_CASES: ReadonlyArray<[string, AppRoute]> = [

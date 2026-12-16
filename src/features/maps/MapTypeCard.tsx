@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { ArrowRight, Globe2 } from 'lucide-react';
-import type { BaseMapId } from '../../lib/contract/mapContract';
-import { t } from '../../i18n';
+import type { BaseMapId } from '@/lib/contract/mapContract';
+import { t } from '@/i18n';
 
 /**
  * Gallery preview for a base map. Static JPEGs live in public/previews and are captured from

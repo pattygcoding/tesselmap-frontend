@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef } from 'react';
 import { ArrowRight, Construction } from 'lucide-react';
-import { t } from '../../i18n';
-import { trapDialogTabKey } from '../../lib/dialogFocus';
+import { t } from '@/i18n';
+import { trapDialogTabKey } from '@/lib/dialogFocus';
 
 interface LandingWipDialogProps {
   open: boolean;

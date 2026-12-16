@@ -1,22 +1,22 @@
 import { useLayoutEffect, useCallback, useEffect, useRef, useState } from 'react';
 import { Bookmark, Globe, Layers, Loader2, SlidersHorizontal, Sparkles, X } from 'lucide-react';
-import { useWorldGeometry } from '../../geo/useWorldGeometry';
-import type { BaseMapId } from '../../lib/contract/mapContract';
-import { AppFooter } from '../../components/AppFooter';
-import { MapImportErrorBanner } from '../../components/MapImportErrorBanner';
+import { useWorldGeometry } from '@/geo/useWorldGeometry';
+import type { BaseMapId } from '@/lib/contract/mapContract';
+import { AppFooter } from '@/components/AppFooter';
+import { MapImportErrorBanner } from '@/components/MapImportErrorBanner';
 import { useMapEditorStore } from './store/useMapEditorStore';
 import { EditorHeader } from './components/EditorHeader';
 import { MapCanvas } from './components/MapCanvas';
 import { LegendPanel } from './components/LegendPanel';
 import { CountriesPanel } from './components/CountriesPanel';
 import { StylePanel } from './components/StylePanel';
-import { AiPromptPanel } from '../ai/AiPromptPanel';
-import { AiLoadingOverlay } from '../ai/AiLoadingOverlay';
-import { useAiGenerationStore } from '../ai/useAiGenerationStore';
-import type { SavedMapSummary } from '../savedMaps/savedMapsApi';
+import { AiPromptPanel } from '@/features/ai/AiPromptPanel';
+import { AiLoadingOverlay } from '@/features/ai/AiLoadingOverlay';
+import { useAiGenerationStore } from '@/features/ai/useAiGenerationStore';
+import type { SavedMapSummary } from '@/features/savedMaps/savedMapsApi';
 import type { FocusRequest } from './components/useMapZoom';
-import { usePageTitle } from '../../lib/usePageTitle';
-import { t, type MessageKey } from '../../i18n';
+import { usePageTitle } from '@/lib/usePageTitle';
+import { t, type MessageKey } from '@/i18n';
 
 type SidebarTab = 'prompt' | 'legend' | 'countries' | 'style';
 

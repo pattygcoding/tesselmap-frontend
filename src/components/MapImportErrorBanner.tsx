@@ -1,5 +1,5 @@
 import { AlertTriangle, X } from 'lucide-react';
-import { t } from '../i18n';
+import { t } from '@/i18n';
 
 interface MapImportErrorBannerProps {
   message: string;

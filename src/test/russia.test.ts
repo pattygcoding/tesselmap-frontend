@@ -6,7 +6,7 @@ import { geoArea } from 'd3-geo';
 import { feature } from 'topojson-client';
 import type { GeometryCollection, Topology } from 'topojson-specification';
 import type { FeatureCollection, Geometry } from 'geojson';
-import { RUSSIA_MAP_ROTATION, RUSSIA_REGION_COUNT } from '../geo/russia';
+import { RUSSIA_MAP_ROTATION, RUSSIA_REGION_COUNT } from '@/geo/russia';
 import {
   MAP_PADDING,
   MAP_VIEWBOX_HEIGHT,
@@ -14,7 +14,7 @@ import {
   RUSSIA_PROJECT_OPTIONS,
   projectWorldGeometry,
   type SubdivisionFeatureProperties,
-} from '../geo/useWorldGeometry';
+} from '@/geo/useWorldGeometry';
 
 const base = resolve(dirname(fileURLToPath(import.meta.url)), '../../public/topo');
 

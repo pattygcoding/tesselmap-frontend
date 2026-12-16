@@ -6,7 +6,7 @@ import {
   isValidPassword,
   isValidPhoneNumber,
   normalizePhoneDigits,
-} from '../features/auth/authValidation';
+} from '@/features/auth/authValidation';
 
 describe('auth validation', () => {
   it('validates email addresses', () => {

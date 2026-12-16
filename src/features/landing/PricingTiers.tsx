@@ -1,8 +1,8 @@
 import { ArrowRight, Check, Info } from 'lucide-react';
-import { t, type MessageKey } from '../../i18n';
-import { GALLERY_SECTIONS } from '../../lib/gallerySections';
-import { PricingStatusNotice } from '../billing/PricingStatusNotice';
-import { usePricingStore } from '../billing/usePricingStore';
+import { t, type MessageKey } from '@/i18n';
+import { GALLERY_SECTIONS } from '@/lib/gallerySections';
+import { PricingStatusNotice } from '@/features/billing/PricingStatusNotice';
+import { usePricingStore } from '@/features/billing/usePricingStore';
 
 const GALLERY_MAP_COUNT = GALLERY_SECTIONS.reduce(
   (total, section) => total + section.cards.length,

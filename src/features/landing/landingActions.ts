@@ -1,5 +1,5 @@
-import type { AppRoute } from '../../lib/routes';
-import { useAiGenerationStore } from '../ai/useAiGenerationStore';
+import type { AppRoute } from '@/lib/routes';
+import { useAiGenerationStore } from '@/features/ai/useAiGenerationStore';
 
 /** Matches the AI form's minimum prompt length. */
 export const LANDING_MIN_PROMPT_LENGTH = 3;

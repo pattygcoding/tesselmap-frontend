@@ -1,4 +1,4 @@
-import type { MessageKey } from '../i18n';
+import type { MessageKey } from '@/i18n';
 
 /** Six inhabited-continent buckets used by the world editor bulk-color controls. */
 export type ContinentId =

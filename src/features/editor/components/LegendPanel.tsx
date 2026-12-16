@@ -1,8 +1,8 @@
 import { useMemo } from 'react';
 import { Plus } from 'lucide-react';
-import { useMapEditorStore } from '../store/useMapEditorStore';
+import { useMapEditorStore } from '@/features/editor/store/useMapEditorStore';
 import { LegendCategoryRow } from './LegendCategoryRow';
-import { t } from '../../../i18n';
+import { t } from '@/i18n';
 
 export function LegendPanel() {
   const legend = useMapEditorStore((s) => s.doc.legend);

@@ -2,8 +2,8 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { COUNTY_MAPS, TERRITORY_MAPS } from '../geo/usCounties';
-import { GALLERY_SECTIONS } from '../lib/gallerySections';
+import { COUNTY_MAPS, TERRITORY_MAPS } from '@/geo/usCounties';
+import { GALLERY_SECTIONS } from '@/lib/gallerySections';
 
 const PREVIEW_DIR = resolve(dirname(fileURLToPath(import.meta.url)), '../../public/previews');
 

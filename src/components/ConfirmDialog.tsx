@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, type RefObject } from 'react';
 import { AlertTriangle } from 'lucide-react';
-import { t } from '../i18n';
-import { trapDialogTabKey } from '../lib/dialogFocus';
+import { t } from '@/i18n';
+import { trapDialogTabKey } from '@/lib/dialogFocus';
 
 interface ConfirmDialogProps {
   open: boolean;

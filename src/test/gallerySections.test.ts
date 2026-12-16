@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import en from '../i18n/en.json';
+import en from '@/i18n/en.json';
 import {
   GALLERY_SECTIONS,
   type GalleryCardId,
   type GallerySectionId,
-} from '../lib/gallerySections';
+} from '@/lib/gallerySections';
 
 function flattenKeys(node: unknown, prefix = ''): string[] {
   if (typeof node !== 'object' || node === null) return [];

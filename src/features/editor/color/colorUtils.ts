@@ -1,4 +1,4 @@
-import { normalizeHex } from '../store/mapDefaults';
+import { normalizeHex } from '@/features/editor/store/mapDefaults';
 
 export interface HsvColor {
   /** Hue in degrees, 0-360. */

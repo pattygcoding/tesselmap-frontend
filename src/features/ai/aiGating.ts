@@ -1,4 +1,4 @@
-import type { MessageKey } from '../../i18n';
+import type { MessageKey } from '@/i18n';
 import type { AiEntitlement } from './aiStreamClient';
 
 export type AiEntitlementStatus = 'idle' | 'loading' | 'ready' | 'error';

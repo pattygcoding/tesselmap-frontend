@@ -1,8 +1,8 @@
 import { useMemo, useState } from 'react';
 import { CheckCircle2, Clock, Search } from 'lucide-react';
 import type { AiCountryChecklistItem } from './aiStreamClient';
-import { useMapEditorStore } from '../editor/store/useMapEditorStore';
-import { t, type MessageKey } from '../../i18n';
+import { useMapEditorStore } from '@/features/editor/store/useMapEditorStore';
+import { t, type MessageKey } from '@/i18n';
 
 type StatusFilter = 'all' | 'done' | 'pending';
 

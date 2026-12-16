@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { ArrowDown, ArrowUp, Trash2 } from 'lucide-react';
-import type { LegendCategory } from '../../../lib/contract/mapContract';
-import { PRESET_PALETTE } from '../store/mapDefaults';
-import { useRecentColorsStore } from '../color/recentColors';
+import type { LegendCategory } from '@/lib/contract/mapContract';
+import { PRESET_PALETTE } from '@/features/editor/store/mapDefaults';
+import { useRecentColorsStore } from '@/features/editor/color/recentColors';
 import { ColorGradientPicker } from './ColorGradientPicker';
-import { t } from '../../../i18n';
+import { t } from '@/i18n';
 
 interface LegendCategoryRowProps {
   cat: LegendCategory;

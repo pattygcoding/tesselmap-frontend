@@ -15,24 +15,24 @@ import {
   Trash2,
   Undo2,
 } from 'lucide-react';
-import { AppBrand } from '../../../components/AppBrand';
-import { ClearMapConfirmDialog } from '../../../components/ConfirmDialog';
-import { MapImportButton } from '../../../components/MapImportButton';
-import { AuthControl } from '../../auth/AuthControl';
-import { useAuthDialogStore } from '../../auth/useAuthDialogStore';
-import { useAuthStore } from '../../auth/useAuthStore';
-import type { WorldGeometryBundle } from '../../../geo/useWorldGeometry';
-import type { CanonicalMapDocument } from '../../../lib/contract/mapContract';
-import { countyMapForBaseMap } from '../../../geo/usCounties';
-import { downloadMapJson } from '../../../lib/mapFile';
-import { useAiGenerationStore } from '../../ai/useAiGenerationStore';
-import { SaveMapDialog } from '../../savedMaps/SaveMapDialog';
-import type { SavedMapSummary } from '../../savedMaps/savedMapsApi';
-import { composeExportSvg } from '../export/composeExportSvg';
-import { downloadSvgString, exportSvgAsPng, slugifyFilename } from '../export/downloadExport';
-import { useMapEditorStore, type EditorTool } from '../store/useMapEditorStore';
+import { AppBrand } from '@/components/AppBrand';
+import { ClearMapConfirmDialog } from '@/components/ConfirmDialog';
+import { MapImportButton } from '@/components/MapImportButton';
+import { AuthControl } from '@/features/auth/AuthControl';
+import { useAuthDialogStore } from '@/features/auth/useAuthDialogStore';
+import { useAuthStore } from '@/features/auth/useAuthStore';
+import type { WorldGeometryBundle } from '@/geo/useWorldGeometry';
+import type { CanonicalMapDocument } from '@/lib/contract/mapContract';
+import { countyMapForBaseMap } from '@/geo/usCounties';
+import { downloadMapJson } from '@/lib/mapFile';
+import { useAiGenerationStore } from '@/features/ai/useAiGenerationStore';
+import { SaveMapDialog } from '@/features/savedMaps/SaveMapDialog';
+import type { SavedMapSummary } from '@/features/savedMaps/savedMapsApi';
+import { composeExportSvg } from '@/features/editor/export/composeExportSvg';
+import { downloadSvgString, exportSvgAsPng, slugifyFilename } from '@/features/editor/export/downloadExport';
+import { useMapEditorStore, type EditorTool } from '@/features/editor/store/useMapEditorStore';
 import { EditorHeaderMenu } from './EditorHeaderMenu';
-import { t, type MessageKey } from '../../../i18n';
+import { t, type MessageKey } from '@/i18n';
 
 interface EditorHeaderProps {
   geometry: WorldGeometryBundle | null;

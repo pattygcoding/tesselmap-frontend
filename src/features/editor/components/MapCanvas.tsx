@@ -12,13 +12,13 @@ import {
   MAP_VIEWBOX_HEIGHT,
   MAP_VIEWBOX_WIDTH,
   type WorldGeometryBundle,
-} from '../../../geo/useWorldGeometry';
-import { layoutLabels } from '../../../geo/labelLayout';
-import { useMapEditorStore } from '../store/useMapEditorStore';
+} from '@/geo/useWorldGeometry';
+import { layoutLabels } from '@/geo/labelLayout';
+import { useMapEditorStore } from '@/features/editor/store/useMapEditorStore';
 import { CountryPath, MicrostatePin, RegionLabel } from './RegionElements';
 import { MapOverlays } from './MapOverlays';
 import { useMapZoom, type FocusRequest } from './useMapZoom';
-import { t } from '../../../i18n';
+import { t } from '@/i18n';
 
 interface MapCanvasProps {
   geometry: WorldGeometryBundle;

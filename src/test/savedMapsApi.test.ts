@@ -8,7 +8,7 @@ const authState = vi.hoisted(() => ({
   currentUser: null as { getIdToken: () => Promise<string> } | null,
 }));
 
-vi.mock('../lib/firebase', () => ({
+vi.mock('@/lib/firebase', () => ({
   getFirebaseAuth: () =>
     authState.currentUser ? { currentUser: authState.currentUser } : null,
 }));
@@ -21,7 +21,7 @@ import {
   listSavedMaps,
   saveSavedMap,
   savedMapsErrorMessage,
-} from '../features/savedMaps/savedMapsApi';
+} from '@/features/savedMaps/savedMapsApi';
 
 function jsonResponse(payload: unknown, status = 200): Response {
   return {

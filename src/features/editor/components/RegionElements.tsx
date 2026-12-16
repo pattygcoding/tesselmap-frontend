@@ -1,6 +1,6 @@
 import { memo } from 'react';
-import { isDarkHex } from '../color/colorUtils';
-import { useMapEditorStore } from '../store/useMapEditorStore';
+import { isDarkHex } from '@/features/editor/color/colorUtils';
+import { useMapEditorStore } from '@/features/editor/store/useMapEditorStore';
 
 /**
  * Touch and pen pointers are implicitly captured by the element the gesture starts on, so

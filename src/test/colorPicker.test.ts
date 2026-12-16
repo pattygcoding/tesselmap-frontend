@@ -1,10 +1,10 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { hexToHsv, hsvToHex } from '../features/editor/color/colorUtils';
+import { hexToHsv, hsvToHex } from '@/features/editor/color/colorUtils';
 import {
   MAX_RECENT_COLORS,
   RECENT_COLORS_STORAGE_KEY,
   useRecentColorsStore,
-} from '../features/editor/color/recentColors';
+} from '@/features/editor/color/recentColors';
 
 describe('gradient color math', () => {
   it('round-trips palette and primary colors through HSV', () => {

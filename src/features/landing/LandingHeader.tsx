@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowRight, Globe2, Menu, X } from 'lucide-react';
-import { t, type MessageKey } from '../../i18n';
-import type { AppRoute } from '../../lib/routes';
-import { AuthControl } from '../auth/AuthControl';
+import { t, type MessageKey } from '@/i18n';
+import type { AppRoute } from '@/lib/routes';
+import { AuthControl } from '@/features/auth/AuthControl';
 
 export type LandingSectionId = 'top' | 'features' | 'maps' | 'pricing' | 'faq';
 

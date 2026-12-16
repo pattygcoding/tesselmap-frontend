@@ -1,4 +1,4 @@
-import { getApiBaseUrl } from '../../lib/apiBase';
+import { getApiBaseUrl } from '@/lib/apiBase';
 
 export type PricingStatus = 'idle' | 'loading' | 'ready' | 'error';
 

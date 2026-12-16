@@ -11,7 +11,7 @@ import {
   MIDDLE_EAST_REGION_COUNT,
   MIDDLE_EAST_REGION_IDS,
   buildMiddleEastFeatureCollection,
-} from '../geo/middleEast';
+} from '@/geo/middleEast';
 import {
   MAP_PADDING,
   MAP_VIEWBOX_HEIGHT,
@@ -19,7 +19,7 @@ import {
   MIDDLE_EAST_PROJECT_OPTIONS,
   projectWorldGeometry,
   type CountryFeatureProperties,
-} from '../geo/useWorldGeometry';
+} from '@/geo/useWorldGeometry';
 
 const base = resolve(dirname(fileURLToPath(import.meta.url)), '../../public/topo');
 

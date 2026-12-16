@@ -3,10 +3,10 @@ import { Paintbrush } from 'lucide-react';
 import {
   CONTINENTS,
   type ContinentId,
-} from '../../../geo/continents';
-import type { WorldRegionCatalogItem } from '../../../geo/useWorldGeometry';
-import { t } from '../../../i18n';
-import { useMapEditorStore } from '../store/useMapEditorStore';
+} from '@/geo/continents';
+import type { WorldRegionCatalogItem } from '@/geo/useWorldGeometry';
+import { t } from '@/i18n';
+import { useMapEditorStore } from '@/features/editor/store/useMapEditorStore';
 
 export type BulkScope = 'all' | ContinentId;
 

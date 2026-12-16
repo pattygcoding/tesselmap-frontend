@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import en from '../i18n/en.json';
+import en from '@/i18n/en.json';
 
 /**
  * Mechanically enforces the non-subjective rules in docs/UI_QUALITY_SPEC.md.

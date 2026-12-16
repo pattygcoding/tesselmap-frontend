@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { AuthApiError } from '../features/auth/authApi';
+import { AuthApiError } from '@/features/auth/authApi';
 import {
   authErrorToMessageKey,
   authErrorToMessageKeyFromUnknown,
   readAuthErrorCode,
-} from '../features/auth/authErrors';
+} from '@/features/auth/authErrors';
 
 describe('auth error copy mapping', () => {
   it('maps common Firebase Auth codes to actionable en.json keys', () => {
