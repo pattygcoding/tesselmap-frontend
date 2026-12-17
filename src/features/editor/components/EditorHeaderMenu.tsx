@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState, type RefObject } from 'react';
-import { Bookmark, Lock, MoreHorizontal, Trash2, X } from 'lucide-react';
+import { Bookmark, Lock, MoreHorizontal, Presentation, Trash2, X } from 'lucide-react';
 import type { BaseMapId, CanonicalMapDocument } from '@/lib/contract/mapContract';
 import { MapImportButton } from '@/components/MapImportButton';
 import { trapDialogTabKey } from '@/lib/dialogFocus';
@@ -12,6 +12,8 @@ interface EditorHeaderMenuProps {
   signedIn: boolean;
   onSave: () => void;
   onClear: () => void;
+  onPresent: () => void;
+  canPresent: boolean;
   onImported: (doc: CanonicalMapDocument) => void;
   onImportError: (message: string | null) => void;
   expectedBaseMap: BaseMapId;
@@ -31,6 +33,8 @@ export function EditorHeaderMenu({
   signedIn,
   onSave,
   onClear,
+  onPresent,
+  canPresent,
   onImported,
   onImportError,
   expectedBaseMap,
@@ -59,6 +63,13 @@ export function EditorHeaderMenu({
   };
 
   const close = () => setOpen(false);
+
+  const present = () => {
+    setOpen(false);
+    // Let this dialog close and return focus to the "More actions" trigger first, so closing
+    // presentation mode restores focus there instead of an element inside the closed menu.
+    window.setTimeout(() => onPresent(), 0);
+  };
 
   return (
     <>
@@ -108,6 +119,15 @@ export function EditorHeaderMenu({
           </div>
 
           <div className="mt-4 space-y-2">
+            <button
+              type="button"
+              disabled={disabled || !canPresent}
+              onClick={present}
+              className={`${ITEM_CLASS} hover:border-mean-500/60`}
+            >
+              <Presentation className="h-3.5 w-3.5 shrink-0 text-mean-300" aria-hidden="true" />
+              {t('editor.presentation.enter')}
+            </button>
             <button
               type="button"
               disabled={paintedCount === 0 || disabled}

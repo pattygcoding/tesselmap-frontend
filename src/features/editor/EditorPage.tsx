@@ -7,6 +7,7 @@ import { MapImportErrorBanner } from '@/components/MapImportErrorBanner';
 import { useMapEditorStore } from './store/useMapEditorStore';
 import { EditorHeader } from './components/EditorHeader';
 import { MapCanvas } from './components/MapCanvas';
+import { PresentationMode } from './components/PresentationMode';
 import { LegendPanel } from './components/LegendPanel';
 import { CountriesPanel } from './components/CountriesPanel';
 import { StylePanel } from './components/StylePanel';
@@ -91,8 +92,10 @@ function EditorWorkspace({
   const [focusRequest, setFocusRequest] = useState<FocusRequest | null>(null);
   const [importError, setImportError] = useState<string | null>(null);
   const [savedMapNotice, setSavedMapNotice] = useState<SavedMapSummary | null>(null);
+  const [presenting, setPresenting] = useState(false);
 
   const projection = useMapEditorStore((s) => s.doc.projection);
+  const docTitle = useMapEditorStore((s) => s.doc.title);
   const showUsStates = useMapEditorStore((s) => s.doc.display.showUsStates);
   const showCanadaProvinces = useMapEditorStore((s) => s.doc.display.showCanadaProvinces);
   const showUkNations = useMapEditorStore((s) => s.doc.display.showUkNations);
@@ -149,9 +152,11 @@ function EditorWorkspace({
 
   return (
     <div className="flex h-dvh flex-col overflow-hidden bg-ink-950 text-paper-dim">
+      {/* Mobile hides the on-map title overlay, so the document keeps an accessible page heading. */}
+      <h1 className="sr-only lg:hidden">{docTitle.trim() || t('pageTitles.untitledMap')}</h1>
       <EditorHeader
         geometry={geometry}
-        onOpenPrompt={() => setActiveTab('prompt')}
+        onPresent={() => setPresenting(true)}
         onBackToMaps={onBackToMaps}
         onOpenHome={onOpenHome}
         onImportError={setImportError}
@@ -196,7 +201,7 @@ function EditorWorkspace({
       <div className="flex min-h-0 flex-1 flex-col sm:landscape:flex-row lg:flex-row">
         {/* Map viewport: first on mobile so the map is the focus, right of the sidebar on desktop. */}
         <main className="relative order-1 flex w-full shrink-0 flex-col sm:landscape:order-2 sm:landscape:min-h-0 sm:landscape:flex-1 lg:order-2 lg:min-h-0 lg:flex-1">
-          <div className="relative flex aspect-[15/8] max-h-[46dvh] w-full flex-col border-b border-ink-700 sm:landscape:aspect-auto sm:landscape:max-h-none sm:landscape:flex-1 sm:landscape:border-b-0 lg:aspect-auto lg:max-h-none lg:flex-1 lg:border-b-0">
+          <div className="relative flex h-[42dvh] w-full flex-col border-b border-ink-700 sm:landscape:h-auto sm:landscape:flex-1 sm:landscape:border-b-0 lg:h-auto lg:flex-1 lg:border-b-0">
             {loading && (
               <div className="flex flex-1 items-center justify-center text-sm text-warm-400">
                 {t('common.loadingGeometry')}
@@ -253,6 +258,12 @@ function EditorWorkspace({
       </div>
 
       <AppFooter />
+
+      <PresentationMode
+        open={presenting}
+        geometry={geometry}
+        onClose={() => setPresenting(false)}
+      />
     </div>
   );
 }

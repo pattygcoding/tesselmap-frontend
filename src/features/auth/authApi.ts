@@ -27,6 +27,46 @@ export interface AuthNoticeResult {
   username?: string;
 }
 
+export type AccountPlanId = 'free' | 'pro_monthly' | 'credits_400' | 'credits_700' | 'admin';
+export type AccountTier = 'free' | 'pro' | 'admin';
+
+/** Billing/plan fields from the signed-in account's server profile. */
+export interface AccountProfile {
+  uid: string;
+  email: string | null;
+  displayName: string | null;
+  tier: AccountTier;
+  planId: AccountPlanId;
+  unlimitedAi: boolean;
+  creditsBalance: number;
+}
+
+const ACCOUNT_PLAN_IDS: readonly AccountPlanId[] = [
+  'free',
+  'pro_monthly',
+  'credits_400',
+  'credits_700',
+  'admin',
+];
+const ACCOUNT_TIERS: readonly AccountTier[] = ['free', 'pro', 'admin'];
+
+/** Shape check for the profile returned by `POST /api/users/bootstrap`. */
+function isAccountProfile(value: unknown): value is AccountProfile {
+  if (typeof value !== 'object' || value === null) return false;
+  const record = value as Record<string, unknown>;
+  return (
+    typeof record.uid === 'string' &&
+    typeof record.tier === 'string' &&
+    (ACCOUNT_TIERS as readonly string[]).includes(record.tier) &&
+    typeof record.planId === 'string' &&
+    (ACCOUNT_PLAN_IDS as readonly string[]).includes(record.planId) &&
+    typeof record.unlimitedAi === 'boolean' &&
+    typeof record.creditsBalance === 'number' &&
+    (record.email === null || typeof record.email === 'string') &&
+    (record.displayName === null || typeof record.displayName === 'string')
+  );
+}
+
 /**
  * Failed auth request. `code` is the stable API/Firebase code the UI maps to en.json copy;
  * raw server messages are never rendered.
@@ -115,9 +155,11 @@ export const authApi = {
    * Syncs the signed-in account's server profile (`POST /api/users/bootstrap`) after any sign-in
    * provider, so Google and email/password accounts go through the same data handling: the
    * verified email is the username, the registry entry exists, and ADMIN_EMAILS accounts receive
-   * the admin plan category (highest plan, unlimited AI uses).
+   * the admin plan category (highest plan, unlimited AI uses). Returns the plan fields for the
+   * account tag, or null when the response is not a recognizable profile.
    */
-  async syncProfile(bearerToken: string): Promise<void> {
-    await requestApi<unknown>('POST', 'users/bootstrap', {}, bearerToken);
+  async syncProfile(bearerToken: string): Promise<AccountProfile | null> {
+    const payload = await requestApi<unknown>('POST', 'users/bootstrap', {}, bearerToken);
+    return isAccountProfile(payload) ? payload : null;
   },
 };

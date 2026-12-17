@@ -23,9 +23,11 @@ import { t } from '@/i18n';
 interface MapCanvasProps {
   geometry: WorldGeometryBundle;
   focusRequest: FocusRequest | null;
+  /** Presentation view: pan/zoom and tooltips only — never paints, erases, or selects. */
+  presentation?: boolean;
 }
 
-export function MapCanvas({ geometry, focusRequest }: MapCanvasProps) {
+export function MapCanvas({ geometry, focusRequest, presentation = false }: MapCanvasProps) {
   const svgRef = useRef<SVGSVGElement | null>(null);
   const paintingRef = useRef(false);
   const keyboardHintId = useId();
@@ -35,7 +37,7 @@ export function MapCanvas({ geometry, focusRequest }: MapCanvasProps) {
   const { transform, zoomBy, panBy, resetView } = useMapZoom(
     svgRef,
     focusRequest,
-    activeTool === 'grab',
+    presentation || activeTool === 'grab',
   );
 
   const title = useMapEditorStore((s) => s.doc.title);
@@ -69,13 +71,14 @@ export function MapCanvas({ geometry, focusRequest }: MapCanvasProps) {
 
   const onDown = useCallback(
     (iso3: string) => {
+      if (presentation) return;
       if (activeTool === 'paint' || activeTool === 'erase') {
         paintingRef.current = true;
         beginPaintStroke();
       }
       applyToolToRegion(iso3);
     },
-    [activeTool, beginPaintStroke, applyToolToRegion],
+    [activeTool, beginPaintStroke, applyToolToRegion, presentation],
   );
 
   const onEnter = useCallback(
@@ -156,16 +159,19 @@ export function MapCanvas({ geometry, focusRequest }: MapCanvasProps) {
   };
 
   return (
-    <div className="relative flex-1 overflow-hidden select-none" style={{ backgroundColor }}>
+    <div
+      className="relative flex min-h-0 flex-1 flex-col overflow-hidden select-none"
+      style={{ backgroundColor }}
+    >
       <span id={keyboardHintId} className="sr-only">
         {t('editor.map.keyboardHint')}
       </span>
-      <MapOverlays geometry={geometry} tooltipPos={tooltipPos} />
+      <MapOverlays geometry={geometry} tooltipPos={tooltipPos} presentation={presentation} />
 
       <svg
         ref={svgRef}
         viewBox={`0 0 ${MAP_VIEWBOX_WIDTH} ${MAP_VIEWBOX_HEIGHT}`}
-        className="h-full w-full touch-none cursor-grab active:cursor-grabbing"
+        className="min-h-0 w-full flex-1 touch-none cursor-grab active:cursor-grabbing"
         role="img"
         tabIndex={0}
         aria-label={title || t('editor.map.canvasAria')}
@@ -182,6 +188,7 @@ export function MapCanvas({ geometry, focusRequest }: MapCanvasProps) {
                   key={c.iso3}
                   iso3={c.iso3}
                   d={c.d}
+                  staticView={presentation}
                   onPointerDown={onDown}
                   onPointerEnter={onEnter}
                   onPointerMove={onMove}
@@ -196,6 +203,7 @@ export function MapCanvas({ geometry, focusRequest }: MapCanvasProps) {
                   key={s.iso3}
                   iso3={s.iso3}
                   d={s.d}
+                  staticView={presentation}
                   onPointerDown={onDown}
                   onPointerEnter={onEnter}
                   onPointerMove={onMove}
@@ -234,6 +242,7 @@ export function MapCanvas({ geometry, focusRequest }: MapCanvasProps) {
                   <CountryPath
                     iso3={territory.code}
                     d={territory.d}
+                    staticView={presentation}
                     onPointerDown={onDown}
                     onPointerEnter={onEnter}
                     onPointerMove={onMove}
@@ -252,6 +261,7 @@ export function MapCanvas({ geometry, focusRequest }: MapCanvasProps) {
                   x={pin.x}
                   y={pin.y}
                   zoomScale={transform.k}
+                  staticView={presentation}
                   onPointerDown={onDown}
                   onPointerEnter={onEnter}
                   onPointerMove={onMove}
@@ -277,8 +287,14 @@ export function MapCanvas({ geometry, focusRequest }: MapCanvasProps) {
         )}
       </svg>
 
-      <div className="absolute end-4 bottom-4 z-10 flex flex-wrap items-end justify-end gap-1">
-        <div className="flex items-center border border-ink-600 bg-ink-950/90 p-1 shadow-lg backdrop-blur-md">
+      <div
+        className={
+          presentation
+            ? 'absolute end-4 bottom-4 z-10 flex flex-wrap items-end justify-end gap-1'
+            : 'flex shrink-0 flex-wrap items-center justify-between gap-1 border-t border-ink-700 bg-ink-950/95 px-2 py-1 lg:absolute lg:end-4 lg:bottom-4 lg:z-10 lg:items-end lg:justify-end lg:border-0 lg:bg-transparent lg:p-0'
+        }
+      >
+        <div className="flex items-center border border-ink-700 bg-transparent p-0.5 lg:border-ink-600 lg:bg-ink-950/90 lg:p-1 lg:shadow-lg lg:backdrop-blur-md">
           <button
             type="button"
             onClick={() => panBy(96, 0)}
@@ -316,7 +332,7 @@ export function MapCanvas({ geometry, focusRequest }: MapCanvasProps) {
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
-        <div className="flex flex-col gap-1 border border-ink-600 bg-ink-950/90 p-1 shadow-lg backdrop-blur-md">
+        <div className="flex flex-row items-center gap-1 border border-ink-700 bg-transparent p-0.5 lg:flex-col lg:border-ink-600 lg:bg-ink-950/90 lg:p-1 lg:shadow-lg lg:backdrop-blur-md">
         <button
           type="button"
           onClick={() => zoomBy(1.45)}

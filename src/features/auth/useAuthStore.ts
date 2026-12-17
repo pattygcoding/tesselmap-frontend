@@ -11,7 +11,7 @@ import {
 import type { MessageKey } from '@/i18n';
 import { getFirebaseAuth } from '@/lib/firebase';
 import { getFirebaseWebConfigResolution } from '@/lib/firebaseConfig';
-import { authApi, type RegisterAccountPayload } from './authApi';
+import { authApi, type AccountProfile, type RegisterAccountPayload } from './authApi';
 import { authErrorToMessageKeyFromUnknown } from './authErrors';
 
 export interface AuthUser {
@@ -45,6 +45,8 @@ export interface AuthStoreState {
   available: boolean;
   session: 'signedOut' | 'signedIn';
   user: AuthUser | null;
+  /** Server-side plan profile (tier/planId) for the signed-in account; null until synced. */
+  profile: AccountProfile | null;
   pendingAction: AuthPendingAction;
   errorKey: MessageKey | null;
   notice: AuthNotice | null;
@@ -124,7 +126,11 @@ function syncAccountProfile(user: User): Promise<void> {
   const task = (async () => {
     try {
       const token = await user.getIdToken();
-      await authApi.syncProfile(token);
+      const profile = await authApi.syncProfile(token);
+      // Only apply the profile if the same account is still signed in.
+      if (profile && useAuthStore.getState().user?.uid === user.uid) {
+        useAuthStore.setState({ profile });
+      }
     } catch {
       // Best-effort: the session stays valid and the next sign-in retries the sync.
     } finally {
@@ -162,6 +168,7 @@ function initialize(): void {
         available: true,
         session: user ? 'signedIn' : 'signedOut',
         user: user ? toAuthUser(user) : null,
+        profile: null,
         pendingAction: null,
         errorKey: null,
       });
@@ -175,6 +182,7 @@ function initialize(): void {
         available: true,
         session: 'signedOut',
         user: null,
+        profile: null,
         pendingAction: null,
         errorKey: authErrorToMessageKeyFromUnknown(error),
       });
@@ -192,6 +200,7 @@ async function signInWithEmail(usernameOrEmail: string, password: string): Promi
     useAuthStore.setState({
       session: 'signedIn',
       user: toAuthUser(credential.user),
+      profile: null,
       pendingAction: null,
       errorKey: null,
     });
@@ -228,6 +237,7 @@ async function signInWithGoogle(): Promise<void> {
     useAuthStore.setState({
       session: 'signedIn',
       user: toAuthUser(credential.user),
+      profile: null,
       pendingAction: null,
       errorKey: null,
     });
@@ -331,6 +341,7 @@ async function deleteAccount(confirmUsername: string): Promise<void> {
     useAuthStore.setState({
       session: 'signedOut',
       user: null,
+      profile: null,
       pendingAction: null,
       errorKey: null,
       notice: { kind: 'accountDeleted' },
@@ -349,6 +360,7 @@ async function signOut(): Promise<void> {
     useAuthStore.setState({
       session: 'signedOut',
       user: null,
+      profile: null,
       pendingAction: null,
       errorKey: null,
       notice: { kind: 'signedOut' },
@@ -367,6 +379,7 @@ export const useAuthStore = create<AuthStoreState>(() => ({
   available: false,
   session: 'signedOut',
   user: null,
+  profile: null,
   pendingAction: null,
   errorKey: null,
   notice: null,

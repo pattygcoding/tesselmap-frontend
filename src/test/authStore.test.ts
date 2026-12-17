@@ -77,6 +77,7 @@ function resetStore(): void {
     available: true,
     session: 'signedOut',
     user: null,
+    profile: null,
     pendingAction: null,
     errorKey: null,
     notice: null,
@@ -92,7 +93,7 @@ describe('auth store', () => {
     apiMocks.updatePassword.mockReset();
     apiMocks.deleteAccount.mockReset();
     apiMocks.syncProfile.mockReset();
-    apiMocks.syncProfile.mockResolvedValue(undefined);
+    apiMocks.syncProfile.mockResolvedValue(null);
     authMocks.customToken.mockReset();
     authMocks.popup.mockReset();
     authMocks.signOut.mockReset();
@@ -123,6 +124,54 @@ describe('auth store', () => {
     expect(state.errorKey).toBeNull();
     // Signing in also syncs the server profile with the same handling for every provider.
     await vi.waitFor(() => expect(apiMocks.syncProfile).toHaveBeenCalledWith('id-token-1'));
+  });
+
+  it('stores the plan profile returned by the server after sign-in', async () => {
+    apiMocks.login.mockResolvedValue({
+      customToken: 'custom-token-1',
+      user: { uid: 'uid-1', email: 'user@example.com', username: 'patty', emailVerified: true },
+    });
+    authMocks.customToken.mockResolvedValue({ user: authMocks.user });
+    apiMocks.syncProfile.mockResolvedValue({
+      uid: 'uid-1',
+      email: 'user@example.com',
+      displayName: 'patty',
+      tier: 'pro',
+      planId: 'pro_monthly',
+      unlimitedAi: false,
+      creditsBalance: 120,
+    });
+
+    await useAuthStore.getState().signInWithEmail('patty', 'Str0ng!Pass');
+
+    await vi.waitFor(() =>
+      expect(useAuthStore.getState().profile).toMatchObject({
+        uid: 'uid-1',
+        tier: 'pro',
+        planId: 'pro_monthly',
+      }),
+    );
+  });
+
+  it('clears the plan profile on sign out', async () => {
+    useAuthStore.setState({
+      session: 'signedIn',
+      user: authMocks.user,
+      profile: {
+        uid: 'uid-1',
+        email: 'user@example.com',
+        displayName: 'patty',
+        tier: 'admin',
+        planId: 'admin',
+        unlimitedAi: true,
+        creditsBalance: 0,
+      },
+    });
+    authMocks.signOut.mockResolvedValue(undefined);
+
+    await useAuthStore.getState().signOut();
+
+    expect(useAuthStore.getState().profile).toBeNull();
   });
 
   it('maps a backend credential failure to the actionable error key', async () => {

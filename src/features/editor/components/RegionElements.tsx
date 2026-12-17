@@ -31,6 +31,8 @@ interface CountryPathProps {
   onPointerEnter: (iso3: string, event: React.PointerEvent<SVGPathElement>) => void;
   onPointerMove: (event: React.PointerEvent<SVGPathElement>) => void;
   onPointerLeave: () => void;
+  /** Presentation view: pan through every region and never paint or show selection. */
+  staticView?: boolean;
 }
 
 /**
@@ -44,12 +46,14 @@ export const CountryPath = memo(function CountryPath({
   onPointerEnter,
   onPointerMove,
   onPointerLeave,
+  staticView = false,
 }: CountryPathProps) {
   const fill = useRegionFill(iso3);
   const borderColor = useMapEditorStore((s) => s.doc.display.borderColor);
   const borderWidth = useMapEditorStore((s) => s.doc.display.borderWidth);
-  const isSelected = useMapEditorStore((s) => s.selectedRegionId === iso3);
+  const isSelected = useMapEditorStore((s) => !staticView && s.selectedRegionId === iso3);
   const isGrab = useMapEditorStore((s) => s.activeTool === 'grab');
+  const panMode = isGrab || staticView;
 
   return (
     <path
@@ -61,12 +65,12 @@ export const CountryPath = memo(function CountryPath({
       vectorEffect="non-scaling-stroke"
       data-iso3={iso3}
       className={
-        isGrab
+        panMode
           ? 'cursor-grab active:cursor-grabbing'
           : 'cursor-pointer transition-[filter] duration-75 hover:brightness-110'
       }
       onPointerDown={(e) => {
-        if (e.button !== 0 || isGrab) return;
+        if (e.button !== 0 || panMode) return;
         e.stopPropagation();
         releaseImplicitPointerCapture(e);
         onPointerDown(iso3);
@@ -128,6 +132,8 @@ interface MicrostatePinProps {
   onPointerEnter: (iso3: string, event: React.PointerEvent<SVGCircleElement>) => void;
   onPointerMove: (event: React.PointerEvent<SVGCircleElement>) => void;
   onPointerLeave: () => void;
+  /** Presentation view: pan through every pin and never paint or show selection. */
+  staticView?: boolean;
 }
 
 /**
@@ -144,6 +150,7 @@ export const MicrostatePin = memo(function MicrostatePin({
   onPointerEnter,
   onPointerMove,
   onPointerLeave,
+  staticView = false,
 }: MicrostatePinProps) {
   const fill = useMapEditorStore((s) => {
     const assigned = s.doc.regions[iso3];
@@ -156,8 +163,9 @@ export const MicrostatePin = memo(function MicrostatePin({
     if (!assigned) return false;
     return s.doc.legend.some((c) => c.id === assigned.categoryId);
   });
-  const isSelected = useMapEditorStore((s) => s.selectedRegionId === iso3);
+  const isSelected = useMapEditorStore((s) => !staticView && s.selectedRegionId === iso3);
   const isGrab = useMapEditorStore((s) => s.activeTool === 'grab');
+  const panMode = isGrab || staticView;
 
   const radius = (isPainted ? 4.4 : 3.3) / Math.pow(zoomScale, 0.72);
   const strokeW = (isSelected ? 2 : 1.15) / Math.pow(zoomScale, 0.72);
@@ -173,12 +181,12 @@ export const MicrostatePin = memo(function MicrostatePin({
       data-iso3={iso3}
       data-microstate="true"
       className={
-        isGrab
+        panMode
           ? 'cursor-grab active:cursor-grabbing'
           : 'cursor-pointer transition-[filter] duration-75 hover:brightness-125'
       }
       onPointerDown={(e) => {
-        if (e.button !== 0 || isGrab) return;
+        if (e.button !== 0 || panMode) return;
         e.stopPropagation();
         releaseImplicitPointerCapture(e);
         onPointerDown(iso3);

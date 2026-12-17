@@ -28,6 +28,14 @@
     "account": "Account",
     "accountAria": "Open account dialog for {account}",
     "signInAria": "Open sign-in dialog",
+    "planTagHint": "Current plan: {plan}",
+    "planTag": {
+      "free": "Free",
+      "proMonthly": "Pro Monthly",
+      "pack400": "400 Credit Pack",
+      "pack700": "700 Credit Pack",
+      "admin": "Admin"
+    },
     "dialogSignInTitle": "Sign in",
     "dialogCreateTitle": "Create an account",
     "dialogResetTitle": "Reset your password",
@@ -1004,8 +1012,6 @@
       "toolErase": "Erase",
       "toolGrab": "Grab",
       "toolInspect": "Inspect",
-      "aiPrompt": "AI Prompt",
-      "aiProgress": "AI {completed}/{total}",
       "undoHint": "Undo (Ctrl+Z)",
       "redoHint": "Redo (Ctrl+Y)",
       "clearHint": "Clear all region colors",
@@ -1151,6 +1157,12 @@
       "panDown": "Pan map down",
       "panLeft": "Pan map left",
       "panRight": "Pan map right"
+    },
+    "presentation": {
+      "enter": "Present",
+      "enterHint": "Show the map full screen (Esc to exit)",
+      "exit": "Exit presentation",
+      "dialogHeading": "Map presentation mode"
     },
     "export": {
       "trigger": "Export",

@@ -9,12 +9,20 @@ const LEGEND_POSITION_CLASS = {
   'top-right': 'top-4 end-4',
 } as const;
 
+/** Presentation view keeps the close button clear of a top-right legend. */
+const PRESENTATION_LEGEND_POSITION_CLASS = {
+  ...LEGEND_POSITION_CLASS,
+  'top-right': 'top-16 end-4',
+} as const;
+
 interface MapOverlaysProps {
   geometry: WorldGeometryBundle;
   tooltipPos: { x: number; y: number } | null;
+  /** Presentation view: legend is display-only and the title clears the close button. */
+  presentation?: boolean;
 }
 
-export function MapOverlays({ geometry, tooltipPos }: MapOverlaysProps) {
+export function MapOverlays({ geometry, tooltipPos, presentation = false }: MapOverlaysProps) {
   const title = useMapEditorStore((s) => s.doc.title);
   const subtitle = useMapEditorStore((s) => s.doc.subtitle);
   const caveat = useMapEditorStore((s) => s.doc.caveat);
@@ -38,7 +46,11 @@ export function MapOverlays({ geometry, tooltipPos }: MapOverlaysProps) {
   return (
     <>
       {display.showTitle && title.trim() && (
-        <div className="pointer-events-none absolute inset-x-0 top-2 z-10 flex flex-col items-center px-3 text-center sm:top-3 sm:px-6">
+        <div
+          className={`pointer-events-none absolute inset-x-0 top-2 z-10 flex-col items-center text-center sm:top-3 ${
+            presentation ? 'flex px-16 sm:px-20' : 'hidden px-3 sm:px-6 lg:flex'
+          }`}
+        >
           <h1 className="bg-ink-950/80 px-2.5 py-0.5 text-base font-bold tracking-[-0.01em] text-paper backdrop-blur-sm sm:px-4 sm:py-1 sm:text-xl">
             {title}
           </h1>
@@ -52,18 +64,35 @@ export function MapOverlays({ geometry, tooltipPos }: MapOverlaysProps) {
 
       {display.showLegend && legend.length > 0 && (
         <>
-          {/* Mobile: one-line strip pinned to the bottom so it never covers the title. */}
-          <aside
-            className="absolute inset-x-2 bottom-2 z-10 border border-ink-600 bg-ink-950/95 pe-16 shadow-xl backdrop-blur-md sm:hidden"
-            aria-label={t('editor.overlays.legendAria')}
-          >
-            <div className="flex items-center gap-1 overflow-x-auto p-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          {/* Presentation on a phone: one-line strip pinned to the bottom. The editor moves its
+              mobile legend below the map so the canvas stays unobstructed. */}
+          {presentation && (
+            <aside
+              className="absolute inset-x-2 bottom-2 z-10 border border-ink-600 bg-ink-950/95 pe-16 shadow-xl backdrop-blur-md sm:hidden"
+              aria-label={t('editor.overlays.legendAria')}
+            >
+            <div
+              className="flex items-center gap-1 overflow-x-auto p-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+              tabIndex={0}
+            >
               <span className="micro-label shrink-0 px-1">
                 {t('editor.overlays.legendHeading')}
               </span>
               {legend.map((cat) => {
                 const active = activeCategoryId === cat.id && activeTool === 'paint';
-                return (
+                const label = cat.label || t('common.untitled');
+                return presentation ? (
+                  <span
+                    key={cat.id}
+                    className="inline-flex min-h-6 shrink-0 items-center gap-1.5 border border-ink-700 px-1.5 py-1 text-[10px] text-paper-dim"
+                  >
+                    <span
+                      className="h-2.5 w-2.5 shrink-0 ring-1 ring-white/25"
+                      style={{ backgroundColor: cat.color }}
+                    />
+                    <span className="max-w-24 truncate font-medium">{label}</span>
+                  </span>
+                ) : (
                   <button
                     key={cat.id}
                     type="button"
@@ -79,47 +108,66 @@ export function MapOverlays({ geometry, tooltipPos }: MapOverlaysProps) {
                       className="h-2.5 w-2.5 shrink-0 ring-1 ring-white/25"
                       style={{ backgroundColor: cat.color }}
                     />
-                    <span className="max-w-24 truncate font-medium">
-                      {cat.label || t('common.untitled')}
-                    </span>
+                    <span className="max-w-24 truncate font-medium">{label}</span>
                   </button>
                 );
               })}
             </div>
-          </aside>
+            </aside>
+          )}
 
-          {/* Tablet and desktop: full legend card. */}
+          {/* Tablet and desktop: full legend card. The editor keeps it out of the canvas below lg. */}
           <aside
-            className={`absolute z-10 hidden max-h-72 w-60 overflow-y-auto border border-ink-600 bg-ink-950/95 p-3 shadow-xl backdrop-blur-md sm:block ${LEGEND_POSITION_CLASS[display.legendPosition]}`}
+            className={`absolute z-10 hidden max-h-72 w-60 overflow-y-auto border border-ink-600 bg-ink-950/95 p-3 shadow-xl backdrop-blur-md ${
+              presentation ? 'sm:block' : 'lg:block'
+            } ${
+              presentation
+                ? PRESENTATION_LEGEND_POSITION_CLASS[display.legendPosition]
+                : LEGEND_POSITION_CLASS[display.legendPosition]
+            }`}
             aria-label={t('editor.overlays.legendAria')}
+            tabIndex={presentation ? 0 : undefined}
           >
             <div className="mb-2 flex items-center justify-between">
               <span className="micro-label">
                 {t('editor.overlays.legendHeading')}
               </span>
-              <span className="text-[10px] text-warm-400">{t('editor.overlays.legendHint')}</span>
+              {!presentation && (
+                <span className="text-[10px] text-warm-400">{t('editor.overlays.legendHint')}</span>
+              )}
             </div>
             <ul className="space-y-1.5">
               {legend.map((cat) => {
                 const active = activeCategoryId === cat.id && activeTool === 'paint';
+                const label = cat.label || t('common.untitled');
                 return (
                   <li key={cat.id}>
-                    <button
-                      type="button"
-                      onClick={() => setActiveCategoryId(cat.id)}
-                      aria-pressed={active}
-                      className={`flex w-full items-center gap-2.5 px-2 py-1 text-left text-xs transition ${
-                        active
-                          ? 'bg-mean-500/15 text-paper ring-1 ring-mean-500/50'
-                          : 'text-paper-dim hover:bg-ink-850'
-                      }`}
-                    >
-                      <span
-                        className="h-3.5 w-3.5 shrink-0 ring-1 ring-white/25"
-                        style={{ backgroundColor: cat.color }}
-                      />
-                      <span className="truncate font-medium">{cat.label || t('common.untitled')}</span>
-                    </button>
+                    {presentation ? (
+                      <span className="flex w-full items-center gap-2.5 px-2 py-1 text-left text-xs text-paper-dim">
+                        <span
+                          className="h-3.5 w-3.5 shrink-0 ring-1 ring-white/25"
+                          style={{ backgroundColor: cat.color }}
+                        />
+                        <span className="truncate font-medium">{label}</span>
+                      </span>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => setActiveCategoryId(cat.id)}
+                        aria-pressed={active}
+                        className={`flex w-full items-center gap-2.5 px-2 py-1 text-left text-xs transition ${
+                          active
+                            ? 'bg-mean-500/15 text-paper ring-1 ring-mean-500/50'
+                            : 'text-paper-dim hover:bg-ink-850'
+                        }`}
+                      >
+                        <span
+                          className="h-3.5 w-3.5 shrink-0 ring-1 ring-white/25"
+                          style={{ backgroundColor: cat.color }}
+                        />
+                        <span className="truncate font-medium">{label}</span>
+                      </button>
+                    )}
                   </li>
                 );
               })}
@@ -129,7 +177,11 @@ export function MapOverlays({ geometry, tooltipPos }: MapOverlaysProps) {
       )}
 
       {display.showCaveat && caveat?.trim() && (
-        <div className="pointer-events-none absolute bottom-12 left-1/2 z-10 w-max max-w-[calc(100%-1rem)] -translate-x-1/2 border border-ink-600 bg-ink-950/85 px-3 py-1 text-center text-[11px] text-warm-400 backdrop-blur-sm sm:bottom-3">
+        <div
+          className={`pointer-events-none absolute bottom-12 left-1/2 z-10 w-max max-w-[calc(100%-1rem)] -translate-x-1/2 border border-ink-600 bg-ink-950/85 px-3 py-1 text-center text-[11px] text-warm-400 backdrop-blur-sm sm:bottom-3 ${
+            presentation ? 'block' : 'hidden lg:block'
+          }`}
+        >
           {caveat}
         </div>
       )}

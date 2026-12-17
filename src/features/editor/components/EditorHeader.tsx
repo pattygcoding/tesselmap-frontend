@@ -4,12 +4,11 @@ import {
   Bookmark,
   Eraser,
   Hand,
-  Loader2,
   Lock,
   MousePointerClick,
   Paintbrush,
+  Presentation,
   Redo2,
-  Sparkles,
   Trash2,
   Undo2,
 } from 'lucide-react';
@@ -40,7 +39,7 @@ import { t, type MessageKey } from '@/i18n';
 
 interface EditorHeaderProps {
   geometry: WorldGeometryBundle | null;
-  onOpenPrompt?: () => void;
+  onPresent: () => void;
   onBackToMaps: () => void;
   onOpenHome: () => void;
   onImportError: (message: string | null) => void;
@@ -56,7 +55,7 @@ const TOOLS: { id: EditorTool; labelKey: MessageKey; icon: typeof Paintbrush }[]
 
 export function EditorHeader({
   geometry,
-  onOpenPrompt,
+  onPresent,
   onBackToMaps,
   onOpenHome,
   onImportError,
@@ -85,8 +84,6 @@ export function EditorHeader({
   const redo = useMapEditorStore((s) => s.redo);
   const clearAllRegions = useMapEditorStore((s) => s.clearAllRegions);
   const isGenerating = useAiGenerationStore((s) => s.isGenerating);
-  const aiCompleted = useAiGenerationStore((s) => s.completed);
-  const aiTotal = useAiGenerationStore((s) => s.total);
 
   const runImageExport = async (
     exporter: (svg: string, filename: string) => Promise<void>,
@@ -239,7 +236,7 @@ export function EditorHeader({
 
   return (
     <header className="shrink-0 border-b border-ink-700 bg-ink-950">
-      <div className="flex items-center gap-2 px-3 py-2 sm:px-4 lg:flex-wrap lg:justify-between lg:gap-2 lg:py-2.5">
+      <div className="flex items-center gap-2 px-3 py-2 sm:px-4 lg:justify-between lg:gap-4 lg:py-2.5">
         <div className="flex min-w-0 flex-1 items-center gap-2.5 lg:flex-none">
           <button
             type="button"
@@ -257,81 +254,18 @@ export function EditorHeader({
           />
         </div>
 
-        {/* Desktop toolbar */}
-        <div className="hidden items-center gap-2 lg:flex lg:flex-wrap">
-          {onOpenPrompt && (
-            <button
-              type="button"
-              onClick={onOpenPrompt}
-              className="btn btn-outline h-8 border-mean-500/40 bg-mean-500/10 px-2.5 py-0 text-mean-200 hover:border-mean-500/60 hover:bg-mean-500/20 hover:text-mean-100"
-            >
-              {isGenerating ? (
-                <>
-                  <Loader2 className="h-3.5 w-3.5 animate-spin text-mean-300" aria-hidden="true" />
-                  <span>
-                    {t('editor.header.aiProgress', { completed: aiCompleted, total: aiTotal })}
-                  </span>
-                </>
-              ) : (
-                <>
-                  <Sparkles className="h-3.5 w-3.5 text-mean-300" aria-hidden="true" />
-                  <span>{t('editor.header.aiPrompt')}</span>
-                </>
-              )}
-            </button>
-          )}
-
-          {renderTools('')}
-          {renderHistory(undoButtonRef)}
-
+        {/* Desktop primary actions: present, export, and the account stay beside the title. */}
+        <div className="hidden items-center gap-2 lg:flex">
           <button
             type="button"
-            disabled={paintedCount === 0}
-            onClick={() => openClearDialog(undoButtonRef.current)}
-            title={t('editor.header.clearHint')}
-            aria-label={t('editor.header.clearHint')}
-            className="btn btn-outline h-8 px-2.5 py-0 font-medium hover:border-red-500/40 hover:text-red-300"
+            disabled={!geometry || isGenerating}
+            onClick={onPresent}
+            title={t('editor.presentation.enterHint')}
+            className="btn btn-outline h-8 px-2.5 py-0 font-medium"
           >
-            <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-            <span className="hidden sm:inline">{t('common.clear')}</span>
+            <Presentation className="h-3.5 w-3.5" aria-hidden="true" />
+            {t('editor.presentation.enter')}
           </button>
-
-          <div className="h-5 w-px bg-ink-700" />
-
-          <MapImportButton
-            expectedBaseMap={doc.baseMap}
-            disabled={isGenerating}
-            label={t('maps.import.importShort')}
-            onImported={onImported}
-            onError={onImportError}
-          />
-
-          {signedIn ? (
-            <button
-              ref={saveButtonRef}
-              type="button"
-              disabled={isGenerating}
-              onClick={() => openSaveDialog(saveButtonRef.current)}
-              title={t('saveMap.actionHint')}
-              aria-label={t('saveMap.actionHint')}
-              className="btn btn-outline h-8 px-2.5 py-0 font-medium"
-            >
-              <Bookmark className="h-3.5 w-3.5" aria-hidden="true" />
-              <span className="hidden sm:inline">{t('saveMap.action')}</span>
-            </button>
-          ) : (
-            <button
-              type="button"
-              disabled={isGenerating}
-              onClick={openAuthDialog}
-              title={t('saveMap.signInHint')}
-              aria-label={t('saveMap.signInHint')}
-              className="btn btn-outline h-8 px-2.5 py-0 font-medium"
-            >
-              <Lock className="h-3.5 w-3.5" aria-hidden="true" />
-              <span className="hidden sm:inline">{t('saveMap.signInAction')}</span>
-            </button>
-          )}
 
           <EditorExportDialog
             disabled={!geometry || isGenerating || exporting}
@@ -365,10 +299,69 @@ export function EditorHeader({
               else openAuthDialog();
             }}
             onClear={() => openClearDialog(menuTriggerRef.current, true)}
+            onPresent={onPresent}
+            canPresent={Boolean(geometry)}
             onImported={onImported}
             onImportError={onImportError}
             expectedBaseMap={doc.baseMap}
           />
+        </div>
+      </div>
+
+      {/* Desktop workbar: creation and map-management actions grouped below the title row. */}
+      <div className="hidden flex-wrap items-center gap-x-2 gap-y-1.5 border-t border-ink-800 px-4 py-1.5 lg:flex">
+        {renderTools('')}
+        {renderHistory(undoButtonRef)}
+
+        <div aria-hidden="true" className="h-5 w-px bg-ink-700" />
+
+        <button
+          type="button"
+          disabled={paintedCount === 0}
+          onClick={() => openClearDialog(undoButtonRef.current)}
+          title={t('editor.header.clearHint')}
+          aria-label={t('editor.header.clearHint')}
+          className="btn btn-outline h-8 px-2.5 py-0 font-medium hover:border-red-500/40 hover:text-red-300"
+        >
+          <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+          <span>{t('common.clear')}</span>
+        </button>
+
+        <div className="ms-auto flex items-center gap-2">
+          <MapImportButton
+            expectedBaseMap={doc.baseMap}
+            disabled={isGenerating}
+            label={t('maps.import.importShort')}
+            onImported={onImported}
+            onError={onImportError}
+          />
+
+          {signedIn ? (
+            <button
+              ref={saveButtonRef}
+              type="button"
+              disabled={isGenerating}
+              onClick={() => openSaveDialog(saveButtonRef.current)}
+              title={t('saveMap.actionHint')}
+              aria-label={t('saveMap.actionHint')}
+              className="btn btn-outline h-8 px-2.5 py-0 font-medium"
+            >
+              <Bookmark className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>{t('saveMap.action')}</span>
+            </button>
+          ) : (
+            <button
+              type="button"
+              disabled={isGenerating}
+              onClick={openAuthDialog}
+              title={t('saveMap.signInHint')}
+              aria-label={t('saveMap.signInHint')}
+              className="btn btn-outline h-8 px-2.5 py-0 font-medium"
+            >
+              <Lock className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>{t('saveMap.signInAction')}</span>
+            </button>
+          )}
         </div>
       </div>
 
