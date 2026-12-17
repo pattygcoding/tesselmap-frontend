@@ -97,6 +97,8 @@ export function isBaseMap(value: unknown): value is BaseMapId {
     value === 'italy' ||
     value === 'japan' ||
     value === 'spain' ||
+    value === 'france' ||
+    value === 'chile' ||
     value === 'south_africa' ||
     value === 'europe' ||
     value === 'south_america' ||
@@ -126,6 +128,8 @@ export function baseMapLabel(baseMap: BaseMapId): string {
   if (baseMap === 'italy') return t('maps.italyName');
   if (baseMap === 'japan') return t('maps.japanName');
   if (baseMap === 'spain') return t('maps.spainName');
+  if (baseMap === 'france') return t('maps.franceName');
+  if (baseMap === 'chile') return t('maps.chileName');
   if (baseMap === 'south_africa') return t('maps.southAfricaName');
   if (baseMap === 'europe') return t('maps.europeName');
   if (baseMap === 'south_america') return t('maps.southAmericaName');

@@ -52,6 +52,8 @@ export function createDefaultMapDocument(baseMap: BaseMapId = 'world'): Canonica
   const isItaly = baseMap === 'italy';
   const isJapan = baseMap === 'japan';
   const isSpain = baseMap === 'spain';
+  const isFrance = baseMap === 'france';
+  const isChile = baseMap === 'chile';
   const isSouthAfrica = baseMap === 'south_africa';
   const isEurope = baseMap === 'europe';
   const isSouthAmerica = baseMap === 'south_america';
@@ -99,6 +101,10 @@ export function createDefaultMapDocument(baseMap: BaseMapId = 'world'): Canonica
                                   ? 'editor.defaults.japanTitle'
                                   : isSpain
                                     ? 'editor.defaults.spainTitle'
+                                  : isFrance
+                                    ? 'editor.defaults.franceTitle'
+                                  : isChile
+                                    ? 'editor.defaults.chileTitle'
                                   : isSouthAfrica
                                     ? 'editor.defaults.southAfricaTitle'
                   : isEurope
@@ -152,6 +158,10 @@ export function createDefaultMapDocument(baseMap: BaseMapId = 'world'): Canonica
                                 ? 'editor.defaults.japanSubtitle'
                                 : isSpain
                                   ? 'editor.defaults.spainSubtitle'
+                                : isFrance
+                                  ? 'editor.defaults.franceSubtitle'
+                                : isChile
+                                  ? 'editor.defaults.chileSubtitle'
                                 : isSouthAfrica
                                   ? 'editor.defaults.southAfricaSubtitle'
                 : isEurope
@@ -210,6 +220,8 @@ export function createDefaultMapDocument(baseMap: BaseMapId = 'world'): Canonica
         !isItaly &&
         !isJapan &&
         !isSpain &&
+        !isFrance &&
+        !isChile &&
         !isSouthAfrica,
       showCountryNames:
         isUsStates ||
@@ -228,6 +240,8 @@ export function createDefaultMapDocument(baseMap: BaseMapId = 'world'): Canonica
         isItaly ||
         isJapan ||
         isSpain ||
+        isFrance ||
+        isChile ||
         isSouthAfrica ||
         isMiddleEast,
       showUsStates: false,
@@ -252,6 +266,8 @@ export function createDefaultMapDocument(baseMap: BaseMapId = 'world'): Canonica
         isItaly ||
         isJapan ||
         isSpain ||
+        isFrance ||
+        isChile ||
         isSouthAfrica ||
         isMiddleEast
           ? 'bottom-right'

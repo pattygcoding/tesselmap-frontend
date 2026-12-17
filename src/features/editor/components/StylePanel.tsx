@@ -132,6 +132,10 @@ export function StylePanel() {
                                         ? 0
                                         : baseMap === 'spain'
                                           ? 0
+                                        : baseMap === 'france'
+                                          ? 0
+                                        : baseMap === 'chile'
+                                          ? 0
                                         : baseMap === 'south_africa'
                                           ? 0
                                     : baseMap === 'south_america'
@@ -249,6 +253,10 @@ export function StylePanel() {
                                     ? t('editor.style.toggleShowJapanNames')
                                     : key === 'showCountryNames' && baseMap === 'spain'
                                       ? t('editor.style.toggleShowSpainNames')
+                                    : key === 'showCountryNames' && baseMap === 'france'
+                                      ? t('editor.style.toggleShowFranceNames')
+                                    : key === 'showCountryNames' && baseMap === 'chile'
+                                      ? t('editor.style.toggleShowChileNames')
                                     : key === 'showCountryNames' && baseMap === 'south_africa'
                                       ? t('editor.style.toggleShowSouthAfricaNames')
                           : key === 'showCountryNames' && isCounty

@@ -22,6 +22,8 @@ export function AiLoadingOverlay() {
   const isItaly = baseMap === 'italy';
   const isJapan = baseMap === 'japan';
   const isSpain = baseMap === 'spain';
+  const isFrance = baseMap === 'france';
+  const isChile = baseMap === 'chile';
   const isSouthAfrica = baseMap === 'south_africa';
   const isCounty = isCountyBaseMap(baseMap);
   const showUsTerritories = useMapEditorStore((state) => state.doc.display.showUsTerritories);
@@ -73,6 +75,10 @@ export function AiLoadingOverlay() {
                               ? 'ai.loading.mapReadyJapan'
                               : isSpain
                                 ? 'ai.loading.mapReadySpain'
+                              : isFrance
+                                ? 'ai.loading.mapReadyFrance'
+                              : isChile
+                                ? 'ai.loading.mapReadyChile'
                               : isSouthAfrica
                                 ? 'ai.loading.mapReadySouthAfrica'
           : 'ai.loading.mapReady';
@@ -106,6 +112,10 @@ export function AiLoadingOverlay() {
                               ? 'ai.loading.readyDetailsJapan'
                               : isSpain
                                 ? 'ai.loading.readyDetailsSpain'
+                              : isFrance
+                                ? 'ai.loading.readyDetailsFrance'
+                              : isChile
+                                ? 'ai.loading.readyDetailsChile'
                               : isSouthAfrica
                                 ? 'ai.loading.readyDetailsSouthAfrica'
           : 'ai.loading.readyDetails';

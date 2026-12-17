@@ -178,6 +178,10 @@ export function EditorExportDialog({
               </button>
             ))}
           </div>
+
+          <p className="mt-4 border-t border-ink-800 pt-3 text-[11px] leading-snug text-warm-400">
+            {t('credits.exportDialogNote')}
+          </p>
         </div>
       </dialog>
     </>

@@ -19,6 +19,8 @@ describe('app routes', () => {
     ['map/italy', 'italy-editor'],
     ['map/japan', 'japan-editor'],
     ['map/spain', 'spain-editor'],
+    ['map/france', 'france-editor'],
+    ['map/chile', 'chile-editor'],
     ['map/south-africa', 'south-africa-editor'],
     ['map/europe', 'europe-editor'],
     ['map/south-america', 'south-america-editor'],

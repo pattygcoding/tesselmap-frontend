@@ -14,6 +14,7 @@ import { COUNTY_MAPS, TERRITORY_MAPS } from '@/geo/usCounties';
 import type { BaseMapId } from '@/lib/contract/mapContract';
 import type { AppRoute } from '@/lib/routes';
 import { APP_VERSION } from '@/lib/version';
+import { DataCreditLinks } from '@/components/DataCreditLinks';
 import { InfisicalEnvironmentBadge } from '@/components/InfisicalEnvironmentBadge';
 import { MapPreview, MapTypeCard } from '@/features/maps/MapTypeCard';
 import { useAiGenerationStore } from '@/features/ai/useAiGenerationStore';
@@ -561,9 +562,9 @@ export function LandingPage({ onNavigate }: LandingPageProps) {
               <p className="mt-3 max-w-xs text-sm leading-relaxed text-warm-400">
                 {t('landing.footer.tagline')}
               </p>
-              <p className="mt-4 text-xs leading-relaxed text-warm-400">
-                {t('landing.footer.sources')}
-              </p>
+              <div className="mt-4 text-xs leading-relaxed text-warm-400">
+                <DataCreditLinks />
+              </div>
             </div>
 
             <div>

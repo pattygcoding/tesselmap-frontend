@@ -78,7 +78,9 @@ import { INDIA_MAP_FRAME } from './india';
 import { RUSSIA_MAP_ROTATION } from './russia';
 import { ITALY_MAP_FRAME } from './italy';
 import { JAPAN_MAP_FRAME } from './japan';
+import { FRANCE_MAP_FRAME } from './france';
 import { SPAIN_MAP_FRAME } from './spain';
+import { CHILE_MAP_FRAME } from './chile';
 import { SOUTH_AFRICA_MAP_FRAME } from './southAfrica';
 import { t } from '@/i18n';
 
@@ -199,6 +201,14 @@ type SpainRegionsTopology = Topology<{
   regions: GeometryCollection<SubdivisionFeatureProperties>;
 }>;
 
+type FranceRegionsTopology = Topology<{
+  regions: GeometryCollection<SubdivisionFeatureProperties>;
+}>;
+
+type ChileRegionsTopology = Topology<{
+  regions: GeometryCollection<SubdivisionFeatureProperties>;
+}>;
+
 type SouthAfricaRegionsTopology = Topology<{
   regions: GeometryCollection<SubdivisionFeatureProperties>;
 }>;
@@ -285,6 +295,20 @@ let cachedSpainRegionsFeatureCollection: FeatureCollection<
   SubdivisionFeatureProperties
 > | null = null;
 let spainRegionsInflightPromise: Promise<
+  FeatureCollection<Geometry, SubdivisionFeatureProperties>
+> | null = null;
+let cachedFranceRegionsFeatureCollection: FeatureCollection<
+  Geometry,
+  SubdivisionFeatureProperties
+> | null = null;
+let franceRegionsInflightPromise: Promise<
+  FeatureCollection<Geometry, SubdivisionFeatureProperties>
+> | null = null;
+let cachedChileRegionsFeatureCollection: FeatureCollection<
+  Geometry,
+  SubdivisionFeatureProperties
+> | null = null;
+let chileRegionsInflightPromise: Promise<
   FeatureCollection<Geometry, SubdivisionFeatureProperties>
 > | null = null;
 let cachedSouthAfricaRegionsFeatureCollection: FeatureCollection<
@@ -619,6 +643,58 @@ async function loadSpainRegionsFeatureCollection() {
       });
   }
   return spainRegionsInflightPromise;
+}
+
+async function loadFranceRegionsFeatureCollection() {
+  if (cachedFranceRegionsFeatureCollection) return cachedFranceRegionsFeatureCollection;
+  if (!franceRegionsInflightPromise) {
+    const topoUrl = `${import.meta.env.BASE_URL}topo/france-regions-10m-iso3166.json`;
+    franceRegionsInflightPromise = fetch(topoUrl)
+      .then((res) => {
+        if (!res.ok)
+          throw new Error(t('editor.geometry.franceRegionsFailed', { status: res.status }));
+        return res.json() as Promise<FranceRegionsTopology>;
+      })
+      .then((topo) => {
+        const fc = feature(topo, topo.objects.regions) as unknown as FeatureCollection<
+          Geometry,
+          SubdivisionFeatureProperties
+        >;
+        cachedFranceRegionsFeatureCollection = fc;
+        return fc;
+      })
+      .catch((err) => {
+        franceRegionsInflightPromise = null;
+        throw err;
+      });
+  }
+  return franceRegionsInflightPromise;
+}
+
+async function loadChileRegionsFeatureCollection() {
+  if (cachedChileRegionsFeatureCollection) return cachedChileRegionsFeatureCollection;
+  if (!chileRegionsInflightPromise) {
+    const topoUrl = `${import.meta.env.BASE_URL}topo/chile-regions-10m-iso3166.json`;
+    chileRegionsInflightPromise = fetch(topoUrl)
+      .then((res) => {
+        if (!res.ok)
+          throw new Error(t('editor.geometry.chileRegionsFailed', { status: res.status }));
+        return res.json() as Promise<ChileRegionsTopology>;
+      })
+      .then((topo) => {
+        const fc = feature(topo, topo.objects.regions) as unknown as FeatureCollection<
+          Geometry,
+          SubdivisionFeatureProperties
+        >;
+        cachedChileRegionsFeatureCollection = fc;
+        return fc;
+      })
+      .catch((err) => {
+        chileRegionsInflightPromise = null;
+        throw err;
+      });
+  }
+  return chileRegionsInflightPromise;
 }
 
 async function loadSouthAfricaRegionsFeatureCollection() {
@@ -1018,6 +1094,22 @@ export const SPAIN_PROJECT_OPTIONS: ProjectGeometryOptions = {
   clipToViewport: true,
 };
 
+/** France fits metropolitan France and Corsica; the overseas regions are excluded. */
+export const FRANCE_PROJECT_OPTIONS: ProjectGeometryOptions = {
+  worldProjection: false,
+  includeMicrostates: false,
+  fitFrame: FRANCE_MAP_FRAME,
+  clipToViewport: true,
+};
+
+/** Chile fits mainland Chile; the remote Pacific islands of Valparaíso are clipped out. */
+export const CHILE_PROJECT_OPTIONS: ProjectGeometryOptions = {
+  worldProjection: false,
+  includeMicrostates: false,
+  fitFrame: CHILE_MAP_FRAME,
+  clipToViewport: true,
+};
+
 /** South Africa fits the mainland; the Prince Edward Islands are clipped. */
 export const SOUTH_AFRICA_PROJECT_OPTIONS: ProjectGeometryOptions = {
   worldProjection: false,
@@ -1269,7 +1361,9 @@ export function useWorldGeometry(
   const isRussia = baseMap === 'russia';
   const isItaly = baseMap === 'italy';
   const isJapan = baseMap === 'japan';
+  const isFrance = baseMap === 'france';
   const isSpain = baseMap === 'spain';
+  const isChile = baseMap === 'chile';
   const isSouthAfrica = baseMap === 'south_africa';
   const isEurope = baseMap === 'europe';
   const isSouthAmerica = baseMap === 'south_america';
@@ -1304,7 +1398,9 @@ export function useWorldGeometry(
       !isRussia &&
       !isItaly &&
       !isJapan &&
+      !isFrance &&
       !isSpain &&
+      !isChile &&
       !isSouthAfrica &&
       !isLocalMap &&
       !isAllCounties) ||
@@ -1354,6 +1450,12 @@ export function useWorldGeometry(
   const [spainRegionsFc, setSpainRegionsFc] = useState<
     FeatureCollection<Geometry, SubdivisionFeatureProperties> | null
   >(cachedSpainRegionsFeatureCollection);
+  const [franceRegionsFc, setFranceRegionsFc] = useState<
+    FeatureCollection<Geometry, SubdivisionFeatureProperties> | null
+  >(cachedFranceRegionsFeatureCollection);
+  const [chileRegionsFc, setChileRegionsFc] = useState<
+    FeatureCollection<Geometry, SubdivisionFeatureProperties> | null
+  >(cachedChileRegionsFeatureCollection);
   const [southAfricaRegionsFc, setSouthAfricaRegionsFc] = useState<
     FeatureCollection<Geometry, SubdivisionFeatureProperties> | null
   >(cachedSouthAfricaRegionsFeatureCollection);
@@ -1375,6 +1477,8 @@ export function useWorldGeometry(
   const [italyRegionsError, setItalyRegionsError] = useState<string | null>(null);
   const [japanRegionsError, setJapanRegionsError] = useState<string | null>(null);
   const [spainRegionsError, setSpainRegionsError] = useState<string | null>(null);
+  const [franceRegionsError, setFranceRegionsError] = useState<string | null>(null);
+  const [chileRegionsError, setChileRegionsError] = useState<string | null>(null);
   const [southAfricaRegionsError, setSouthAfricaRegionsError] = useState<string | null>(null);
   const [countiesError, setCountiesError] = useState<string | null>(null);
   const [territoriesError, setTerritoriesError] = useState<string | null>(null);
@@ -1389,6 +1493,8 @@ export function useWorldGeometry(
   const [italyRegionsUnavailable, setItalyRegionsUnavailable] = useState(false);
   const [japanRegionsUnavailable, setJapanRegionsUnavailable] = useState(false);
   const [spainRegionsUnavailable, setSpainRegionsUnavailable] = useState(false);
+  const [franceRegionsUnavailable, setFranceRegionsUnavailable] = useState(false);
+  const [chileRegionsUnavailable, setChileRegionsUnavailable] = useState(false);
   const [southAfricaRegionsUnavailable, setSouthAfricaRegionsUnavailable] = useState(false);
   const [countiesUnavailable, setCountiesUnavailable] = useState(false);
   const [territoriesUnavailable, setTerritoriesUnavailable] = useState(false);
@@ -1644,6 +1750,48 @@ export function useWorldGeometry(
       active = false;
     };
   }, [isSpain, spainRegionsFc, spainRegionsUnavailable]);
+
+  useEffect(() => {
+    let active = true;
+    if (!isFrance || franceRegionsFc || franceRegionsUnavailable) return;
+    loadFranceRegionsFeatureCollection()
+      .then((loaded) => {
+        if (active) setFranceRegionsFc(loaded);
+      })
+      .catch((err: unknown) => {
+        // The France map has nothing else to draw, so a failed fetch is a hard error.
+        if (active) {
+          setFranceRegionsUnavailable(true);
+          setFranceRegionsError(
+            err instanceof Error ? err.message : t('editor.geometry.loadFailed'),
+          );
+        }
+      });
+    return () => {
+      active = false;
+    };
+  }, [isFrance, franceRegionsFc, franceRegionsUnavailable]);
+
+  useEffect(() => {
+    let active = true;
+    if (!isChile || chileRegionsFc || chileRegionsUnavailable) return;
+    loadChileRegionsFeatureCollection()
+      .then((loaded) => {
+        if (active) setChileRegionsFc(loaded);
+      })
+      .catch((err: unknown) => {
+        // The Chile map has nothing else to draw, so a failed fetch is a hard error.
+        if (active) {
+          setChileRegionsUnavailable(true);
+          setChileRegionsError(
+            err instanceof Error ? err.message : t('editor.geometry.loadFailed'),
+          );
+        }
+      });
+    return () => {
+      active = false;
+    };
+  }, [isChile, chileRegionsFc, chileRegionsUnavailable]);
 
   useEffect(() => {
     let active = true;
@@ -1999,6 +2147,32 @@ export function useWorldGeometry(
           )
         : null;
     }
+    if (isFrance) {
+      return franceRegionsFc
+        ? projectWorldGeometry(
+            franceRegionsFc,
+            projectionId,
+            null,
+            MAP_VIEWBOX_WIDTH,
+            MAP_VIEWBOX_HEIGHT,
+            MAP_PADDING,
+            FRANCE_PROJECT_OPTIONS,
+          )
+        : null;
+    }
+    if (isChile) {
+      return chileRegionsFc
+        ? projectWorldGeometry(
+            chileRegionsFc,
+            projectionId,
+            null,
+            MAP_VIEWBOX_WIDTH,
+            MAP_VIEWBOX_HEIGHT,
+            MAP_PADDING,
+            CHILE_PROJECT_OPTIONS,
+          )
+        : null;
+    }
     if (isSouthAfrica) {
       return southAfricaRegionsFc
         ? projectWorldGeometry(
@@ -2134,7 +2308,9 @@ export function useWorldGeometry(
     isRussia,
     isItaly,
     isJapan,
+    isFrance,
     isSpain,
+    isChile,
     isSouthAfrica,
     isEurope,
     isSouthAmerica,
@@ -2167,6 +2343,8 @@ export function useWorldGeometry(
     italyRegionsFc,
     japanRegionsFc,
     spainRegionsFc,
+    franceRegionsFc,
+    chileRegionsFc,
     southAfricaRegionsFc,
     statesFc,
     fc,
@@ -2209,6 +2387,10 @@ export function useWorldGeometry(
                     ? !japanRegionsFc && !japanRegionsUnavailable
                   : isSpain
                     ? !spainRegionsFc && !spainRegionsUnavailable
+                  : isFrance
+                    ? !franceRegionsFc && !franceRegionsUnavailable
+                  : isChile
+                    ? !chileRegionsFc && !chileRegionsUnavailable
                   : isSouthAfrica
                     ? !southAfricaRegionsFc && !southAfricaRegionsUnavailable
                   : !geometry ||
@@ -2252,6 +2434,10 @@ export function useWorldGeometry(
                             ? japanRegionsError
                           : isSpain
                             ? spainRegionsError
+                          : isFrance
+                            ? franceRegionsError
+                          : isChile
+                            ? chileRegionsError
                           : isSouthAfrica
                             ? southAfricaRegionsError
                     : error,

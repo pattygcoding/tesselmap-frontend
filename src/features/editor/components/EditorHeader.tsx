@@ -142,6 +142,10 @@ export function EditorHeader({
                                 ? t('maps.japanName')
                                 : doc.baseMap === 'spain'
                                   ? t('maps.spainName')
+                                : doc.baseMap === 'france'
+                                  ? t('maps.franceName')
+                                : doc.baseMap === 'chile'
+                                  ? t('maps.chileName')
                                 : doc.baseMap === 'south_africa'
                                   ? t('maps.southAfricaName')
             : doc.baseMap === 'europe'

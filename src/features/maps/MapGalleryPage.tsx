@@ -47,12 +47,14 @@ interface MapGalleryPageProps {
   onOpenCanadaMap: () => void;
   onOpenBrazilMap: () => void;
   onOpenArgentinaMap: () => void;
+  onOpenChileMap: () => void;
   onOpenChinaMap: () => void;
   onOpenAustraliaMap: () => void;
   onOpenUkMap: () => void;
   onOpenMexicoMap: () => void;
   onOpenIndiaMap: () => void;
   onOpenRussiaMap: () => void;
+  onOpenFranceMap: () => void;
   onOpenItalyMap: () => void;
   onOpenJapanMap: () => void;
   onOpenSpainMap: () => void;
@@ -79,12 +81,14 @@ export function MapGalleryPage({
   onOpenCanadaMap,
   onOpenBrazilMap,
   onOpenArgentinaMap,
+  onOpenChileMap,
   onOpenChinaMap,
   onOpenAustraliaMap,
   onOpenUkMap,
   onOpenMexicoMap,
   onOpenIndiaMap,
   onOpenRussiaMap,
+  onOpenFranceMap,
   onOpenItalyMap,
   onOpenJapanMap,
   onOpenSpainMap,
@@ -130,6 +134,7 @@ export function MapGalleryPage({
     japan: onOpenJapanMap,
     middle_east: onOpenMiddleEastMap,
     europe: onOpenEuropeMap,
+    france: onOpenFranceMap,
     italy: onOpenItalyMap,
     russia: onOpenRussiaMap,
     spain: onOpenSpainMap,
@@ -147,6 +152,7 @@ export function MapGalleryPage({
     south_america: onOpenSouthAmericaMap,
     argentina: onOpenArgentinaMap,
     brazil: onOpenBrazilMap,
+    chile: onOpenChileMap,
   };
 
   return (

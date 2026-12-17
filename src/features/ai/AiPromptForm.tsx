@@ -31,6 +31,8 @@ import { INDIA_REGION_COUNT } from '@/geo/india';
 import { RUSSIA_REGION_COUNT } from '@/geo/russia';
 import { ITALY_REGION_COUNT } from '@/geo/italy';
 import { JAPAN_REGION_COUNT } from '@/geo/japan';
+import { CHILE_REGION_COUNT } from '@/geo/chile';
+import { FRANCE_REGION_COUNT } from '@/geo/france';
 import { SPAIN_REGION_COUNT } from '@/geo/spain';
 import { SOUTH_AFRICA_REGION_COUNT } from '@/geo/southAfrica';
 import { US_TERRITORY_COUNT, usRegionCount } from '@/geo/usTerritories';
@@ -109,6 +111,10 @@ export function AiPromptForm() {
                               ? JAPAN_REGION_COUNT
                               : baseMap === 'spain'
                                 ? SPAIN_REGION_COUNT
+                                : baseMap === 'france'
+                                  ? FRANCE_REGION_COUNT
+                                : baseMap === 'chile'
+                                  ? CHILE_REGION_COUNT
                                 : baseMap === 'south_africa'
                                   ? SOUTH_AFRICA_REGION_COUNT
           : baseMap === 'europe'
@@ -325,6 +331,14 @@ export function AiPromptForm() {
             <div className="flex items-center border border-ink-700 bg-ink-900 px-2 py-1 text-[11px] text-warm-400">
               {t('ai.form.scopeSpain', { count: regionCount })}
             </div>
+          ) : baseMap === 'france' ? (
+            <div className="flex items-center border border-ink-700 bg-ink-900 px-2 py-1 text-[11px] text-warm-400">
+              {t('ai.form.scopeFrance', { count: regionCount })}
+            </div>
+          ) : baseMap === 'chile' ? (
+            <div className="flex items-center border border-ink-700 bg-ink-900 px-2 py-1 text-[11px] text-warm-400">
+              {t('ai.form.scopeChile', { count: regionCount })}
+            </div>
           ) : baseMap === 'south_africa' ? (
             <div className="flex items-center border border-ink-700 bg-ink-900 px-2 py-1 text-[11px] text-warm-400">
               {t('ai.form.scopeSouthAfrica', { count: regionCount })}
@@ -498,6 +512,10 @@ export function AiPromptForm() {
                                             ? t('ai.form.generateJapan')
                                             : baseMap === 'spain'
                                               ? t('ai.form.generateSpain')
+                                            : baseMap === 'france'
+                                              ? t('ai.form.generateFrance')
+                                            : baseMap === 'chile'
+                                              ? t('ai.form.generateChile')
                                             : baseMap === 'south_africa'
                                               ? t('ai.form.generateSouthAfrica')
                         : baseMap === 'europe'

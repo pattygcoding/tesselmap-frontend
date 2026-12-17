@@ -7,6 +7,7 @@ import {
 import { layoutLabels } from '@/geo/labelLayout';
 import { isDarkHex } from '@/features/editor/color/colorUtils';
 import { t } from '@/i18n';
+import { exportCreditText } from '@/lib/dataCredits';
 
 export const EXPORT_WIDTH = 1600;
 export const EXPORT_HEIGHT = 960;
@@ -41,8 +42,10 @@ export function composeExportSvg({
 
   const hasTitle = display.showTitle && Boolean(doc.title.trim());
   const hasSubtitle = display.showSubtitle && Boolean(doc.subtitle?.trim());
+  const caveatText = display.showCaveat ? (doc.caveat ?? '').trim() : '';
+  const hasCaveat = caveatText.length > 0;
   const headerH = hasTitle ? (hasSubtitle ? 104 : 74) : 28;
-  const footerH = display.showCaveat && doc.caveat?.trim() ? 48 : 24;
+  const footerH = hasCaveat ? 48 : 24;
 
   const scale = Math.min(
     (EXPORT_WIDTH - 64) / MAP_VIEWBOX_WIDTH,
@@ -156,16 +159,20 @@ ${rows}
     hasTitle && hasSubtitle && doc.subtitle
       ? `<text x="${EXPORT_WIDTH / 2}" y="78" text-anchor="middle" font-size="16" fill="${textMuted}">${escapeXml(doc.subtitle)}</text>`
       : '';
-  const caveatSvg =
-    display.showCaveat && doc.caveat?.trim()
-      ? `<text x="36" y="${EXPORT_HEIGHT - 18}" font-size="12" fill="${textMuted}">${escapeXml(doc.caveat.trim())}</text>`
-      : '';
+  const caveatSvg = hasCaveat
+    ? `<text x="36" y="${EXPORT_HEIGHT - 26}" font-size="12" fill="${textMuted}">${escapeXml(caveatText)}</text>`
+    : '';
+  // CC BY 4.0 (geoBoundaries) requires the credit to travel with the map, so every image export
+  // carries the boundary credit line plus a machine-readable copy in <metadata>.
+  const creditText = exportCreditText();
+  const creditSvg = `<text x="36" y="${EXPORT_HEIGHT - 10}" font-size="10" fill="${textMuted}">${escapeXml(creditText)}</text>`;
   const watermarkSvg = includeWatermark
     ? `<g opacity="0.68"><rect x="${EXPORT_WIDTH - 216}" y="${EXPORT_HEIGHT - 36}" width="184" height="24" rx="12" fill="${cardBg}" stroke="${cardBorder}" stroke-width="1" /><text x="${EXPORT_WIDTH - 124}" y="${EXPORT_HEIGHT - 20}" text-anchor="middle" font-size="11.5" font-weight="600" fill="${textMuted}">${t('editor.export.watermark')}</text></g>`
     : '';
 
   return `<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="${EXPORT_WIDTH}" height="${EXPORT_HEIGHT}" viewBox="0 0 ${EXPORT_WIDTH} ${EXPORT_HEIGHT}" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Inter, Helvetica, Arial, sans-serif">
+<metadata>${escapeXml(creditText)}</metadata>
 <rect width="${EXPORT_WIDTH}" height="${EXPORT_HEIGHT}" fill="${display.backgroundColor}" />
 ${titleSvg}
 ${subtitleSvg}
@@ -178,6 +185,7 @@ ${labelsSvg ? `<g id="country-labels">${labelsSvg}</g>` : ''}
 </g>
 ${legendSvg}
 ${caveatSvg}
+${creditSvg}
 ${watermarkSvg}
 </svg>`;
 }

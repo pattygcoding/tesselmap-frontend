@@ -45,6 +45,8 @@ export function applyAiStreamEvent(
   const isItaly = editor.doc.baseMap === 'italy';
   const isJapan = editor.doc.baseMap === 'japan';
   const isSpain = editor.doc.baseMap === 'spain';
+  const isFrance = editor.doc.baseMap === 'france';
+  const isChile = editor.doc.baseMap === 'chile';
   const isSouthAfrica = editor.doc.baseMap === 'south_africa';
   const isEurope = editor.doc.baseMap === 'europe';
   const isCountyMap = isCountyBaseMap(editor.doc.baseMap);
@@ -115,6 +117,10 @@ export function applyAiStreamEvent(
                                     ? 'ai.status.legendReadyJapan'
                                     : isSpain
                                       ? 'ai.status.legendReadySpain'
+                                    : isFrance
+                                      ? 'ai.status.legendReadyFrance'
+                                    : isChile
+                                      ? 'ai.status.legendReadyChile'
                                     : isSouthAfrica
                                       ? 'ai.status.legendReadySouthAfrica'
                 : isEurope
@@ -196,6 +202,10 @@ export function applyAiStreamEvent(
                                     ? 'ai.status.populatedJapan'
                                     : isSpain
                                       ? 'ai.status.populatedSpain'
+                                    : isFrance
+                                      ? 'ai.status.populatedFrance'
+                                    : isChile
+                                      ? 'ai.status.populatedChile'
                                     : isSouthAfrica
                                       ? 'ai.status.populatedSouthAfrica'
                 : isEurope

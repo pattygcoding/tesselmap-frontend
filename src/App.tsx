@@ -95,6 +95,7 @@ function renderRoute(route: AppRoute, navigate: (route: AppRoute) => void) {
       onOpenUsCanadaMap={() => navigate('us-canada-editor')}
       onOpenCanadaMap={() => navigate('canada-editor')}
       onOpenBrazilMap={() => navigate('brazil-editor')}
+      onOpenChileMap={() => navigate('chile-editor')}
       onOpenArgentinaMap={() => navigate('argentina-editor')}
       onOpenChinaMap={() => navigate('china-editor')}
       onOpenAustraliaMap={() => navigate('australia-editor')}
@@ -102,6 +103,7 @@ function renderRoute(route: AppRoute, navigate: (route: AppRoute) => void) {
       onOpenMexicoMap={() => navigate('mexico-editor')}
       onOpenIndiaMap={() => navigate('india-editor')}
       onOpenRussiaMap={() => navigate('russia-editor')}
+      onOpenFranceMap={() => navigate('france-editor')}
       onOpenItalyMap={() => navigate('italy-editor')}
       onOpenJapanMap={() => navigate('japan-editor')}
       onOpenSpainMap={() => navigate('spain-editor')}

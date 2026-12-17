@@ -40,6 +40,8 @@ import { INDIA_REGION_COUNT } from '@/geo/india';
 import { RUSSIA_REGION_COUNT } from '@/geo/russia';
 import { ITALY_REGION_COUNT } from '@/geo/italy';
 import { JAPAN_REGION_COUNT } from '@/geo/japan';
+import { CHILE_REGION_COUNT } from '@/geo/chile';
+import { FRANCE_REGION_COUNT } from '@/geo/france';
 import { SPAIN_REGION_COUNT } from '@/geo/spain';
 import { SOUTH_AFRICA_REGION_COUNT } from '@/geo/southAfrica';
 import { usRegionCount } from '@/geo/usTerritories';
@@ -283,6 +285,10 @@ export const useAiGenerationStore = create<AiGenerationState>((set, get) => ({
                                 ? JAPAN_REGION_COUNT
                                 : baseMap === 'spain'
                                   ? SPAIN_REGION_COUNT
+                                : baseMap === 'france'
+                                  ? FRANCE_REGION_COUNT
+                                : baseMap === 'chile'
+                                  ? CHILE_REGION_COUNT
                                 : baseMap === 'south_africa'
                                   ? SOUTH_AFRICA_REGION_COUNT
             : baseMap === 'europe'

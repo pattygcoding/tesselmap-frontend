@@ -21,6 +21,8 @@ export type AppRoute =
   | 'italy-editor'
   | 'japan-editor'
   | 'spain-editor'
+  | 'france-editor'
+  | 'chile-editor'
   | 'south-africa-editor'
   | 'europe-editor'
   | 'south-america-editor'
@@ -105,6 +107,8 @@ export const EDITOR_ROUTE_BY_BASE_MAP: Readonly<Record<BaseMapId, AppRoute>> = {
   italy: 'italy-editor',
   japan: 'japan-editor',
   spain: 'spain-editor',
+  france: 'france-editor',
+  chile: 'chile-editor',
   south_africa: 'south-africa-editor',
   europe: 'europe-editor',
   south_america: 'south-america-editor',
@@ -201,6 +205,8 @@ const PATH_BY_ROUTE: Readonly<Record<AppRoute, string>> = {
   'italy-editor': 'map/italy',
   'japan-editor': 'map/japan',
   'spain-editor': 'map/spain',
+  'france-editor': 'map/france',
+  'chile-editor': 'map/chile',
   'south-africa-editor': 'map/south-africa',
   'europe-editor': 'map/europe',
   'south-america-editor': 'map/south-america',

@@ -12,6 +12,7 @@ export type GalleryCardId =
   | 'japan'
   | 'middle_east'
   | 'europe'
+  | 'france'
   | 'italy'
   | 'russia'
   | 'spain'
@@ -28,7 +29,8 @@ export type GalleryCardId =
   | 'australia'
   | 'south_america'
   | 'argentina'
-  | 'brazil';
+  | 'brazil'
+  | 'chile';
 
 export interface GalleryCardDefinition {
   id: GalleryCardId;
@@ -163,6 +165,15 @@ export const GALLERY_SECTIONS: readonly GallerySectionDefinition[] = [
         descriptionKey: 'maps.europeDescription',
         actionKey: 'maps.openEurope',
         previewAriaKey: 'maps.previewEuropeAria',
+      },
+      {
+        id: 'france',
+        previewBaseMap: 'france',
+        flagCode: 'fr',
+        nameKey: 'maps.franceName',
+        descriptionKey: 'maps.franceDescription',
+        actionKey: 'maps.openFrance',
+        previewAriaKey: 'maps.previewFranceAria',
       },
       {
         id: 'italy',
@@ -329,6 +340,15 @@ export const GALLERY_SECTIONS: readonly GallerySectionDefinition[] = [
         descriptionKey: 'maps.brazilDescription',
         actionKey: 'maps.openBrazil',
         previewAriaKey: 'maps.previewBrazilAria',
+      },
+      {
+        id: 'chile',
+        previewBaseMap: 'chile',
+        flagCode: 'cl',
+        nameKey: 'maps.chileName',
+        descriptionKey: 'maps.chileDescription',
+        actionKey: 'maps.openChile',
+        previewAriaKey: 'maps.previewChileAria',
       },
     ],
   },

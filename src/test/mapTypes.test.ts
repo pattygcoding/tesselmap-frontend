@@ -343,6 +343,28 @@ describe('map type default documents', () => {
     expect(doc.display.legendPosition).toBe('bottom-right');
   });
 
+  it('creates a France default document with region labels', () => {
+    const doc = createDefaultMapDocument('france');
+    expect(doc.baseMap).toBe('france');
+    expect(doc.projection).toBe('naturalEarth1');
+    expect(doc.title).toBe('Untitled France Map');
+    expect(doc.subtitle).toBe('Click any region to color it');
+    expect(doc.display.showMicrostates).toBe(false);
+    expect(doc.display.showCountryNames).toBe(true);
+    expect(doc.display.legendPosition).toBe('bottom-right');
+  });
+
+  it('creates a Chile default document with region labels', () => {
+    const doc = createDefaultMapDocument('chile');
+    expect(doc.baseMap).toBe('chile');
+    expect(doc.projection).toBe('naturalEarth1');
+    expect(doc.title).toBe('Untitled Chile Map');
+    expect(doc.subtitle).toBe('Click any region to color it');
+    expect(doc.display.showMicrostates).toBe(false);
+    expect(doc.display.showCountryNames).toBe(true);
+    expect(doc.display.legendPosition).toBe('bottom-right');
+  });
+
   it('creates a Russia default document with region labels', () => {
     const doc = createDefaultMapDocument('russia');
     expect(doc.baseMap).toBe('russia');
