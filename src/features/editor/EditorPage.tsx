@@ -152,8 +152,6 @@ function EditorWorkspace({
 
   return (
     <div className="flex h-dvh flex-col overflow-hidden bg-ink-950 text-paper-dim">
-      {/* Mobile hides the on-map title overlay, so the document keeps an accessible page heading. */}
-      <h1 className="sr-only lg:hidden">{docTitle.trim() || t('pageTitles.untitledMap')}</h1>
       <EditorHeader
         geometry={geometry}
         onPresent={() => setPresenting(true)}
@@ -201,6 +199,8 @@ function EditorWorkspace({
       <div className="flex min-h-0 flex-1 flex-col sm:landscape:flex-row lg:flex-row">
         {/* Map viewport: first on mobile so the map is the focus, right of the sidebar on desktop. */}
         <main className="relative order-1 flex w-full shrink-0 flex-col sm:landscape:order-2 sm:landscape:min-h-0 sm:landscape:flex-1 lg:order-2 lg:min-h-0 lg:flex-1">
+          {/* Mobile hides the on-map title overlay, so the main landmark keeps a page heading. */}
+          <h1 className="sr-only lg:hidden">{docTitle.trim() || t('pageTitles.untitledMap')}</h1>
           <div className="relative flex h-[42dvh] w-full flex-col border-b border-ink-700 sm:landscape:h-auto sm:landscape:flex-1 sm:landscape:border-b-0 lg:h-auto lg:flex-1 lg:border-b-0">
             {loading && (
               <div className="flex flex-1 items-center justify-center text-sm text-warm-400">

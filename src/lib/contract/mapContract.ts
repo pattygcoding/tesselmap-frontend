@@ -14,6 +14,7 @@ export type BaseMapId =
   | 'russia'
   | 'italy'
   | 'japan'
+  | 'spain'
   | 'south_africa'
   | 'europe'
   | 'south_america'

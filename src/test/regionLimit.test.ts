@@ -19,6 +19,7 @@ import { RUSSIA_REGION_COUNT } from '@/geo/russia';
 import { US_COUNTY_TOTAL } from '@/geo/usCounties';
 import { ITALY_REGION_COUNT } from '@/geo/italy';
 import { JAPAN_REGION_COUNT } from '@/geo/japan';
+import { SPAIN_REGION_COUNT } from '@/geo/spain';
 import { MIDDLE_EAST_REGION_COUNT } from '@/geo/middleEast';
 import { SOUTH_AFRICA_REGION_COUNT } from '@/geo/southAfrica';
 import { usRegionCount } from '@/geo/usTerritories';
@@ -90,6 +91,9 @@ describe('AI region budget', () => {
     // The Japan map has a fixed 47-region list.
     expect(JAPAN_REGION_COUNT).toBe(47);
     expect(isOverAiRegionLimit(JAPAN_REGION_COUNT)).toBe(false);
+    // The Spain map has a fixed 19-region list.
+    expect(SPAIN_REGION_COUNT).toBe(19);
+    expect(isOverAiRegionLimit(SPAIN_REGION_COUNT)).toBe(false);
     // The Middle East map has a fixed 17-country list.
     expect(MIDDLE_EAST_REGION_COUNT).toBe(17);
     expect(isOverAiRegionLimit(MIDDLE_EAST_REGION_COUNT)).toBe(false);

@@ -130,6 +130,8 @@ export function StylePanel() {
                                       ? 0
                                       : baseMap === 'japan'
                                         ? 0
+                                        : baseMap === 'spain'
+                                          ? 0
                                         : baseMap === 'south_africa'
                                           ? 0
                                     : baseMap === 'south_america'
@@ -245,6 +247,8 @@ export function StylePanel() {
                                   ? t('editor.style.toggleShowItalyNames')
                                   : key === 'showCountryNames' && baseMap === 'japan'
                                     ? t('editor.style.toggleShowJapanNames')
+                                    : key === 'showCountryNames' && baseMap === 'spain'
+                                      ? t('editor.style.toggleShowSpainNames')
                                     : key === 'showCountryNames' && baseMap === 'south_africa'
                                       ? t('editor.style.toggleShowSouthAfricaNames')
                           : key === 'showCountryNames' && isCounty

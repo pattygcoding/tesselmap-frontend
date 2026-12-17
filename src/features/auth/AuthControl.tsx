@@ -34,31 +34,35 @@ export function AuthControl() {
   const planLabel = planKey ? t(planKey) : null;
   const paidPlan = profile ? profile.planId !== 'free' : false;
 
+  const ariaLabel = signedIn
+    ? planLabel
+      ? t('auth.accountAriaWithPlan', { account: label, plan: planLabel })
+      : t('auth.accountAria', { account: label })
+    : t('auth.signInAria');
+
   return (
-    <div className="flex shrink-0 items-center gap-1.5">
+    <button
+      type="button"
+      aria-label={ariaLabel}
+      onClick={openAuthDialog}
+      className="btn btn-outline h-8 shrink-0 px-2.5 py-0 font-medium"
+    >
+      {pendingAction === 'signOut' ? (
+        <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+      ) : signedIn ? (
+        <CircleUserRound className="h-3.5 w-3.5" aria-hidden="true" />
+      ) : (
+        <LogIn className="h-3.5 w-3.5" aria-hidden="true" />
+      )}
+      <span className="hidden max-w-40 truncate sm:inline">{label}</span>{' '}
       {planKey && planLabel && (
         <span
-          className={`chip hidden md:inline-flex ${paidPlan ? 'chip-accent' : ''}`}
+          className={`chip hidden shrink-0 md:inline-flex ${paidPlan ? 'chip-accent' : ''}`}
           title={t('auth.planTagHint', { plan: planLabel })}
         >
           {planLabel}
         </span>
       )}
-      <button
-        type="button"
-        aria-label={signedIn ? t('auth.accountAria', { account: label }) : t('auth.signInAria')}
-        onClick={openAuthDialog}
-        className="btn btn-outline h-8 shrink-0 px-2.5 py-0 font-medium"
-      >
-        {pendingAction === 'signOut' ? (
-          <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
-        ) : signedIn ? (
-          <CircleUserRound className="h-3.5 w-3.5" aria-hidden="true" />
-        ) : (
-          <LogIn className="h-3.5 w-3.5" aria-hidden="true" />
-        )}
-        <span className="hidden max-w-40 truncate sm:inline">{label}</span>
-      </button>
-    </div>
+    </button>
   );
 }

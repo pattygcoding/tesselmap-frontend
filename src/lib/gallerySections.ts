@@ -14,6 +14,7 @@ export type GalleryCardId =
   | 'europe'
   | 'italy'
   | 'russia'
+  | 'spain'
   | 'uk'
   | 'north_america'
   | 'canada'
@@ -180,6 +181,15 @@ export const GALLERY_SECTIONS: readonly GallerySectionDefinition[] = [
         descriptionKey: 'maps.russiaDescription',
         actionKey: 'maps.openRussia',
         previewAriaKey: 'maps.previewRussiaAria',
+      },
+      {
+        id: 'spain',
+        previewBaseMap: 'spain',
+        flagCode: 'es',
+        nameKey: 'maps.spainName',
+        descriptionKey: 'maps.spainDescription',
+        actionKey: 'maps.openSpain',
+        previewAriaKey: 'maps.previewSpainAria',
       },
       {
         id: 'uk',

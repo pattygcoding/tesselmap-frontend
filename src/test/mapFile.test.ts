@@ -10,7 +10,7 @@ import {
 
 describe('compact map file format', () => {
   it('omits every default for a fresh map and restores them on import', () => {
-    for (const baseMap of ['world', 'us_states', 'us_counties', 'us_canada', 'canada', 'brazil', 'argentina', 'china', 'australia', 'uk', 'mexico', 'india', 'russia', 'italy', 'japan', 'south_africa', 'europe', 'south_america', 'north_america', 'caribbean', 'africa', 'asia', 'middle_east', 'oceania'] as const) {
+    for (const baseMap of ['world', 'us_states', 'us_counties', 'us_canada', 'canada', 'brazil', 'argentina', 'china', 'australia', 'uk', 'mexico', 'india', 'russia', 'italy', 'japan', 'spain', 'south_africa', 'europe', 'south_america', 'north_america', 'caribbean', 'africa', 'asia', 'middle_east', 'oceania'] as const) {
       const doc = createDefaultMapDocument(baseMap);
 
       expect(serializeMapDocument(doc)).toEqual({ tm: 1, m: baseMap });
@@ -214,6 +214,7 @@ describe('compact map file format', () => {
     expect(parseMapFileJson('{"tm":1,"m":"russia"}').baseMap).toBe('russia');
     expect(parseMapFileJson('{"tm":1,"m":"italy"}').baseMap).toBe('italy');
     expect(parseMapFileJson('{"tm":1,"m":"japan"}').baseMap).toBe('japan');
+    expect(parseMapFileJson('{"tm":1,"m":"spain"}').baseMap).toBe('spain');
     expect(parseMapFileJson('{"tm":1,"m":"south_africa"}').baseMap).toBe('south_africa');
     expect(parseMapFileJson('{"tm":1,"m":"middle_east"}').baseMap).toBe('middle_east');
     expect(parseMapFileJson('{"tm":1,"m":"europe"}').baseMap).toBe('europe');

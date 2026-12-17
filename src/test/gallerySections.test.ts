@@ -38,6 +38,7 @@ const EXPECTED_CARDS: GalleryCardId[] = [
   'europe',
   'italy',
   'russia',
+  'spain',
   'uk',
   'north_america',
   'canada',
@@ -74,6 +75,7 @@ describe('map gallery sections', () => {
     expect(sectionOf('middle_east')).toBe('asia');
     expect(sectionOf('south_africa')).toBe('africa');
     expect(sectionOf('russia')).toBe('europe');
+    expect(sectionOf('spain')).toBe('europe');
     expect(sectionOf('australia')).toBe('oceania');
     expect(sectionOf('brazil')).toBe('south_america');
     expect(sectionOf('world')).toBe('world');

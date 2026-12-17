@@ -78,6 +78,7 @@ import { INDIA_MAP_FRAME } from './india';
 import { RUSSIA_MAP_ROTATION } from './russia';
 import { ITALY_MAP_FRAME } from './italy';
 import { JAPAN_MAP_FRAME } from './japan';
+import { SPAIN_MAP_FRAME } from './spain';
 import { SOUTH_AFRICA_MAP_FRAME } from './southAfrica';
 import { t } from '@/i18n';
 
@@ -194,6 +195,10 @@ type JapanRegionsTopology = Topology<{
   regions: GeometryCollection<SubdivisionFeatureProperties>;
 }>;
 
+type SpainRegionsTopology = Topology<{
+  regions: GeometryCollection<SubdivisionFeatureProperties>;
+}>;
+
 type SouthAfricaRegionsTopology = Topology<{
   regions: GeometryCollection<SubdivisionFeatureProperties>;
 }>;
@@ -273,6 +278,13 @@ let cachedJapanRegionsFeatureCollection: FeatureCollection<
   SubdivisionFeatureProperties
 > | null = null;
 let japanRegionsInflightPromise: Promise<
+  FeatureCollection<Geometry, SubdivisionFeatureProperties>
+> | null = null;
+let cachedSpainRegionsFeatureCollection: FeatureCollection<
+  Geometry,
+  SubdivisionFeatureProperties
+> | null = null;
+let spainRegionsInflightPromise: Promise<
   FeatureCollection<Geometry, SubdivisionFeatureProperties>
 > | null = null;
 let cachedSouthAfricaRegionsFeatureCollection: FeatureCollection<
@@ -581,6 +593,32 @@ async function loadJapanRegionsFeatureCollection() {
       });
   }
   return japanRegionsInflightPromise;
+}
+
+async function loadSpainRegionsFeatureCollection() {
+  if (cachedSpainRegionsFeatureCollection) return cachedSpainRegionsFeatureCollection;
+  if (!spainRegionsInflightPromise) {
+    const topoUrl = `${import.meta.env.BASE_URL}topo/spain-regions-10m-iso3166.json`;
+    spainRegionsInflightPromise = fetch(topoUrl)
+      .then((res) => {
+        if (!res.ok)
+          throw new Error(t('editor.geometry.spainRegionsFailed', { status: res.status }));
+        return res.json() as Promise<SpainRegionsTopology>;
+      })
+      .then((topo) => {
+        const fc = feature(topo, topo.objects.regions) as unknown as FeatureCollection<
+          Geometry,
+          SubdivisionFeatureProperties
+        >;
+        cachedSpainRegionsFeatureCollection = fc;
+        return fc;
+      })
+      .catch((err) => {
+        spainRegionsInflightPromise = null;
+        throw err;
+      });
+  }
+  return spainRegionsInflightPromise;
 }
 
 async function loadSouthAfricaRegionsFeatureCollection() {
@@ -972,6 +1010,14 @@ export const JAPAN_PROJECT_OPTIONS: ProjectGeometryOptions = {
   clipToViewport: true,
 };
 
+/** Spain fits the mainland, the Balearic and Canary Islands, and the North African enclaves. */
+export const SPAIN_PROJECT_OPTIONS: ProjectGeometryOptions = {
+  worldProjection: false,
+  includeMicrostates: false,
+  fitFrame: SPAIN_MAP_FRAME,
+  clipToViewport: true,
+};
+
 /** South Africa fits the mainland; the Prince Edward Islands are clipped. */
 export const SOUTH_AFRICA_PROJECT_OPTIONS: ProjectGeometryOptions = {
   worldProjection: false,
@@ -1223,6 +1269,7 @@ export function useWorldGeometry(
   const isRussia = baseMap === 'russia';
   const isItaly = baseMap === 'italy';
   const isJapan = baseMap === 'japan';
+  const isSpain = baseMap === 'spain';
   const isSouthAfrica = baseMap === 'south_africa';
   const isEurope = baseMap === 'europe';
   const isSouthAmerica = baseMap === 'south_america';
@@ -1257,6 +1304,7 @@ export function useWorldGeometry(
       !isRussia &&
       !isItaly &&
       !isJapan &&
+      !isSpain &&
       !isSouthAfrica &&
       !isLocalMap &&
       !isAllCounties) ||
@@ -1303,6 +1351,9 @@ export function useWorldGeometry(
   const [japanRegionsFc, setJapanRegionsFc] = useState<
     FeatureCollection<Geometry, SubdivisionFeatureProperties> | null
   >(cachedJapanRegionsFeatureCollection);
+  const [spainRegionsFc, setSpainRegionsFc] = useState<
+    FeatureCollection<Geometry, SubdivisionFeatureProperties> | null
+  >(cachedSpainRegionsFeatureCollection);
   const [southAfricaRegionsFc, setSouthAfricaRegionsFc] = useState<
     FeatureCollection<Geometry, SubdivisionFeatureProperties> | null
   >(cachedSouthAfricaRegionsFeatureCollection);
@@ -1323,6 +1374,7 @@ export function useWorldGeometry(
   const [russiaRegionsError, setRussiaRegionsError] = useState<string | null>(null);
   const [italyRegionsError, setItalyRegionsError] = useState<string | null>(null);
   const [japanRegionsError, setJapanRegionsError] = useState<string | null>(null);
+  const [spainRegionsError, setSpainRegionsError] = useState<string | null>(null);
   const [southAfricaRegionsError, setSouthAfricaRegionsError] = useState<string | null>(null);
   const [countiesError, setCountiesError] = useState<string | null>(null);
   const [territoriesError, setTerritoriesError] = useState<string | null>(null);
@@ -1336,6 +1388,7 @@ export function useWorldGeometry(
   const [russiaRegionsUnavailable, setRussiaRegionsUnavailable] = useState(false);
   const [italyRegionsUnavailable, setItalyRegionsUnavailable] = useState(false);
   const [japanRegionsUnavailable, setJapanRegionsUnavailable] = useState(false);
+  const [spainRegionsUnavailable, setSpainRegionsUnavailable] = useState(false);
   const [southAfricaRegionsUnavailable, setSouthAfricaRegionsUnavailable] = useState(false);
   const [countiesUnavailable, setCountiesUnavailable] = useState(false);
   const [territoriesUnavailable, setTerritoriesUnavailable] = useState(false);
@@ -1570,6 +1623,27 @@ export function useWorldGeometry(
       active = false;
     };
   }, [isJapan, japanRegionsFc, japanRegionsUnavailable]);
+
+  useEffect(() => {
+    let active = true;
+    if (!isSpain || spainRegionsFc || spainRegionsUnavailable) return;
+    loadSpainRegionsFeatureCollection()
+      .then((loaded) => {
+        if (active) setSpainRegionsFc(loaded);
+      })
+      .catch((err: unknown) => {
+        // The Spain map has nothing else to draw, so a failed fetch is a hard error.
+        if (active) {
+          setSpainRegionsUnavailable(true);
+          setSpainRegionsError(
+            err instanceof Error ? err.message : t('editor.geometry.loadFailed'),
+          );
+        }
+      });
+    return () => {
+      active = false;
+    };
+  }, [isSpain, spainRegionsFc, spainRegionsUnavailable]);
 
   useEffect(() => {
     let active = true;
@@ -1912,6 +1986,19 @@ export function useWorldGeometry(
           )
         : null;
     }
+    if (isSpain) {
+      return spainRegionsFc
+        ? projectWorldGeometry(
+            spainRegionsFc,
+            projectionId,
+            null,
+            MAP_VIEWBOX_WIDTH,
+            MAP_VIEWBOX_HEIGHT,
+            MAP_PADDING,
+            SPAIN_PROJECT_OPTIONS,
+          )
+        : null;
+    }
     if (isSouthAfrica) {
       return southAfricaRegionsFc
         ? projectWorldGeometry(
@@ -2047,6 +2134,7 @@ export function useWorldGeometry(
     isRussia,
     isItaly,
     isJapan,
+    isSpain,
     isSouthAfrica,
     isEurope,
     isSouthAmerica,
@@ -2078,6 +2166,7 @@ export function useWorldGeometry(
     russiaRegionsFc,
     italyRegionsFc,
     japanRegionsFc,
+    spainRegionsFc,
     southAfricaRegionsFc,
     statesFc,
     fc,
@@ -2118,6 +2207,8 @@ export function useWorldGeometry(
                     ? !italyRegionsFc && !italyRegionsUnavailable
                   : isJapan
                     ? !japanRegionsFc && !japanRegionsUnavailable
+                  : isSpain
+                    ? !spainRegionsFc && !spainRegionsUnavailable
                   : isSouthAfrica
                     ? !southAfricaRegionsFc && !southAfricaRegionsUnavailable
                   : !geometry ||
@@ -2159,6 +2250,8 @@ export function useWorldGeometry(
                             ? italyRegionsError
                           : isJapan
                             ? japanRegionsError
+                          : isSpain
+                            ? spainRegionsError
                           : isSouthAfrica
                             ? southAfricaRegionsError
                     : error,

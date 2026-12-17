@@ -1,0 +1,88 @@
+import { describe, expect, it } from 'vitest';
+import { filterGallerySections } from '@/lib/galleryFilter';
+import { t } from '@/i18n';
+
+const ALL = filterGallerySections({ query: '', section: 'all', type: 'all' }, t);
+
+describe('map gallery filters', () => {
+  it('lists every gallery card grouped by section by default', () => {
+    expect(ALL.totalCount).toBe(26);
+    expect(ALL.visibleCount).toBe(26);
+    expect(ALL.sections.map((entry) => entry.section.id)).toEqual([
+      'world',
+      'africa',
+      'asia',
+      'europe',
+      'north_america',
+      'oceania',
+      'south_america',
+    ]);
+  });
+
+  it('filters by region section while keeping the total count', () => {
+    const asia = filterGallerySections({ query: '', section: 'asia', type: 'all' }, t);
+    expect(asia.sections).toHaveLength(1);
+    expect(asia.sections[0].cards.map((card) => card.id)).toEqual([
+      'asia',
+      'china',
+      'india',
+      'japan',
+      'middle_east',
+    ]);
+    expect(asia.visibleCount).toBe(5);
+    expect(asia.totalCount).toBe(26);
+  });
+
+  it('lists the Europe section with Spain between Russia and the United Kingdom', () => {
+    const europe = filterGallerySections({ query: '', section: 'europe', type: 'all' }, t);
+    expect(europe.sections).toHaveLength(1);
+    expect(europe.sections[0].cards.map((card) => card.id)).toEqual([
+      'europe',
+      'italy',
+      'russia',
+      'spain',
+      'uk',
+    ]);
+    expect(europe.visibleCount).toBe(5);
+  });
+
+  it('filters by map type: country maps vs regional and world maps', () => {
+    const countries = filterGallerySections({ query: '', section: 'all', type: 'country' }, t);
+    const regional = filterGallerySections({ query: '', section: 'all', type: 'regional' }, t);
+    expect(countries.visibleCount).toBe(16);
+    expect(regional.visibleCount).toBe(10);
+    expect(countries.visibleCount + regional.visibleCount).toBe(ALL.totalCount);
+    expect(countries.sections.flatMap((entry) => entry.cards).every((card) => card.flagCode)).toBe(
+      true,
+    );
+    expect(
+      regional.sections.flatMap((entry) => entry.cards).every((card) => !card.flagCode),
+    ).toBe(true);
+  });
+
+  it('searches names and descriptions case-insensitively and reports no matches', () => {
+    const japan = filterGallerySections({ query: '  HOKKAIDO ', section: 'all', type: 'all' }, t);
+    expect(japan.sections).toHaveLength(1);
+    expect(japan.sections[0].section.id).toBe('asia');
+    expect(japan.sections[0].cards.map((card) => card.id)).toEqual(['japan']);
+    expect(japan.visibleCount).toBe(1);
+
+    const none = filterGallerySections({ query: 'atlantis', section: 'all', type: 'all' }, t);
+    expect(none.sections).toEqual([]);
+    expect(none.visibleCount).toBe(0);
+    expect(none.totalCount).toBe(26);
+  });
+
+  it('combines search, region, and type filters', () => {
+    const result = filterGallerySections(
+      { query: 'states', section: 'north_america', type: 'country' },
+      t,
+    );
+    expect(result.sections).toHaveLength(1);
+    expect(result.sections[0].cards.map((card) => card.id)).toEqual([
+      'mexico',
+      'us_states',
+      'us_counties',
+    ]);
+  });
+});

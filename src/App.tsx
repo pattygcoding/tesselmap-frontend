@@ -104,6 +104,7 @@ function renderRoute(route: AppRoute, navigate: (route: AppRoute) => void) {
       onOpenRussiaMap={() => navigate('russia-editor')}
       onOpenItalyMap={() => navigate('italy-editor')}
       onOpenJapanMap={() => navigate('japan-editor')}
+      onOpenSpainMap={() => navigate('spain-editor')}
       onOpenSouthAfricaMap={() => navigate('south-africa-editor')}
       onOpenEuropeMap={() => navigate('europe-editor')}
       onOpenSouthAmericaMap={() => navigate('south-america-editor')}

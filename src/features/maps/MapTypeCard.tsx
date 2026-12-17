@@ -7,19 +7,33 @@ import { t } from '@/i18n';
  * Gallery preview for a base map. Static JPEGs live in public/previews and are captured from
  * the live projection, so gallery cards never fetch topology or mount the geometry pipeline.
  */
-export function MapPreview({ baseMap, ariaLabel }: { baseMap: BaseMapId; ariaLabel: string }) {
+export function MapPreview({
+  baseMap,
+  ariaLabel,
+  variant = 'card',
+}: {
+  baseMap: BaseMapId;
+  ariaLabel: string;
+  /** `thumbnail` renders a compact list-row preview instead of the full-width card banner. */
+  variant?: 'card' | 'thumbnail';
+}) {
   const [failed, setFailed] = useState(false);
+  const thumbnail = variant === 'thumbnail';
 
   return (
     <div
-      className="relative border-b border-ink-700 bg-[#07130D]"
+      className={
+        thumbnail
+          ? 'relative aspect-[15/8] w-24 shrink-0 overflow-hidden border border-ink-700 bg-[#07130D] sm:w-36 md:w-44 lg:w-48'
+          : 'relative border-b border-ink-700 bg-[#07130D]'
+      }
       data-preview-base-map={baseMap}
     >
       {failed ? (
         <div
           role="img"
           aria-label={ariaLabel}
-          className="flex h-44 w-full items-center justify-center"
+          className={`flex w-full items-center justify-center ${thumbnail ? 'h-full' : 'h-44'}`}
         >
           <Globe2 className="h-8 w-8 text-ink-600" aria-hidden="true" />
         </div>
@@ -32,7 +46,7 @@ export function MapPreview({ baseMap, ariaLabel }: { baseMap: BaseMapId; ariaLab
           loading="lazy"
           decoding="async"
           draggable={false}
-          className="h-44 w-full object-contain select-none"
+          className={`w-full object-contain select-none ${thumbnail ? 'h-full' : 'h-44'}`}
           onError={() => setFailed(true)}
         />
       )}
@@ -65,7 +79,7 @@ function MapFlagBadge({ flagCode }: { flagCode?: string }) {
 
   if (code && !flagFailed) {
     return (
-      <span className={frameClass} aria-hidden="true">
+      <span className={frameClass} data-map-flag={code} aria-hidden="true">
         <img
           src={`https://cdn.jsdelivr.net/gh/lipis/flag-icons/flags/4x3/${code}.svg`}
           alt=""
@@ -82,7 +96,7 @@ function MapFlagBadge({ flagCode }: { flagCode?: string }) {
   }
 
   return (
-    <span className={frameClass} aria-hidden="true">
+    <span className={frameClass} data-map-flag={code ?? 'globe'} aria-hidden="true">
       <Globe2 className="h-3.5 w-3.5 text-mean-300" aria-hidden="true" />
     </span>
   );
@@ -127,5 +141,53 @@ export function MapTypeCard({
         />
       </div>
     </article>
+  );
+}
+
+/**
+ * Compact list row for the map gallery: thumbnail preview, flag badge, name, description, and
+ * action. The whole row is an overlay button so the list stays a single tab stop per map.
+ */
+export function MapTypeListItem({
+  preview,
+  name,
+  description,
+  actionLabel,
+  onOpen,
+  flagCode,
+  headingLevel = 3,
+}: MapTypeCardProps) {
+  const Heading = headingLevel === 3 ? 'h3' : 'h2';
+  return (
+    <li className="group relative has-[button:focus-visible]:outline-2 has-[button:focus-visible]:outline-offset-2 has-[button:focus-visible]:outline-mean-400">
+      <div className="flex items-center gap-3 p-3 transition-colors group-hover:bg-ink-850 sm:gap-4">
+        {preview}
+        <div className="min-w-0 flex-1">
+          <div className="flex min-w-0 items-center gap-2">
+            <MapFlagBadge flagCode={flagCode} />
+            <Heading className="min-w-0 truncate text-sm font-bold tracking-[-0.01em] text-paper">
+              {name}
+            </Heading>
+            <span className="chip chip-accent hidden shrink-0 sm:inline-flex">
+              {t('maps.available')}
+            </span>
+          </div>
+          <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-warm-400">{description}</p>
+          <span
+            aria-hidden="true"
+            className="mt-1.5 inline-flex items-center gap-1 text-[11px] font-semibold tracking-[0.08em] text-mean-200 uppercase group-hover:text-mean-100"
+          >
+            {actionLabel}
+            <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+          </span>
+        </div>
+      </div>
+      <button
+        type="button"
+        onClick={onOpen}
+        aria-label={actionLabel}
+        className="absolute inset-0 z-10 cursor-pointer focus-visible:outline-none"
+      />
+    </li>
   );
 }

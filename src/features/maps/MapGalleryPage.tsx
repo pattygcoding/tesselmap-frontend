@@ -1,18 +1,43 @@
-import { useState } from 'react';
-import { Bookmark } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { Bookmark, Search, X } from 'lucide-react';
 import { AppBrand } from '@/components/AppBrand';
 import { AppFooter } from '@/components/AppFooter';
 import { MapImportButton } from '@/components/MapImportButton';
 import { MapImportErrorBanner } from '@/components/MapImportErrorBanner';
 import type { BaseMapId } from '@/lib/contract/mapContract';
-import { GALLERY_SECTIONS, type GalleryCardId } from '@/lib/gallerySections';
+import {
+  filterGallerySections,
+  type GalleryTypeFilter,
+} from '@/lib/galleryFilter';
+import {
+  GALLERY_SECTIONS,
+  type GalleryCardId,
+  type GallerySectionId,
+} from '@/lib/gallerySections';
 import { usePageTitle } from '@/lib/usePageTitle';
 import { useAiGenerationStore } from '@/features/ai/useAiGenerationStore';
 import { AuthControl } from '@/features/auth/AuthControl';
 import { useMapEditorStore } from '@/features/editor/store/useMapEditorStore';
-import { MapPreview, MapTypeCard } from './MapTypeCard';
+import { MapPreview, MapTypeListItem } from './MapTypeCard';
 import { MoreMapsBanner } from './MoreMapsBanner';
-import { t } from '@/i18n';
+import { t, type MessageKey } from '@/i18n';
+
+const FILTER_CHIP =
+  'inline-flex min-h-8 items-center border px-2.5 text-[11px] font-semibold transition';
+const FILTER_CHIP_ACTIVE = 'border-mean-500/50 bg-mean-500/15 text-mean-200';
+const FILTER_CHIP_INACTIVE =
+  'border-ink-700 bg-ink-950 text-warm-400 hover:border-ink-600 hover:text-paper';
+
+const TYPE_FILTERS: ReadonlyArray<{ id: GalleryTypeFilter; labelKey: MessageKey }> = [
+  { id: 'all', labelKey: 'maps.filterAllTypes' },
+  { id: 'country', labelKey: 'maps.filterCountry' },
+  { id: 'regional', labelKey: 'maps.filterRegional' },
+];
+
+const REGION_FILTERS: ReadonlyArray<{ id: GallerySectionId | 'all'; labelKey: MessageKey }> = [
+  { id: 'all', labelKey: 'maps.filterAllRegions' },
+  ...GALLERY_SECTIONS.map((section) => ({ id: section.id, labelKey: section.titleKey })),
+];
 
 interface MapGalleryPageProps {
   onOpenHome: () => void;
@@ -30,6 +55,7 @@ interface MapGalleryPageProps {
   onOpenRussiaMap: () => void;
   onOpenItalyMap: () => void;
   onOpenJapanMap: () => void;
+  onOpenSpainMap: () => void;
   onOpenSouthAfricaMap: () => void;
   onOpenEuropeMap: () => void;
   onOpenSouthAmericaMap: () => void;
@@ -61,6 +87,7 @@ export function MapGalleryPage({
   onOpenRussiaMap,
   onOpenItalyMap,
   onOpenJapanMap,
+  onOpenSpainMap,
   onOpenSouthAfricaMap,
   onOpenEuropeMap,
   onOpenSouthAmericaMap,
@@ -77,7 +104,21 @@ export function MapGalleryPage({
 }: MapGalleryPageProps) {
   usePageTitle(t('pageTitles.gallery'));
   const [importError, setImportError] = useState<string | null>(null);
+  const [query, setQuery] = useState('');
+  const [sectionFilter, setSectionFilter] = useState<GallerySectionId | 'all'>('all');
+  const [typeFilter, setTypeFilter] = useState<GalleryTypeFilter>('all');
   const isGenerating = useAiGenerationStore((s) => s.isGenerating);
+  const filtered = useMemo(
+    () => filterGallerySections({ query, section: sectionFilter, type: typeFilter }, t),
+    [query, sectionFilter, typeFilter],
+  );
+  const hasActiveFilters =
+    query.trim().length > 0 || sectionFilter !== 'all' || typeFilter !== 'all';
+  const clearFilters = () => {
+    setQuery('');
+    setSectionFilter('all');
+    setTypeFilter('all');
+  };
   // Typed record: every gallery card must have an open handler (enforced by the compiler).
   const openByCard: Readonly<Record<GalleryCardId, () => void>> = {
     world: onOpenWorldMap,
@@ -91,6 +132,7 @@ export function MapGalleryPage({
     europe: onOpenEuropeMap,
     italy: onOpenItalyMap,
     russia: onOpenRussiaMap,
+    spain: onOpenSpainMap,
     uk: onOpenUkMap,
     north_america: onOpenNorthAmericaMap,
     canada: onOpenCanadaMap,
@@ -153,11 +195,98 @@ export function MapGalleryPage({
             <p className="text-sm leading-relaxed text-warm-400">{t('maps.subheading')}</p>
           </div>
 
-          {GALLERY_SECTIONS.map((section) => (
+          <div className="mt-8 border border-ink-700 bg-ink-900 p-3 sm:p-4">
+            <div className="relative max-w-xl">
+              <Search
+                className="pointer-events-none absolute start-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-warm-400"
+                aria-hidden="true"
+              />
+              <input
+                type="search"
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder={t('maps.searchPlaceholder')}
+                aria-label={t('maps.searchAria')}
+                className="field h-9 w-full ps-8 pe-10 text-xs [&::-webkit-search-cancel-button]:hidden"
+              />
+              {query && (
+                <button
+                  type="button"
+                  onClick={() => setQuery('')}
+                  aria-label={t('maps.clearSearch')}
+                  title={t('maps.clearSearch')}
+                  className="btn btn-ghost absolute end-1.5 top-1/2 h-7 w-7 -translate-y-1/2 p-0"
+                >
+                  <X className="h-3.5 w-3.5" aria-hidden="true" />
+                </button>
+              )}
+            </div>
+
+            <div className="mt-3 space-y-2">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="micro-label me-1 w-full sm:w-auto">{t('maps.filterRegion')}</span>
+                {REGION_FILTERS.map((option) => {
+                  const active = sectionFilter === option.id;
+                  return (
+                    <button
+                      key={option.id}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => setSectionFilter(option.id)}
+                      className={`${FILTER_CHIP} ${
+                        active ? FILTER_CHIP_ACTIVE : FILTER_CHIP_INACTIVE
+                      }`}
+                    >
+                      {t(option.labelKey)}
+                    </button>
+                  );
+                })}
+              </div>
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="micro-label me-1 w-full sm:w-auto">{t('maps.filterType')}</span>
+                {TYPE_FILTERS.map((option) => {
+                  const active = typeFilter === option.id;
+                  return (
+                    <button
+                      key={option.id}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => setTypeFilter(option.id)}
+                      className={`${FILTER_CHIP} ${
+                        active ? FILTER_CHIP_ACTIVE : FILTER_CHIP_INACTIVE
+                      }`}
+                    >
+                      {t(option.labelKey)}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+              <p className="text-[11px] text-warm-400" aria-live="polite">
+                {t('maps.resultCount', {
+                  visible: filtered.visibleCount,
+                  total: filtered.totalCount,
+                })}
+              </p>
+              {filtered.visibleCount > 0 && hasActiveFilters && (
+                <button
+                  type="button"
+                  onClick={clearFilters}
+                  className="btn btn-ghost h-7 px-2 text-[11px]"
+                >
+                  {t('maps.clearFilters')}
+                </button>
+              )}
+            </div>
+          </div>
+
+          {filtered.sections.map(({ section, cards }) => (
             <section
               key={section.id}
               aria-labelledby={`gallery-${section.id}`}
-              className="mt-10"
+              className="mt-8"
             >
               <h2
                 id={`gallery-${section.id}`}
@@ -165,15 +294,16 @@ export function MapGalleryPage({
               >
                 {t(section.titleKey)}
               </h2>
-              <div className="mt-4 grid gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
-                {section.cards.map((card) => (
-                  <MapTypeCard
+              <ul className="mt-3 divide-y divide-ink-800 border border-ink-700 bg-ink-900">
+                {cards.map((card) => (
+                  <MapTypeListItem
                     key={card.id}
                     headingLevel={3}
                     preview={
                       <MapPreview
                         baseMap={card.previewBaseMap}
                         ariaLabel={t(card.previewAriaKey)}
+                        variant="thumbnail"
                       />
                     }
                     name={t(card.nameKey)}
@@ -183,9 +313,25 @@ export function MapGalleryPage({
                     onOpen={openByCard[card.id]}
                   />
                 ))}
-              </div>
+              </ul>
             </section>
           ))}
+
+          {filtered.sections.length === 0 && (
+            <div className="mt-8 border border-ink-700 bg-ink-900 p-6 text-center">
+              <p className="text-sm font-semibold text-paper">{t('maps.noResultsTitle')}</p>
+              <p className="mt-1 text-xs leading-relaxed text-warm-400">
+                {t('maps.noResultsBody')}
+              </p>
+              <button
+                type="button"
+                onClick={clearFilters}
+                className="btn btn-outline mt-3 h-8 px-3 py-0"
+              >
+                {t('maps.clearFilters')}
+              </button>
+            </div>
+          )}
 
           <MoreMapsBanner />
         </div>

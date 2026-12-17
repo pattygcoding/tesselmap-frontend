@@ -51,6 +51,7 @@ export function createDefaultMapDocument(baseMap: BaseMapId = 'world'): Canonica
   const isRussia = baseMap === 'russia';
   const isItaly = baseMap === 'italy';
   const isJapan = baseMap === 'japan';
+  const isSpain = baseMap === 'spain';
   const isSouthAfrica = baseMap === 'south_africa';
   const isEurope = baseMap === 'europe';
   const isSouthAmerica = baseMap === 'south_america';
@@ -96,6 +97,8 @@ export function createDefaultMapDocument(baseMap: BaseMapId = 'world'): Canonica
                                 ? 'editor.defaults.italyTitle'
                                 : isJapan
                                   ? 'editor.defaults.japanTitle'
+                                  : isSpain
+                                    ? 'editor.defaults.spainTitle'
                                   : isSouthAfrica
                                     ? 'editor.defaults.southAfricaTitle'
                   : isEurope
@@ -147,6 +150,8 @@ export function createDefaultMapDocument(baseMap: BaseMapId = 'world'): Canonica
                                 ? 'editor.defaults.italySubtitle'
                               : isJapan
                                 ? 'editor.defaults.japanSubtitle'
+                                : isSpain
+                                  ? 'editor.defaults.spainSubtitle'
                                 : isSouthAfrica
                                   ? 'editor.defaults.southAfricaSubtitle'
                 : isEurope
@@ -204,6 +209,7 @@ export function createDefaultMapDocument(baseMap: BaseMapId = 'world'): Canonica
         !isRussia &&
         !isItaly &&
         !isJapan &&
+        !isSpain &&
         !isSouthAfrica,
       showCountryNames:
         isUsStates ||
@@ -221,6 +227,7 @@ export function createDefaultMapDocument(baseMap: BaseMapId = 'world'): Canonica
         isRussia ||
         isItaly ||
         isJapan ||
+        isSpain ||
         isSouthAfrica ||
         isMiddleEast,
       showUsStates: false,
@@ -244,6 +251,7 @@ export function createDefaultMapDocument(baseMap: BaseMapId = 'world'): Canonica
         isRussia ||
         isItaly ||
         isJapan ||
+        isSpain ||
         isSouthAfrica ||
         isMiddleEast
           ? 'bottom-right'
