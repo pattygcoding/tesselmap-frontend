@@ -23,7 +23,7 @@ import {
 } from './legendReducers';
 import { isCountyBaseMap, isTerritoryBaseMap } from '@/geo/usCounties';
 
-export type EditorTool = 'paint' | 'erase' | 'inspect';
+export type EditorTool = 'paint' | 'erase' | 'inspect' | 'grab';
 
 export interface MapEditorState {
   doc: CanonicalMapDocument;
@@ -66,7 +66,6 @@ export interface MapEditorState {
   undo: () => void;
   redo: () => void;
   clearAllRegions: () => void;
-  resetMap: () => void;
   loadDocument: (doc: CanonicalMapDocument) => void;
   /** Resets to a fresh default document for a map type; map edits stay in memory until saved. */
   loadMapDocument: (baseMap: BaseMapId) => void;
@@ -130,11 +129,13 @@ export const useMapEditorStore = create<MapEditorState>((set, get) => {
     setHoveredRegionId: (iso3) => set({ hoveredRegionId: iso3 }),
 
     beginPaintStroke: () => {
-      if (get().activeTool !== 'inspect') set({ strokeSnapshot: get().doc });
+      const tool = get().activeTool;
+      if (tool === 'paint' || tool === 'erase') set({ strokeSnapshot: get().doc });
     },
 
     applyToolToRegion: (iso3) => {
       const state = get();
+      if (state.activeTool === 'grab') return;
       if (state.activeTool === 'inspect') {
         set({ selectedRegionId: iso3 });
         return;
@@ -298,12 +299,6 @@ export const useMapEditorStore = create<MapEditorState>((set, get) => {
 
     clearAllRegions: () => {
       if (Object.keys(get().doc.regions).length > 0) commitDoc({ ...get().doc, regions: {} });
-    },
-
-    resetMap: () => {
-      const baseMap = get().doc.baseMap;
-      const fresh = createDefaultMapDocument(baseMap);
-      commitDoc(fresh, { activeCategoryId: fresh.legend[0]?.id ?? null, selectedRegionId: null });
     },
 
     loadDocument: (doc) =>

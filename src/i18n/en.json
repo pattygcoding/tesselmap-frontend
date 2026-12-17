@@ -2,7 +2,7 @@
   "app": {
     "name": "TesselMapper",
     "title": "TesselMapper — Interactive AI-powered map builder",
-    "description": "Build interactive choropleth maps: color countries or US states, customize legends, add region notes, and export high-resolution PNG and SVG.",
+    "description": "Build interactive choropleth maps: color countries or US states, customize legends, add region notes, and export high-resolution PNG, JPEG, SVG, or a JSON map file.",
     "betaBadge": "World Beta",
     "tagline": "AI-powered map builder",
     "versionLabel": "alpha {version}",
@@ -163,7 +163,7 @@
   "landing": {
     "meta": {
       "title": "TesselMapper: prompt-to-AI-powered map builder",
-      "description": "Turn a topic into a categorized choropleth map. Refine regions by hand, then export PNG or SVG. World, country, county, and territory maps."
+      "description": "Turn a topic into a categorized choropleth map. Refine regions by hand, then export PNG, JPEG, or SVG, or save the JSON map file. World, country, county, and territory maps."
     },
     "topbar": {
       "aria": "Project status",
@@ -190,7 +190,7 @@
       "primaryCta": "Start with the world map",
       "secondaryCta": "Browse the map gallery",
       "badgeNoAccount": "Manual editing needs no account",
-      "badgeExports": "PNG and SVG export",
+      "badgeExports": "PNG, JPEG, SVG, and JSON export",
       "badgeMaps": "{count} map types",
       "promptLabel": "Try a prompt",
       "promptBadge": "World map",
@@ -218,7 +218,7 @@
       "s3Title": "Refine by hand",
       "s3Desc": "Repaint a region, rename a legend entry, or add a footnote.",
       "s4Title": "Export the map",
-      "s4Desc": "Download a 2x PNG or an SVG with the title, legend, and labels."
+      "s4Desc": "Download a 2× PNG or JPEG, an SVG, or a JSON map file with the title, legend, and labels."
     },
     "bento": {
       "tag": "Capabilities",
@@ -239,8 +239,8 @@
       "t5Title": "Labels that survive zoom",
       "t5Desc": "Region names stay legible as you zoom, pan, and export.",
       "t5Cta": "See labels on a map",
-      "t6Title": "PNG and SVG export",
-      "t6Desc": "Export the map with its title, legend, labels, and watermark at 2x PNG or SVG.",
+      "t6Title": "PNG, JPEG, SVG, and JSON export",
+      "t6Desc": "Export the map with its title, legend, labels, and watermark as 2× PNG or JPEG, SVG, or a re-importable JSON map file.",
       "t6Cta": "Export a map",
       "noteLabel": "Region note",
       "exampleNote": "Add context, a source, or a caveat.",
@@ -248,7 +248,9 @@
       "exampleLabelTwo": "Spain",
       "exampleLabelThree": "Italy",
       "exportPng": "PNG at 2x",
-      "exportSvg": "SVG"
+      "exportJpeg": "JPEG at 2x",
+      "exportSvg": "SVG",
+      "exportJson": "JSON"
     },
 
     "maps": {
@@ -273,7 +275,7 @@
       "editorF2": "County maps for all 50 states",
       "editorF3": "5 US territory maps",
       "editorF4": "Painting, legends, notes, and labels",
-      "editorF5": "PNG at 2x and SVG export",
+      "editorF5": "PNG, JPEG, SVG, and JSON export",
       "editorCta": "Open the map gallery",
       "aiTier": "AI generation",
       "aiBadge": "Paid plans",
@@ -300,7 +302,7 @@
       "q3": "Which maps are included?",
       "a3": "All {count} gallery maps, from the world to a single country, plus county maps for all 50 states and 5 US territory maps.",
       "q4": "What happens to my map?",
-      "a4": "Leaving a map resets the editor. Save it to Saved maps in your account, download a .tesselmapper.json file, or export a PNG or SVG to share it."
+      "a4": "Leaving a map resets the editor. Save it to Saved maps in your account, download a .tesselmapper.json file, or export a PNG, JPEG, or SVG to share it."
     },
     "cta": {
       "tag": "Start here",
@@ -360,7 +362,7 @@
     "sectionSouthAmerica": "South America",
     "previewAria": "World map preview",
     "worldName": "World",
-    "worldDescription": "Color countries and microstates, break up the US, Canada, the UK, or Australia, and export high-resolution PNG or SVG.",
+    "worldDescription": "Color countries and microstates, break up the US, Canada, the UK, or Australia, and export high-resolution PNG, JPEG, or SVG.",
     "available": "Available",
     "openWorld": "Open world map",
     "usName": "United States",
@@ -1000,6 +1002,7 @@
       "backToMaps": "Back to map gallery",
       "toolPaint": "Paint",
       "toolErase": "Erase",
+      "toolGrab": "Grab",
       "toolInspect": "Inspect",
       "aiPrompt": "AI Prompt",
       "aiProgress": "AI {completed}/{total}",
@@ -1010,11 +1013,8 @@
       "clearConfirmBody": "Are you sure? This clears every region color and note on this map. You can undo it with Undo or Ctrl+Z.",
       "clearConfirmAction": "Clear regions",
       "clearConfirmCancel": "Keep regions",
-      "resetHint": "Reset map",
       "moreActions": "More actions",
-      "moreHeading": "Map actions",
-      "menuExportJson": "Export JSON",
-      "menuExportSvg": "Export SVG"
+      "moreHeading": "Map actions"
     },
     "style": {
       "labelsHeading": "Map Labels",
@@ -1153,10 +1153,22 @@
       "panRight": "Pan map right"
     },
     "export": {
+      "trigger": "Export",
+      "menuHeading": "Export map",
+      "close": "Close export dialog",
       "legendHeading": "LEGEND",
       "watermark": "made with tesselmapper.com",
-      "renderFailed": "Failed to render SVG for PNG export",
-      "encodeFailed": "Failed to encode PNG"
+      "renderFailed": "Failed to render the map image for export",
+      "encodeFailed": "Failed to encode the exported image",
+      "jsonLabel": "JSON map file",
+      "jsonBadge": "Importable",
+      "jsonHint": "Re-open this file in TesselMapper from the map gallery or any editor.",
+      "svgLabel": "SVG vector",
+      "svgHint": "Scalable vector with the title, legend, and labels.",
+      "pngLabel": "PNG image",
+      "pngHint": "3200×1920 raster at 2× for sharing.",
+      "jpegLabel": "JPEG image",
+      "jpegHint": "3200×1920 photo-format raster with a smaller file size."
     },
     "geometry": {
       "topoFailed": "Failed to load world TopoJSON ({status})",

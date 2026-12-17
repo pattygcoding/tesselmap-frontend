@@ -2,15 +2,13 @@ import { useRef, useState } from 'react';
 import {
   ArrowLeft,
   Bookmark,
-  Download,
   Eraser,
-  FileJson,
+  Hand,
   Loader2,
   Lock,
   MousePointerClick,
   Paintbrush,
   Redo2,
-  RotateCcw,
   Sparkles,
   Trash2,
   Undo2,
@@ -29,8 +27,14 @@ import { useAiGenerationStore } from '@/features/ai/useAiGenerationStore';
 import { SaveMapDialog } from '@/features/savedMaps/SaveMapDialog';
 import type { SavedMapSummary } from '@/features/savedMaps/savedMapsApi';
 import { composeExportSvg } from '@/features/editor/export/composeExportSvg';
-import { downloadSvgString, exportSvgAsPng, slugifyFilename } from '@/features/editor/export/downloadExport';
+import {
+  downloadSvgString,
+  exportSvgAsJpeg,
+  exportSvgAsPng,
+  slugifyFilename,
+} from '@/features/editor/export/downloadExport';
 import { useMapEditorStore, type EditorTool } from '@/features/editor/store/useMapEditorStore';
+import { EditorExportDialog } from './EditorExportDialog';
 import { EditorHeaderMenu } from './EditorHeaderMenu';
 import { t, type MessageKey } from '@/i18n';
 
@@ -46,6 +50,7 @@ interface EditorHeaderProps {
 const TOOLS: { id: EditorTool; labelKey: MessageKey; icon: typeof Paintbrush }[] = [
   { id: 'paint', labelKey: 'editor.header.toolPaint', icon: Paintbrush },
   { id: 'erase', labelKey: 'editor.header.toolErase', icon: Eraser },
+  { id: 'grab', labelKey: 'editor.header.toolGrab', icon: Hand },
   { id: 'inspect', labelKey: 'editor.header.toolInspect', icon: MousePointerClick },
 ];
 
@@ -79,24 +84,27 @@ export function EditorHeader({
   const undo = useMapEditorStore((s) => s.undo);
   const redo = useMapEditorStore((s) => s.redo);
   const clearAllRegions = useMapEditorStore((s) => s.clearAllRegions);
-  const resetMap = useMapEditorStore((s) => s.resetMap);
   const isGenerating = useAiGenerationStore((s) => s.isGenerating);
   const aiCompleted = useAiGenerationStore((s) => s.completed);
   const aiTotal = useAiGenerationStore((s) => s.total);
 
-  const onPng = async () => {
+  const runImageExport = async (
+    exporter: (svg: string, filename: string) => Promise<void>,
+  ): Promise<void> => {
     if (!geometry || exporting) return;
     setExporting(true);
     try {
-      await exportSvgAsPng(
+      await exporter(
         composeExportSvg({ doc, geometry, includeWatermark: true }),
         slugifyFilename(doc.title),
-        2,
       );
     } finally {
       setExporting(false);
     }
   };
+
+  const onPng = () => runImageExport((svg, filename) => exportSvgAsPng(svg, filename, 2));
+  const onJpeg = () => runImageExport((svg, filename) => exportSvgAsJpeg(svg, filename, 2));
 
   const onSvg = () => {
     if (!geometry) return;
@@ -288,29 +296,8 @@ export function EditorHeader({
             <span className="hidden sm:inline">{t('common.clear')}</span>
           </button>
 
-          <button
-            type="button"
-            onClick={resetMap}
-            title={t('editor.header.resetHint')}
-            aria-label={t('editor.header.resetHint')}
-            className="btn btn-outline h-8 w-8 p-0"
-          >
-            <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-          </button>
-
           <div className="h-5 w-px bg-ink-700" />
 
-          <button
-            type="button"
-            disabled={isGenerating}
-            onClick={onSaveJson}
-            title={t('maps.import.exportHint')}
-            aria-label={t('maps.import.exportHint')}
-            className="btn btn-outline h-8 px-2.5 py-0 font-medium"
-          >
-            <FileJson className="h-3.5 w-3.5" aria-hidden="true" />
-            <span className="hidden sm:inline">{t('maps.import.export')}</span>
-          </button>
           <MapImportButton
             expectedBaseMap={doc.baseMap}
             disabled={isGenerating}
@@ -346,52 +333,38 @@ export function EditorHeader({
             </button>
           )}
 
-          <button
-            type="button"
-            disabled={!geometry || exporting}
-            onClick={onPng}
-            className="btn btn-primary h-8 px-3 py-0"
-          >
-            <Download className="h-3.5 w-3.5" aria-hidden="true" />
-            {exporting ? t('common.exporting') : t('common.png')}
-          </button>
-          <button
-            type="button"
-            disabled={!geometry}
-            onClick={onSvg}
-            className="btn btn-outline h-8 px-2.5 py-0 font-medium"
-          >
-            {t('common.svg')}
-          </button>
+          <EditorExportDialog
+            disabled={!geometry || isGenerating || exporting}
+            exporting={exporting}
+            onExportJson={onSaveJson}
+            onExportSvg={onSvg}
+            onExportPng={onPng}
+            onExportJpeg={onJpeg}
+          />
           <AuthControl />
         </div>
 
         {/* Mobile primary actions */}
         <div className="ms-auto flex shrink-0 items-center gap-1.5 lg:hidden">
           <AuthControl />
-          <button
-            type="button"
-            disabled={!geometry || exporting}
-            onClick={onPng}
-            className="btn btn-primary h-8 px-3 py-0"
-          >
-            <Download className="h-3.5 w-3.5" aria-hidden="true" />
-            {exporting ? t('common.exporting') : t('common.png')}
-          </button>
+          <EditorExportDialog
+            disabled={!geometry || isGenerating || exporting}
+            exporting={exporting}
+            onExportJson={onSaveJson}
+            onExportSvg={onSvg}
+            onExportPng={onPng}
+            onExportJpeg={onJpeg}
+          />
           <EditorHeaderMenu
             triggerRef={menuTriggerRef}
             paintedCount={paintedCount}
             disabled={isGenerating}
-            svgDisabled={!geometry}
             signedIn={signedIn}
             onSave={() => {
               if (signedIn) openSaveDialog(menuTriggerRef.current);
               else openAuthDialog();
             }}
             onClear={() => openClearDialog(menuTriggerRef.current, true)}
-            onReset={resetMap}
-            onExportJson={onSaveJson}
-            onExportSvg={onSvg}
             onImported={onImported}
             onImportError={onImportError}
             expectedBaseMap={doc.baseMap}

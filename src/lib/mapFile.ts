@@ -18,6 +18,7 @@ import {
   isTerritoryBaseMap,
 } from '@/geo/usCounties';
 import { t } from '@/i18n';
+import { downloadBlob } from './downloadBlob';
 
 /**
  * Compact `.tesselmapper.json` format. The exporter writes only what differs from the map
@@ -280,14 +281,7 @@ export function mapDocumentToJson(doc: CanonicalMapDocument): string {
 
 export function downloadMapJson(doc: CanonicalMapDocument, filename = 'tesselmapper-map'): void {
   const blob = new Blob([mapDocumentToJson(doc)], { type: 'application/json;charset=utf-8' });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = filename.endsWith('.json') ? filename : `${filename}${MAP_FILE_EXTENSION}`;
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
-  URL.revokeObjectURL(url);
+  downloadBlob(blob, filename.endsWith('.json') ? filename : `${filename}${MAP_FILE_EXTENSION}`);
 }
 
 function expandCompactFile(

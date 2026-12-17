@@ -6,6 +6,7 @@ import {
   Download,
   FileCode2,
   FileImage,
+  FileJson,
   Layers,
   MousePointerClick,
   Paintbrush,
@@ -136,7 +137,9 @@ function LabelsVisual() {
 function ExportVisual() {
   const formats: ReadonlyArray<{ labelKey: MessageKey; icon: ComponentType<{ className?: string }> }> = [
     { labelKey: 'landing.bento.exportPng', icon: FileImage },
+    { labelKey: 'landing.bento.exportJpeg', icon: FileImage },
     { labelKey: 'landing.bento.exportSvg', icon: FileCode2 },
+    { labelKey: 'landing.bento.exportJson', icon: FileJson },
   ];
 
   return (

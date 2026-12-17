@@ -49,6 +49,7 @@ export const CountryPath = memo(function CountryPath({
   const borderColor = useMapEditorStore((s) => s.doc.display.borderColor);
   const borderWidth = useMapEditorStore((s) => s.doc.display.borderWidth);
   const isSelected = useMapEditorStore((s) => s.selectedRegionId === iso3);
+  const isGrab = useMapEditorStore((s) => s.activeTool === 'grab');
 
   return (
     <path
@@ -59,9 +60,13 @@ export const CountryPath = memo(function CountryPath({
       strokeLinejoin="round"
       vectorEffect="non-scaling-stroke"
       data-iso3={iso3}
-      className="cursor-pointer transition-[filter] duration-75 hover:brightness-110"
+      className={
+        isGrab
+          ? 'cursor-grab active:cursor-grabbing'
+          : 'cursor-pointer transition-[filter] duration-75 hover:brightness-110'
+      }
       onPointerDown={(e) => {
-        if (e.button !== 0) return;
+        if (e.button !== 0 || isGrab) return;
         e.stopPropagation();
         releaseImplicitPointerCapture(e);
         onPointerDown(iso3);
@@ -152,6 +157,7 @@ export const MicrostatePin = memo(function MicrostatePin({
     return s.doc.legend.some((c) => c.id === assigned.categoryId);
   });
   const isSelected = useMapEditorStore((s) => s.selectedRegionId === iso3);
+  const isGrab = useMapEditorStore((s) => s.activeTool === 'grab');
 
   const radius = (isPainted ? 4.4 : 3.3) / Math.pow(zoomScale, 0.72);
   const strokeW = (isSelected ? 2 : 1.15) / Math.pow(zoomScale, 0.72);
@@ -166,9 +172,13 @@ export const MicrostatePin = memo(function MicrostatePin({
       strokeWidth={strokeW}
       data-iso3={iso3}
       data-microstate="true"
-      className="cursor-pointer transition-[filter] duration-75 hover:brightness-125"
+      className={
+        isGrab
+          ? 'cursor-grab active:cursor-grabbing'
+          : 'cursor-pointer transition-[filter] duration-75 hover:brightness-125'
+      }
       onPointerDown={(e) => {
-        if (e.button !== 0) return;
+        if (e.button !== 0 || isGrab) return;
         e.stopPropagation();
         releaseImplicitPointerCapture(e);
         onPointerDown(iso3);

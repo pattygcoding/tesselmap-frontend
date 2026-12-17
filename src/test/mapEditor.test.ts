@@ -27,6 +27,21 @@ describe('TesselMapper world editor store & microstates', () => {
     }
   });
 
+  it('the grab tool leaves painting, selection, and undo history untouched', () => {
+    const store = useMapEditorStore.getState();
+    store.setActiveTool('grab');
+    store.beginPaintStroke();
+    store.applyToolToRegion('FRA');
+    store.endPaintStroke();
+
+    const state = useMapEditorStore.getState();
+    expect(state.activeTool).toBe('grab');
+    expect(state.doc.regions).toEqual({});
+    expect(state.selectedRegionId).toBeNull();
+    expect(state.past).toHaveLength(0);
+    expect(state.strokeSnapshot).toBeNull();
+  });
+
   it('paints countries and microstates, toggles off on second click, and supports undo/redo', () => {
     const store = useMapEditorStore.getState();
     store.applyToolToRegion('FRA');

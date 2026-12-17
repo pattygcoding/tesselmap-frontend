@@ -30,8 +30,13 @@ export function MapCanvas({ geometry, focusRequest }: MapCanvasProps) {
   const paintingRef = useRef(false);
   const keyboardHintId = useId();
   const [tooltipPos, setTooltipPos] = useState<{ x: number; y: number } | null>(null);
+  const activeTool = useMapEditorStore((s) => s.activeTool);
 
-  const { transform, zoomBy, panBy, resetView } = useMapZoom(svgRef, focusRequest);
+  const { transform, zoomBy, panBy, resetView } = useMapZoom(
+    svgRef,
+    focusRequest,
+    activeTool === 'grab',
+  );
 
   const title = useMapEditorStore((s) => s.doc.title);
   const backgroundColor = useMapEditorStore((s) => s.doc.display.backgroundColor);
@@ -42,7 +47,6 @@ export function MapCanvas({ geometry, focusRequest }: MapCanvasProps) {
       .map((subdivision) => subdivision.parentIso3)
       .filter((parentIso3): parentIso3 is string => Boolean(parentIso3)),
   );
-  const activeTool = useMapEditorStore((s) => s.activeTool);
   const beginPaintStroke = useMapEditorStore((s) => s.beginPaintStroke);
   const applyToolToRegion = useMapEditorStore((s) => s.applyToolToRegion);
   const endPaintStroke = useMapEditorStore((s) => s.endPaintStroke);
@@ -65,7 +69,7 @@ export function MapCanvas({ geometry, focusRequest }: MapCanvasProps) {
 
   const onDown = useCallback(
     (iso3: string) => {
-      if (activeTool !== 'inspect') {
+      if (activeTool === 'paint' || activeTool === 'erase') {
         paintingRef.current = true;
         beginPaintStroke();
       }

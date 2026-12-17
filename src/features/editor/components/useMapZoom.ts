@@ -12,9 +12,12 @@ export interface FocusRequest {
 export function useMapZoom(
   svgRef: React.RefObject<SVGSVGElement | null>,
   focusRequest: FocusRequest | null,
+  allowRegionPan = false,
 ) {
   const zoomRef = useRef<ZoomBehavior<SVGSVGElement, unknown> | null>(null);
   const [transform, setTransform] = useState<ZoomTransform>(zoomIdentity);
+  const allowRegionPanRef = useRef(allowRegionPan);
+  allowRegionPanRef.current = allowRegionPan;
 
   useEffect(() => {
     const el = svgRef.current;
@@ -29,12 +32,14 @@ export function useMapZoom(
         if (event.type === 'wheel') return true;
         if (event.type === 'dblclick') return false;
         const target = event.target as Element | null;
-        // Touch: pan and pinch on the ocean; a touch that starts on a region paints instead.
-        if (event.type.startsWith('touch')) return !target?.hasAttribute('data-iso3');
+        const startsOnRegion = target?.hasAttribute('data-iso3') ?? false;
+        // The Grab tool pans from anywhere, regions included; otherwise touch starts on the ocean
+        // and a touch that starts on a region paints instead.
+        if (event.type.startsWith('touch')) return allowRegionPanRef.current || !startsOnRegion;
         const m = event as MouseEvent;
         if (m.button === 1 || m.shiftKey || m.altKey) return true;
         if (m.button !== 0) return false;
-        return !target?.hasAttribute('data-iso3');
+        return allowRegionPanRef.current || !startsOnRegion;
       })
       .on('zoom', (event) => setTransform(event.transform));
 
