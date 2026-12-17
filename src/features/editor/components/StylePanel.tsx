@@ -136,6 +136,34 @@ export function StylePanel() {
                                           ? 0
                                         : baseMap === 'chile'
                                           ? 0
+                                        : baseMap === 'bahamas'
+                                          ? 0
+                                        : baseMap === 'indonesia'
+                                          ? 0
+                                        : baseMap === 'bangladesh'
+                                          ? 0
+                                        : baseMap === 'egypt'
+                                          ? 0
+                                        : baseMap === 'colombia'
+                                          ? 0
+                                        : baseMap === 'germany'
+                                          ? 0
+                                        : baseMap === 'ukraine'
+                                          ? 0
+                                        : baseMap === 'pakistan'
+                                          ? 0
+                                        : baseMap === 'south_korea'
+                                          ? 0
+                                        : baseMap === 'north_korea'
+                                          ? 0
+                                        : baseMap === 'kyrgyzstan'
+                                          ? 0
+                                        : baseMap === 'turkey'
+                                          ? 0
+                                        : baseMap === 'norway'
+                                          ? 0
+                                        : baseMap === 'sweden'
+                                          ? 0
                                         : baseMap === 'south_africa'
                                           ? 0
                                     : baseMap === 'south_america'
@@ -257,6 +285,34 @@ export function StylePanel() {
                                       ? t('editor.style.toggleShowFranceNames')
                                     : key === 'showCountryNames' && baseMap === 'chile'
                                       ? t('editor.style.toggleShowChileNames')
+                                    : key === 'showCountryNames' && baseMap === 'bahamas'
+                                      ? t('editor.style.toggleShowBahamasNames')
+                                    : key === 'showCountryNames' && baseMap === 'indonesia'
+                                      ? t('editor.style.toggleShowIndonesiaNames')
+                                    : key === 'showCountryNames' && baseMap === 'bangladesh'
+                                      ? t('editor.style.toggleShowBangladeshNames')
+                                    : key === 'showCountryNames' && baseMap === 'egypt'
+                                      ? t('editor.style.toggleShowEgyptNames')
+                                    : key === 'showCountryNames' && baseMap === 'colombia'
+                                      ? t('editor.style.toggleShowColombiaNames')
+                                    : key === 'showCountryNames' && baseMap === 'germany'
+                                      ? t('editor.style.toggleShowGermanyNames')
+                                    : key === 'showCountryNames' && baseMap === 'ukraine'
+                                      ? t('editor.style.toggleShowUkraineNames')
+                                    : key === 'showCountryNames' && baseMap === 'pakistan'
+                                      ? t('editor.style.toggleShowPakistanNames')
+                                    : key === 'showCountryNames' && baseMap === 'south_korea'
+                                      ? t('editor.style.toggleShowSouthKoreaNames')
+                                    : key === 'showCountryNames' && baseMap === 'north_korea'
+                                      ? t('editor.style.toggleShowNorthKoreaNames')
+                                    : key === 'showCountryNames' && baseMap === 'kyrgyzstan'
+                                      ? t('editor.style.toggleShowKyrgyzstanNames')
+                                    : key === 'showCountryNames' && baseMap === 'turkey'
+                                      ? t('editor.style.toggleShowTurkeyNames')
+                                    : key === 'showCountryNames' && baseMap === 'norway'
+                                      ? t('editor.style.toggleShowNorwayNames')
+                                    : key === 'showCountryNames' && baseMap === 'sweden'
+                                      ? t('editor.style.toggleShowSwedenNames')
                                     : key === 'showCountryNames' && baseMap === 'south_africa'
                                       ? t('editor.style.toggleShowSouthAfricaNames')
                           : key === 'showCountryNames' && isCounty

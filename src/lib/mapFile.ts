@@ -99,6 +99,20 @@ export function isBaseMap(value: unknown): value is BaseMapId {
     value === 'spain' ||
     value === 'france' ||
     value === 'chile' ||
+    value === 'bahamas' ||
+    value === 'bangladesh' ||
+    value === 'indonesia' ||
+    value === 'egypt' ||
+    value === 'colombia' ||
+    value === 'germany' ||
+    value === 'ukraine' ||
+    value === 'kyrgyzstan' ||
+    value === 'pakistan' ||
+    value === 'north_korea' ||
+    value === 'south_korea' ||
+    value === 'turkey' ||
+    value === 'norway' ||
+    value === 'sweden' ||
     value === 'south_africa' ||
     value === 'europe' ||
     value === 'south_america' ||
@@ -130,6 +144,20 @@ export function baseMapLabel(baseMap: BaseMapId): string {
   if (baseMap === 'spain') return t('maps.spainName');
   if (baseMap === 'france') return t('maps.franceName');
   if (baseMap === 'chile') return t('maps.chileName');
+  if (baseMap === 'bahamas') return t('maps.bahamasName');
+  if (baseMap === 'bangladesh') return t('maps.bangladeshName');
+  if (baseMap === 'indonesia') return t('maps.indonesiaName');
+  if (baseMap === 'egypt') return t('maps.egyptName');
+  if (baseMap === 'colombia') return t('maps.colombiaName');
+  if (baseMap === 'germany') return t('maps.germanyName');
+  if (baseMap === 'ukraine') return t('maps.ukraineName');
+  if (baseMap === 'kyrgyzstan') return t('maps.kyrgyzstanName');
+  if (baseMap === 'pakistan') return t('maps.pakistanName');
+  if (baseMap === 'north_korea') return t('maps.northKoreaName');
+  if (baseMap === 'south_korea') return t('maps.southKoreaName');
+  if (baseMap === 'turkey') return t('maps.turkeyName');
+  if (baseMap === 'norway') return t('maps.norwayName');
+  if (baseMap === 'sweden') return t('maps.swedenName');
   if (baseMap === 'south_africa') return t('maps.southAfricaName');
   if (baseMap === 'europe') return t('maps.europeName');
   if (baseMap === 'south_america') return t('maps.southAmericaName');

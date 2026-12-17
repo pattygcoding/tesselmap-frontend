@@ -22,6 +22,20 @@ import { JAPAN_REGION_COUNT } from '@/geo/japan';
 import { SPAIN_REGION_COUNT } from '@/geo/spain';
 import { FRANCE_REGION_COUNT } from '@/geo/france';
 import { CHILE_REGION_COUNT } from '@/geo/chile';
+import { BAHAMAS_REGION_COUNT } from '@/geo/bahamas';
+import { BANGLADESH_REGION_COUNT } from '@/geo/bangladesh';
+import { COLOMBIA_REGION_COUNT } from '@/geo/colombia';
+import { EGYPT_REGION_COUNT } from '@/geo/egypt';
+import { GERMANY_REGION_COUNT } from '@/geo/germany';
+import { KYRGYZSTAN_REGION_COUNT } from '@/geo/kyrgyzstan';
+import { NORWAY_REGION_COUNT } from '@/geo/norway';
+import { SWEDEN_REGION_COUNT } from '@/geo/sweden';
+import { TURKEY_REGION_COUNT } from '@/geo/turkey';
+import { NORTH_KOREA_REGION_COUNT } from '@/geo/northKorea';
+import { PAKISTAN_REGION_COUNT } from '@/geo/pakistan';
+import { SOUTH_KOREA_REGION_COUNT } from '@/geo/southKorea';
+import { UKRAINE_REGION_COUNT } from '@/geo/ukraine';
+import { INDONESIA_REGION_COUNT } from '@/geo/indonesia';
 import { MIDDLE_EAST_REGION_COUNT } from '@/geo/middleEast';
 import { SOUTH_AFRICA_REGION_COUNT } from '@/geo/southAfrica';
 import { usRegionCount } from '@/geo/usTerritories';
@@ -102,6 +116,48 @@ describe('AI region budget', () => {
     // The Chile map has a fixed 16-region list.
     expect(CHILE_REGION_COUNT).toBe(16);
     expect(isOverAiRegionLimit(CHILE_REGION_COUNT)).toBe(false);
+    // The Bahamas map has a fixed 30-district list.
+    expect(BAHAMAS_REGION_COUNT).toBe(30);
+    expect(isOverAiRegionLimit(BAHAMAS_REGION_COUNT)).toBe(false);
+    // The Indonesia map has a fixed 33-province list.
+    expect(INDONESIA_REGION_COUNT).toBe(33);
+    expect(isOverAiRegionLimit(INDONESIA_REGION_COUNT)).toBe(false);
+    // The Bangladesh map has a fixed 7-division list.
+    expect(BANGLADESH_REGION_COUNT).toBe(7);
+    expect(isOverAiRegionLimit(BANGLADESH_REGION_COUNT)).toBe(false);
+    // The Egypt map has a fixed 27-governorate list.
+    expect(EGYPT_REGION_COUNT).toBe(27);
+    expect(isOverAiRegionLimit(EGYPT_REGION_COUNT)).toBe(false);
+    // The Colombia map has a fixed 33-region list (32 departments + Bogotá D.C.).
+    expect(COLOMBIA_REGION_COUNT).toBe(33);
+    expect(isOverAiRegionLimit(COLOMBIA_REGION_COUNT)).toBe(false);
+    // The Germany map has a fixed 16-state list.
+    expect(GERMANY_REGION_COUNT).toBe(16);
+    expect(isOverAiRegionLimit(GERMANY_REGION_COUNT)).toBe(false);
+    // The Ukraine map has a fixed 27-region list (24 oblasts, Crimea, Kyiv, Sevastopol).
+    expect(UKRAINE_REGION_COUNT).toBe(27);
+    expect(isOverAiRegionLimit(UKRAINE_REGION_COUNT)).toBe(false);
+    // The Pakistan map has a fixed 7-region list (FATA is merged into Khyber Pakhtunkhwa).
+    expect(PAKISTAN_REGION_COUNT).toBe(7);
+    expect(isOverAiRegionLimit(PAKISTAN_REGION_COUNT)).toBe(false);
+    // The South Korea map has a fixed 17-region list.
+    expect(SOUTH_KOREA_REGION_COUNT).toBe(17);
+    expect(isOverAiRegionLimit(SOUTH_KOREA_REGION_COUNT)).toBe(false);
+    // The North Korea map has a fixed 11-region list.
+    expect(NORTH_KOREA_REGION_COUNT).toBe(11);
+    expect(isOverAiRegionLimit(NORTH_KOREA_REGION_COUNT)).toBe(false);
+    // The Kyrgyzstan map has a fixed 8-region list.
+    expect(KYRGYZSTAN_REGION_COUNT).toBe(8);
+    expect(isOverAiRegionLimit(KYRGYZSTAN_REGION_COUNT)).toBe(false);
+    // The Turkey map has a fixed 81-province list.
+    expect(TURKEY_REGION_COUNT).toBe(81);
+    expect(isOverAiRegionLimit(TURKEY_REGION_COUNT)).toBe(false);
+    // The Norway map has a fixed 15-county list.
+    expect(NORWAY_REGION_COUNT).toBe(15);
+    expect(isOverAiRegionLimit(NORWAY_REGION_COUNT)).toBe(false);
+    // The Sweden map has a fixed 21-county list.
+    expect(SWEDEN_REGION_COUNT).toBe(21);
+    expect(isOverAiRegionLimit(SWEDEN_REGION_COUNT)).toBe(false);
     // The Middle East map has a fixed 17-country list.
     expect(MIDDLE_EAST_REGION_COUNT).toBe(17);
     expect(isOverAiRegionLimit(MIDDLE_EAST_REGION_COUNT)).toBe(false);

@@ -23,6 +23,20 @@ export type AppRoute =
   | 'spain-editor'
   | 'france-editor'
   | 'chile-editor'
+  | 'bahamas-editor'
+  | 'bangladesh-editor'
+  | 'indonesia-editor'
+  | 'egypt-editor'
+  | 'colombia-editor'
+  | 'germany-editor'
+  | 'ukraine-editor'
+  | 'kyrgyzstan-editor'
+  | 'pakistan-editor'
+  | 'north-korea-editor'
+  | 'south-korea-editor'
+  | 'turkey-editor'
+  | 'norway-editor'
+  | 'sweden-editor'
   | 'south-africa-editor'
   | 'europe-editor'
   | 'south-america-editor'
@@ -109,6 +123,20 @@ export const EDITOR_ROUTE_BY_BASE_MAP: Readonly<Record<BaseMapId, AppRoute>> = {
   spain: 'spain-editor',
   france: 'france-editor',
   chile: 'chile-editor',
+  bahamas: 'bahamas-editor',
+  bangladesh: 'bangladesh-editor',
+  indonesia: 'indonesia-editor',
+  egypt: 'egypt-editor',
+  colombia: 'colombia-editor',
+  germany: 'germany-editor',
+  ukraine: 'ukraine-editor',
+  kyrgyzstan: 'kyrgyzstan-editor',
+  pakistan: 'pakistan-editor',
+  north_korea: 'north-korea-editor',
+  south_korea: 'south-korea-editor',
+  turkey: 'turkey-editor',
+  norway: 'norway-editor',
+  sweden: 'sweden-editor',
   south_africa: 'south-africa-editor',
   europe: 'europe-editor',
   south_america: 'south-america-editor',
@@ -207,6 +235,20 @@ const PATH_BY_ROUTE: Readonly<Record<AppRoute, string>> = {
   'spain-editor': 'map/spain',
   'france-editor': 'map/france',
   'chile-editor': 'map/chile',
+  'bahamas-editor': 'map/bahamas',
+  'bangladesh-editor': 'map/bangladesh',
+  'indonesia-editor': 'map/indonesia',
+  'egypt-editor': 'map/egypt',
+  'colombia-editor': 'map/colombia',
+  'germany-editor': 'map/germany',
+  'ukraine-editor': 'map/ukraine',
+  'kyrgyzstan-editor': 'map/kyrgyzstan',
+  'pakistan-editor': 'map/pakistan',
+  'north-korea-editor': 'map/north-korea',
+  'south-korea-editor': 'map/south-korea',
+  'turkey-editor': 'map/turkey',
+  'norway-editor': 'map/norway',
+  'sweden-editor': 'map/sweden',
   'south-africa-editor': 'map/south-africa',
   'europe-editor': 'map/europe',
   'south-america-editor': 'map/south-america',

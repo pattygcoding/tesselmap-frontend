@@ -94,27 +94,41 @@ function renderRoute(route: AppRoute, navigate: (route: AppRoute) => void) {
       onOpenUsStatesMap={() => navigate('us-states-editor')}
       onOpenUsCanadaMap={() => navigate('us-canada-editor')}
       onOpenCanadaMap={() => navigate('canada-editor')}
+      onOpenBahamasMap={() => navigate('bahamas-editor')}
       onOpenBrazilMap={() => navigate('brazil-editor')}
       onOpenChileMap={() => navigate('chile-editor')}
+      onOpenColombiaMap={() => navigate('colombia-editor')}
       onOpenArgentinaMap={() => navigate('argentina-editor')}
       onOpenChinaMap={() => navigate('china-editor')}
       onOpenAustraliaMap={() => navigate('australia-editor')}
       onOpenUkMap={() => navigate('uk-editor')}
+      onOpenUkraineMap={() => navigate('ukraine-editor')}
       onOpenMexicoMap={() => navigate('mexico-editor')}
       onOpenIndiaMap={() => navigate('india-editor')}
+      onOpenIndonesiaMap={() => navigate('indonesia-editor')}
       onOpenRussiaMap={() => navigate('russia-editor')}
       onOpenFranceMap={() => navigate('france-editor')}
+      onOpenGermanyMap={() => navigate('germany-editor')}
       onOpenItalyMap={() => navigate('italy-editor')}
       onOpenJapanMap={() => navigate('japan-editor')}
       onOpenSpainMap={() => navigate('spain-editor')}
       onOpenSouthAfricaMap={() => navigate('south-africa-editor')}
+      onOpenEgyptMap={() => navigate('egypt-editor')}
       onOpenEuropeMap={() => navigate('europe-editor')}
       onOpenSouthAmericaMap={() => navigate('south-america-editor')}
       onOpenNorthAmericaMap={() => navigate('north-america-editor')}
       onOpenCaribbeanMap={() => navigate('caribbean-editor')}
       onOpenAfricaMap={() => navigate('africa-editor')}
       onOpenAsiaMap={() => navigate('asia-editor')}
+      onOpenBangladeshMap={() => navigate('bangladesh-editor')}
       onOpenMiddleEastMap={() => navigate('middle-east-editor')}
+      onOpenKyrgyzstanMap={() => navigate('kyrgyzstan-editor')}
+      onOpenPakistanMap={() => navigate('pakistan-editor')}
+      onOpenNorthKoreaMap={() => navigate('north-korea-editor')}
+      onOpenTurkeyMap={() => navigate('turkey-editor')}
+      onOpenNorwayMap={() => navigate('norway-editor')}
+      onOpenSwedenMap={() => navigate('sweden-editor')}
+      onOpenSouthKoreaMap={() => navigate('south-korea-editor')}
       onOpenOceaniaMap={() => navigate('oceania-editor')}
       onOpenCounties={() => navigate('counties-gallery')}
       onOpenTerritories={() => navigate('territories-gallery')}

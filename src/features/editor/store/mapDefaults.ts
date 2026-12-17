@@ -54,6 +54,20 @@ export function createDefaultMapDocument(baseMap: BaseMapId = 'world'): Canonica
   const isSpain = baseMap === 'spain';
   const isFrance = baseMap === 'france';
   const isChile = baseMap === 'chile';
+  const isBahamas = baseMap === 'bahamas';
+  const isIndonesia = baseMap === 'indonesia';
+  const isBangladesh = baseMap === 'bangladesh';
+  const isEgypt = baseMap === 'egypt';
+  const isColombia = baseMap === 'colombia';
+  const isGermany = baseMap === 'germany';
+  const isUkraine = baseMap === 'ukraine';
+  const isPakistan = baseMap === 'pakistan';
+  const isSouthKorea = baseMap === 'south_korea';
+  const isNorthKorea = baseMap === 'north_korea';
+  const isKyrgyzstan = baseMap === 'kyrgyzstan';
+  const isTurkey = baseMap === 'turkey';
+  const isNorway = baseMap === 'norway';
+  const isSweden = baseMap === 'sweden';
   const isSouthAfrica = baseMap === 'south_africa';
   const isEurope = baseMap === 'europe';
   const isSouthAmerica = baseMap === 'south_america';
@@ -105,6 +119,34 @@ export function createDefaultMapDocument(baseMap: BaseMapId = 'world'): Canonica
                                     ? 'editor.defaults.franceTitle'
                                   : isChile
                                     ? 'editor.defaults.chileTitle'
+                                  : isBahamas
+                                    ? 'editor.defaults.bahamasTitle'
+                                  : isIndonesia
+                                    ? 'editor.defaults.indonesiaTitle'
+                                  : isBangladesh
+                                    ? 'editor.defaults.bangladeshTitle'
+                                  : isEgypt
+                                    ? 'editor.defaults.egyptTitle'
+                                  : isColombia
+                                    ? 'editor.defaults.colombiaTitle'
+                                  : isGermany
+                                    ? 'editor.defaults.germanyTitle'
+                                  : isUkraine
+                                    ? 'editor.defaults.ukraineTitle'
+                                  : isPakistan
+                                    ? 'editor.defaults.pakistanTitle'
+                                  : isSouthKorea
+                                    ? 'editor.defaults.southKoreaTitle'
+                                  : isNorthKorea
+                                    ? 'editor.defaults.northKoreaTitle'
+                                  : isKyrgyzstan
+                                    ? 'editor.defaults.kyrgyzstanTitle'
+                                  : isTurkey
+                                    ? 'editor.defaults.turkeyTitle'
+                                  : isNorway
+                                    ? 'editor.defaults.norwayTitle'
+                                  : isSweden
+                                    ? 'editor.defaults.swedenTitle'
                                   : isSouthAfrica
                                     ? 'editor.defaults.southAfricaTitle'
                   : isEurope
@@ -162,6 +204,34 @@ export function createDefaultMapDocument(baseMap: BaseMapId = 'world'): Canonica
                                   ? 'editor.defaults.franceSubtitle'
                                 : isChile
                                   ? 'editor.defaults.chileSubtitle'
+                                : isBahamas
+                                  ? 'editor.defaults.bahamasSubtitle'
+                                : isIndonesia
+                                  ? 'editor.defaults.indonesiaSubtitle'
+                                : isBangladesh
+                                  ? 'editor.defaults.bangladeshSubtitle'
+                                : isEgypt
+                                  ? 'editor.defaults.egyptSubtitle'
+                                : isColombia
+                                  ? 'editor.defaults.colombiaSubtitle'
+                                : isGermany
+                                  ? 'editor.defaults.germanySubtitle'
+                                : isUkraine
+                                  ? 'editor.defaults.ukraineSubtitle'
+                                : isPakistan
+                                  ? 'editor.defaults.pakistanSubtitle'
+                                : isSouthKorea
+                                  ? 'editor.defaults.southKoreaSubtitle'
+                                : isNorthKorea
+                                  ? 'editor.defaults.northKoreaSubtitle'
+                                : isKyrgyzstan
+                                  ? 'editor.defaults.kyrgyzstanSubtitle'
+                                : isTurkey
+                                  ? 'editor.defaults.turkeySubtitle'
+                                : isNorway
+                                  ? 'editor.defaults.norwaySubtitle'
+                                : isSweden
+                                  ? 'editor.defaults.swedenSubtitle'
                                 : isSouthAfrica
                                   ? 'editor.defaults.southAfricaSubtitle'
                 : isEurope
@@ -222,6 +292,20 @@ export function createDefaultMapDocument(baseMap: BaseMapId = 'world'): Canonica
         !isSpain &&
         !isFrance &&
         !isChile &&
+        !isBahamas &&
+        !isIndonesia &&
+        !isBangladesh &&
+        !isEgypt &&
+        !isColombia &&
+        !isGermany &&
+        !isUkraine &&
+        !isPakistan &&
+        !isSouthKorea &&
+        !isNorthKorea &&
+        !isKyrgyzstan &&
+        !isTurkey &&
+        !isNorway &&
+        !isSweden &&
         !isSouthAfrica,
       showCountryNames:
         isUsStates ||
@@ -242,6 +326,20 @@ export function createDefaultMapDocument(baseMap: BaseMapId = 'world'): Canonica
         isSpain ||
         isFrance ||
         isChile ||
+        isBahamas ||
+        isIndonesia ||
+        isBangladesh ||
+        isEgypt ||
+        isColombia ||
+        isGermany ||
+        isUkraine ||
+        isPakistan ||
+        isSouthKorea ||
+        isNorthKorea ||
+        isKyrgyzstan ||
+        isTurkey ||
+        isNorway ||
+        isSweden ||
         isSouthAfrica ||
         isMiddleEast,
       showUsStates: false,
@@ -268,6 +366,20 @@ export function createDefaultMapDocument(baseMap: BaseMapId = 'world'): Canonica
         isSpain ||
         isFrance ||
         isChile ||
+        isBahamas ||
+        isIndonesia ||
+        isBangladesh ||
+        isEgypt ||
+        isColombia ||
+        isGermany ||
+        isUkraine ||
+        isPakistan ||
+        isSouthKorea ||
+        isNorthKorea ||
+        isKyrgyzstan ||
+        isTurkey ||
+        isNorway ||
+        isSweden ||
         isSouthAfrica ||
         isMiddleEast
           ? 'bottom-right'

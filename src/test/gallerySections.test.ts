@@ -29,19 +29,32 @@ const EXPECTED_SECTION_ORDER: GallerySectionId[] = [
 const EXPECTED_CARDS: GalleryCardId[] = [
   'world',
   'africa',
+  'egypt',
   'south_africa',
   'asia',
+  'bangladesh',
   'china',
   'india',
+  'indonesia',
   'japan',
+  'kyrgyzstan',
   'middle_east',
+  'north_korea',
+  'pakistan',
+  'south_korea',
+  'turkey',
   'europe',
   'france',
+  'germany',
   'italy',
+  'norway',
   'russia',
   'spain',
+  'sweden',
   'uk',
+  'ukraine',
   'north_america',
+  'bahamas',
   'canada',
   'caribbean',
   'mexico',
@@ -55,6 +68,7 @@ const EXPECTED_CARDS: GalleryCardId[] = [
   'argentina',
   'brazil',
   'chile',
+  'colombia',
 ];
 
 describe('map gallery sections', () => {
@@ -75,11 +89,25 @@ describe('map gallery sections', () => {
     expect(sectionOf('us_counties')).toBe('north_america');
     expect(sectionOf('us_territories')).toBe('north_america');
     expect(sectionOf('middle_east')).toBe('asia');
+    expect(sectionOf('indonesia')).toBe('asia');
+    expect(sectionOf('pakistan')).toBe('asia');
+    expect(sectionOf('kyrgyzstan')).toBe('asia');
+    expect(sectionOf('turkey')).toBe('asia');
+    expect(sectionOf('norway')).toBe('europe');
+    expect(sectionOf('sweden')).toBe('europe');
+    expect(sectionOf('north_korea')).toBe('asia');
+    expect(sectionOf('south_korea')).toBe('asia');
+    expect(sectionOf('bangladesh')).toBe('asia');
+    expect(sectionOf('egypt')).toBe('africa');
+    expect(sectionOf('colombia')).toBe('south_america');
     expect(sectionOf('south_africa')).toBe('africa');
     expect(sectionOf('russia')).toBe('europe');
     expect(sectionOf('spain')).toBe('europe');
     expect(sectionOf('france')).toBe('europe');
+    expect(sectionOf('germany')).toBe('europe');
+    expect(sectionOf('ukraine')).toBe('europe');
     expect(sectionOf('chile')).toBe('south_america');
+    expect(sectionOf('bahamas')).toBe('north_america');
     expect(sectionOf('australia')).toBe('oceania');
     expect(sectionOf('brazil')).toBe('south_america');
     expect(sectionOf('world')).toBe('world');

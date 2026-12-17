@@ -6,8 +6,8 @@ const ALL = filterGallerySections({ query: '', section: 'all', type: 'all' }, t)
 
 describe('map gallery filters', () => {
   it('lists every gallery card grouped by section by default', () => {
-    expect(ALL.totalCount).toBe(28);
-    expect(ALL.visibleCount).toBe(28);
+    expect(ALL.totalCount).toBe(42);
+    expect(ALL.visibleCount).toBe(42);
     expect(ALL.sections.map((entry) => entry.section.id)).toEqual([
       'world',
       'africa',
@@ -19,18 +19,56 @@ describe('map gallery filters', () => {
     ]);
   });
 
+  it('lists the Africa section with Egypt before South Africa among the country maps', () => {
+    const africa = filterGallerySections({ query: '', section: 'africa', type: 'all' }, t);
+    expect(africa.sections).toHaveLength(1);
+    expect(africa.sections[0].cards.map((card) => card.id)).toEqual([
+      'africa',
+      'egypt',
+      'south_africa',
+    ]);
+    expect(africa.visibleCount).toBe(3);
+  });
+
   it('filters by region section while keeping the total count', () => {
     const asia = filterGallerySections({ query: '', section: 'asia', type: 'all' }, t);
     expect(asia.sections).toHaveLength(1);
     expect(asia.sections[0].cards.map((card) => card.id)).toEqual([
       'asia',
+      'bangladesh',
       'china',
       'india',
+      'indonesia',
       'japan',
+      'kyrgyzstan',
       'middle_east',
+      'north_korea',
+      'pakistan',
+      'south_korea',
+      'turkey',
     ]);
-    expect(asia.visibleCount).toBe(5);
-    expect(asia.totalCount).toBe(28);
+    expect(asia.visibleCount).toBe(12);
+    expect(asia.totalCount).toBe(42);
+  });
+
+  it('lists the North America section with the Bahamas first among the country maps', () => {
+    const northAmerica = filterGallerySections(
+      { query: '', section: 'north_america', type: 'all' },
+      t,
+    );
+    expect(northAmerica.sections).toHaveLength(1);
+    expect(northAmerica.sections[0].cards.map((card) => card.id)).toEqual([
+      'north_america',
+      'bahamas',
+      'canada',
+      'caribbean',
+      'mexico',
+      'us_states',
+      'us_canada',
+      'us_counties',
+      'us_territories',
+    ]);
+    expect(northAmerica.visibleCount).toBe(9);
   });
 
   it('lists the South America section in alphabetical country order', () => {
@@ -44,8 +82,9 @@ describe('map gallery filters', () => {
       'argentina',
       'brazil',
       'chile',
+      'colombia',
     ]);
-    expect(southAmerica.visibleCount).toBe(4);
+    expect(southAmerica.visibleCount).toBe(5);
   });
 
   it('lists the Europe section in alphabetical country order', () => {
@@ -54,18 +93,22 @@ describe('map gallery filters', () => {
     expect(europe.sections[0].cards.map((card) => card.id)).toEqual([
       'europe',
       'france',
+      'germany',
       'italy',
+      'norway',
       'russia',
       'spain',
+      'sweden',
       'uk',
+      'ukraine',
     ]);
-    expect(europe.visibleCount).toBe(6);
+    expect(europe.visibleCount).toBe(10);
   });
 
   it('filters by map type: country maps vs regional and world maps', () => {
     const countries = filterGallerySections({ query: '', section: 'all', type: 'country' }, t);
     const regional = filterGallerySections({ query: '', section: 'all', type: 'regional' }, t);
-    expect(countries.visibleCount).toBe(18);
+    expect(countries.visibleCount).toBe(32);
     expect(regional.visibleCount).toBe(10);
     expect(countries.visibleCount + regional.visibleCount).toBe(ALL.totalCount);
     expect(countries.sections.flatMap((entry) => entry.cards).every((card) => card.flagCode)).toBe(
@@ -86,7 +129,7 @@ describe('map gallery filters', () => {
     const none = filterGallerySections({ query: 'atlantis', section: 'all', type: 'all' }, t);
     expect(none.sections).toEqual([]);
     expect(none.visibleCount).toBe(0);
-    expect(none.totalCount).toBe(28);
+    expect(none.totalCount).toBe(42);
   });
 
   it('combines search, region, and type filters', () => {

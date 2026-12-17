@@ -5,19 +5,32 @@ import type { BaseMapId } from './contract/mapContract';
 export type GalleryCardId =
   | 'world'
   | 'africa'
+  | 'egypt'
   | 'south_africa'
   | 'asia'
+  | 'bangladesh'
   | 'china'
   | 'india'
+  | 'indonesia'
   | 'japan'
+  | 'kyrgyzstan'
   | 'middle_east'
+  | 'north_korea'
+  | 'pakistan'
+  | 'south_korea'
+  | 'turkey'
   | 'europe'
   | 'france'
+  | 'germany'
   | 'italy'
+  | 'norway'
   | 'russia'
   | 'spain'
+  | 'sweden'
   | 'uk'
+  | 'ukraine'
   | 'north_america'
+  | 'bahamas'
   | 'canada'
   | 'caribbean'
   | 'mexico'
@@ -30,7 +43,8 @@ export type GalleryCardId =
   | 'south_america'
   | 'argentina'
   | 'brazil'
-  | 'chile';
+  | 'chile'
+  | 'colombia';
 
 export interface GalleryCardDefinition {
   id: GalleryCardId;
@@ -95,6 +109,15 @@ export const GALLERY_SECTIONS: readonly GallerySectionDefinition[] = [
         previewAriaKey: 'maps.previewAfricaAria',
       },
       {
+        id: 'egypt',
+        previewBaseMap: 'egypt',
+        flagCode: 'eg',
+        nameKey: 'maps.egyptName',
+        descriptionKey: 'maps.egyptDescription',
+        actionKey: 'maps.openEgypt',
+        previewAriaKey: 'maps.previewEgyptAria',
+      },
+      {
         id: 'south_africa',
         previewBaseMap: 'south_africa',
         flagCode: 'za',
@@ -118,6 +141,15 @@ export const GALLERY_SECTIONS: readonly GallerySectionDefinition[] = [
         previewAriaKey: 'maps.previewAsiaAria',
       },
       {
+        id: 'bangladesh',
+        previewBaseMap: 'bangladesh',
+        flagCode: 'bd',
+        nameKey: 'maps.bangladeshName',
+        descriptionKey: 'maps.bangladeshDescription',
+        actionKey: 'maps.openBangladesh',
+        previewAriaKey: 'maps.previewBangladeshAria',
+      },
+      {
         id: 'china',
         previewBaseMap: 'china',
         flagCode: 'cn',
@@ -136,6 +168,15 @@ export const GALLERY_SECTIONS: readonly GallerySectionDefinition[] = [
         previewAriaKey: 'maps.previewIndiaAria',
       },
       {
+        id: 'indonesia',
+        previewBaseMap: 'indonesia',
+        flagCode: 'id',
+        nameKey: 'maps.indonesiaName',
+        descriptionKey: 'maps.indonesiaDescription',
+        actionKey: 'maps.openIndonesia',
+        previewAriaKey: 'maps.previewIndonesiaAria',
+      },
+      {
         id: 'japan',
         previewBaseMap: 'japan',
         flagCode: 'jp',
@@ -145,12 +186,57 @@ export const GALLERY_SECTIONS: readonly GallerySectionDefinition[] = [
         previewAriaKey: 'maps.previewJapanAria',
       },
       {
+        id: 'kyrgyzstan',
+        previewBaseMap: 'kyrgyzstan',
+        flagCode: 'kg',
+        nameKey: 'maps.kyrgyzstanName',
+        descriptionKey: 'maps.kyrgyzstanDescription',
+        actionKey: 'maps.openKyrgyzstan',
+        previewAriaKey: 'maps.previewKyrgyzstanAria',
+      },
+      {
         id: 'middle_east',
         previewBaseMap: 'middle_east',
         nameKey: 'maps.middleEastName',
         descriptionKey: 'maps.middleEastDescription',
         actionKey: 'maps.openMiddleEast',
         previewAriaKey: 'maps.previewMiddleEastAria',
+      },
+      {
+        id: 'north_korea',
+        previewBaseMap: 'north_korea',
+        flagCode: 'kp',
+        nameKey: 'maps.northKoreaName',
+        descriptionKey: 'maps.northKoreaDescription',
+        actionKey: 'maps.openNorthKorea',
+        previewAriaKey: 'maps.previewNorthKoreaAria',
+      },
+      {
+        id: 'pakistan',
+        previewBaseMap: 'pakistan',
+        flagCode: 'pk',
+        nameKey: 'maps.pakistanName',
+        descriptionKey: 'maps.pakistanDescription',
+        actionKey: 'maps.openPakistan',
+        previewAriaKey: 'maps.previewPakistanAria',
+      },
+      {
+        id: 'south_korea',
+        previewBaseMap: 'south_korea',
+        flagCode: 'kr',
+        nameKey: 'maps.southKoreaName',
+        descriptionKey: 'maps.southKoreaDescription',
+        actionKey: 'maps.openSouthKorea',
+        previewAriaKey: 'maps.previewSouthKoreaAria',
+      },
+      {
+        id: 'turkey',
+        previewBaseMap: 'turkey',
+        flagCode: 'tr',
+        nameKey: 'maps.turkeyName',
+        descriptionKey: 'maps.turkeyDescription',
+        actionKey: 'maps.openTurkey',
+        previewAriaKey: 'maps.previewTurkeyAria',
       },
     ],
   },
@@ -176,6 +262,15 @@ export const GALLERY_SECTIONS: readonly GallerySectionDefinition[] = [
         previewAriaKey: 'maps.previewFranceAria',
       },
       {
+        id: 'germany',
+        previewBaseMap: 'germany',
+        flagCode: 'de',
+        nameKey: 'maps.germanyName',
+        descriptionKey: 'maps.germanyDescription',
+        actionKey: 'maps.openGermany',
+        previewAriaKey: 'maps.previewGermanyAria',
+      },
+      {
         id: 'italy',
         previewBaseMap: 'italy',
         flagCode: 'it',
@@ -183,6 +278,15 @@ export const GALLERY_SECTIONS: readonly GallerySectionDefinition[] = [
         descriptionKey: 'maps.italyDescription',
         actionKey: 'maps.openItaly',
         previewAriaKey: 'maps.previewItalyAria',
+      },
+      {
+        id: 'norway',
+        previewBaseMap: 'norway',
+        flagCode: 'no',
+        nameKey: 'maps.norwayName',
+        descriptionKey: 'maps.norwayDescription',
+        actionKey: 'maps.openNorway',
+        previewAriaKey: 'maps.previewNorwayAria',
       },
       {
         id: 'russia',
@@ -203,6 +307,15 @@ export const GALLERY_SECTIONS: readonly GallerySectionDefinition[] = [
         previewAriaKey: 'maps.previewSpainAria',
       },
       {
+        id: 'sweden',
+        previewBaseMap: 'sweden',
+        flagCode: 'se',
+        nameKey: 'maps.swedenName',
+        descriptionKey: 'maps.swedenDescription',
+        actionKey: 'maps.openSweden',
+        previewAriaKey: 'maps.previewSwedenAria',
+      },
+      {
         id: 'uk',
         previewBaseMap: 'uk',
         flagCode: 'gb',
@@ -210,6 +323,15 @@ export const GALLERY_SECTIONS: readonly GallerySectionDefinition[] = [
         descriptionKey: 'maps.ukDescription',
         actionKey: 'maps.openUk',
         previewAriaKey: 'maps.previewUkAria',
+      },
+      {
+        id: 'ukraine',
+        previewBaseMap: 'ukraine',
+        flagCode: 'ua',
+        nameKey: 'maps.ukraineName',
+        descriptionKey: 'maps.ukraineDescription',
+        actionKey: 'maps.openUkraine',
+        previewAriaKey: 'maps.previewUkraineAria',
       },
     ],
   },
@@ -224,6 +346,15 @@ export const GALLERY_SECTIONS: readonly GallerySectionDefinition[] = [
         descriptionKey: 'maps.northAmericaDescription',
         actionKey: 'maps.openNorthAmerica',
         previewAriaKey: 'maps.previewNorthAmericaAria',
+      },
+      {
+        id: 'bahamas',
+        previewBaseMap: 'bahamas',
+        flagCode: 'bs',
+        nameKey: 'maps.bahamasName',
+        descriptionKey: 'maps.bahamasDescription',
+        actionKey: 'maps.openBahamas',
+        previewAriaKey: 'maps.previewBahamasAria',
       },
       {
         id: 'canada',
@@ -349,6 +480,15 @@ export const GALLERY_SECTIONS: readonly GallerySectionDefinition[] = [
         descriptionKey: 'maps.chileDescription',
         actionKey: 'maps.openChile',
         previewAriaKey: 'maps.previewChileAria',
+      },
+      {
+        id: 'colombia',
+        previewBaseMap: 'colombia',
+        flagCode: 'co',
+        nameKey: 'maps.colombiaName',
+        descriptionKey: 'maps.colombiaDescription',
+        actionKey: 'maps.openColombia',
+        previewAriaKey: 'maps.previewColombiaAria',
       },
     ],
   },

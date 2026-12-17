@@ -45,27 +45,41 @@ interface MapGalleryPageProps {
   onOpenUsStatesMap: () => void;
   onOpenUsCanadaMap: () => void;
   onOpenCanadaMap: () => void;
+  onOpenBahamasMap: () => void;
   onOpenBrazilMap: () => void;
   onOpenArgentinaMap: () => void;
   onOpenChileMap: () => void;
+  onOpenColombiaMap: () => void;
   onOpenChinaMap: () => void;
   onOpenAustraliaMap: () => void;
   onOpenUkMap: () => void;
+  onOpenUkraineMap: () => void;
   onOpenMexicoMap: () => void;
   onOpenIndiaMap: () => void;
+  onOpenIndonesiaMap: () => void;
   onOpenRussiaMap: () => void;
   onOpenFranceMap: () => void;
+  onOpenGermanyMap: () => void;
   onOpenItalyMap: () => void;
   onOpenJapanMap: () => void;
   onOpenSpainMap: () => void;
   onOpenSouthAfricaMap: () => void;
+  onOpenEgyptMap: () => void;
   onOpenEuropeMap: () => void;
   onOpenSouthAmericaMap: () => void;
   onOpenNorthAmericaMap: () => void;
   onOpenCaribbeanMap: () => void;
   onOpenAfricaMap: () => void;
   onOpenAsiaMap: () => void;
+  onOpenBangladeshMap: () => void;
   onOpenMiddleEastMap: () => void;
+  onOpenKyrgyzstanMap: () => void;
+  onOpenPakistanMap: () => void;
+  onOpenNorthKoreaMap: () => void;
+  onOpenTurkeyMap: () => void;
+  onOpenNorwayMap: () => void;
+  onOpenSwedenMap: () => void;
+  onOpenSouthKoreaMap: () => void;
   onOpenOceaniaMap: () => void;
   onOpenCounties: () => void;
   onOpenTerritories: () => void;
@@ -79,27 +93,41 @@ export function MapGalleryPage({
   onOpenUsStatesMap,
   onOpenUsCanadaMap,
   onOpenCanadaMap,
+  onOpenBahamasMap,
   onOpenBrazilMap,
   onOpenArgentinaMap,
   onOpenChileMap,
+  onOpenColombiaMap,
   onOpenChinaMap,
   onOpenAustraliaMap,
   onOpenUkMap,
+  onOpenUkraineMap,
   onOpenMexicoMap,
   onOpenIndiaMap,
+  onOpenIndonesiaMap,
   onOpenRussiaMap,
   onOpenFranceMap,
+  onOpenGermanyMap,
   onOpenItalyMap,
   onOpenJapanMap,
   onOpenSpainMap,
   onOpenSouthAfricaMap,
+  onOpenEgyptMap,
   onOpenEuropeMap,
   onOpenSouthAmericaMap,
   onOpenNorthAmericaMap,
   onOpenCaribbeanMap,
   onOpenAfricaMap,
   onOpenAsiaMap,
+  onOpenBangladeshMap,
   onOpenMiddleEastMap,
+  onOpenKyrgyzstanMap,
+  onOpenPakistanMap,
+  onOpenNorthKoreaMap,
+  onOpenTurkeyMap,
+  onOpenNorwayMap,
+  onOpenSwedenMap,
+  onOpenSouthKoreaMap,
   onOpenOceaniaMap,
   onOpenCounties,
   onOpenTerritories,
@@ -128,18 +156,31 @@ export function MapGalleryPage({
     world: onOpenWorldMap,
     africa: onOpenAfricaMap,
     south_africa: onOpenSouthAfricaMap,
+    egypt: onOpenEgyptMap,
     asia: onOpenAsiaMap,
+    bangladesh: onOpenBangladeshMap,
     china: onOpenChinaMap,
     india: onOpenIndiaMap,
+    indonesia: onOpenIndonesiaMap,
     japan: onOpenJapanMap,
     middle_east: onOpenMiddleEastMap,
+    kyrgyzstan: onOpenKyrgyzstanMap,
+    pakistan: onOpenPakistanMap,
+    north_korea: onOpenNorthKoreaMap,
+    turkey: onOpenTurkeyMap,
+    norway: onOpenNorwayMap,
+    sweden: onOpenSwedenMap,
+    south_korea: onOpenSouthKoreaMap,
     europe: onOpenEuropeMap,
     france: onOpenFranceMap,
+    germany: onOpenGermanyMap,
     italy: onOpenItalyMap,
     russia: onOpenRussiaMap,
     spain: onOpenSpainMap,
     uk: onOpenUkMap,
+    ukraine: onOpenUkraineMap,
     north_america: onOpenNorthAmericaMap,
+    bahamas: onOpenBahamasMap,
     canada: onOpenCanadaMap,
     caribbean: onOpenCaribbeanMap,
     mexico: onOpenMexicoMap,
@@ -153,6 +194,7 @@ export function MapGalleryPage({
     argentina: onOpenArgentinaMap,
     brazil: onOpenBrazilMap,
     chile: onOpenChileMap,
+    colombia: onOpenColombiaMap,
   };
 
   return (

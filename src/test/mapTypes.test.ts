@@ -365,6 +365,160 @@ describe('map type default documents', () => {
     expect(doc.display.legendPosition).toBe('bottom-right');
   });
 
+  it('creates a Bahamas default document with district labels', () => {
+    const doc = createDefaultMapDocument('bahamas');
+    expect(doc.baseMap).toBe('bahamas');
+    expect(doc.projection).toBe('naturalEarth1');
+    expect(doc.title).toBe('Untitled Bahamas Map');
+    expect(doc.subtitle).toBe('Click any district to color it');
+    expect(doc.display.showMicrostates).toBe(false);
+    expect(doc.display.showCountryNames).toBe(true);
+    expect(doc.display.legendPosition).toBe('bottom-right');
+  });
+
+  it('creates an Indonesia default document with province labels', () => {
+    const doc = createDefaultMapDocument('indonesia');
+    expect(doc.baseMap).toBe('indonesia');
+    expect(doc.projection).toBe('naturalEarth1');
+    expect(doc.title).toBe('Untitled Indonesia Map');
+    expect(doc.subtitle).toBe('Click any province to color it');
+    expect(doc.display.showMicrostates).toBe(false);
+    expect(doc.display.showCountryNames).toBe(true);
+    expect(doc.display.legendPosition).toBe('bottom-right');
+  });
+
+  it('creates a Bangladesh default document with division labels', () => {
+    const doc = createDefaultMapDocument('bangladesh');
+    expect(doc.baseMap).toBe('bangladesh');
+    expect(doc.projection).toBe('naturalEarth1');
+    expect(doc.title).toBe('Untitled Bangladesh Map');
+    expect(doc.subtitle).toBe('Click any division to color it');
+    expect(doc.display.showMicrostates).toBe(false);
+    expect(doc.display.showCountryNames).toBe(true);
+    expect(doc.display.legendPosition).toBe('bottom-right');
+  });
+
+  it('creates an Egypt default document with governorate labels', () => {
+    const doc = createDefaultMapDocument('egypt');
+    expect(doc.baseMap).toBe('egypt');
+    expect(doc.projection).toBe('naturalEarth1');
+    expect(doc.title).toBe('Untitled Egypt Map');
+    expect(doc.subtitle).toBe('Click any governorate to color it');
+    expect(doc.display.showMicrostates).toBe(false);
+    expect(doc.display.showCountryNames).toBe(true);
+    expect(doc.display.legendPosition).toBe('bottom-right');
+  });
+
+  it('creates a Colombia default document with department labels', () => {
+    const doc = createDefaultMapDocument('colombia');
+    expect(doc.baseMap).toBe('colombia');
+    expect(doc.projection).toBe('naturalEarth1');
+    expect(doc.title).toBe('Untitled Colombia Map');
+    expect(doc.subtitle).toBe('Click any department to color it');
+    expect(doc.display.showMicrostates).toBe(false);
+    expect(doc.display.showCountryNames).toBe(true);
+    expect(doc.display.legendPosition).toBe('bottom-right');
+  });
+
+  it('creates a Germany default document with state labels', () => {
+    const doc = createDefaultMapDocument('germany');
+    expect(doc.baseMap).toBe('germany');
+    expect(doc.projection).toBe('naturalEarth1');
+    expect(doc.title).toBe('Untitled Germany Map');
+    expect(doc.subtitle).toBe('Click any state to color it');
+    expect(doc.display.showMicrostates).toBe(false);
+    expect(doc.display.showCountryNames).toBe(true);
+    expect(doc.display.legendPosition).toBe('bottom-right');
+  });
+
+  it('creates a Ukraine default document with region labels', () => {
+    const doc = createDefaultMapDocument('ukraine');
+    expect(doc.baseMap).toBe('ukraine');
+    expect(doc.projection).toBe('naturalEarth1');
+    expect(doc.title).toBe('Untitled Ukraine Map');
+    expect(doc.subtitle).toBe('Click any region to color it');
+    expect(doc.display.showMicrostates).toBe(false);
+    expect(doc.display.showCountryNames).toBe(true);
+    expect(doc.display.legendPosition).toBe('bottom-right');
+  });
+
+  it('creates a Pakistan default document with region labels', () => {
+    const doc = createDefaultMapDocument('pakistan');
+    expect(doc.baseMap).toBe('pakistan');
+    expect(doc.projection).toBe('naturalEarth1');
+    expect(doc.title).toBe('Untitled Pakistan Map');
+    expect(doc.subtitle).toBe('Click any region to color it');
+    expect(doc.display.showMicrostates).toBe(false);
+    expect(doc.display.showCountryNames).toBe(true);
+    expect(doc.display.legendPosition).toBe('bottom-right');
+  });
+
+  it('creates a South Korea default document with region labels', () => {
+    const doc = createDefaultMapDocument('south_korea');
+    expect(doc.baseMap).toBe('south_korea');
+    expect(doc.projection).toBe('naturalEarth1');
+    expect(doc.title).toBe('Untitled South Korea Map');
+    expect(doc.subtitle).toBe('Click any region to color it');
+    expect(doc.display.showMicrostates).toBe(false);
+    expect(doc.display.showCountryNames).toBe(true);
+    expect(doc.display.legendPosition).toBe('bottom-right');
+  });
+
+  it('creates a Sweden default document with county labels', () => {
+    const doc = createDefaultMapDocument('sweden');
+    expect(doc.baseMap).toBe('sweden');
+    expect(doc.projection).toBe('naturalEarth1');
+    expect(doc.title).toBe('Untitled Sweden Map');
+    expect(doc.subtitle).toBe('Click any county to color it');
+    expect(doc.display.showMicrostates).toBe(false);
+    expect(doc.display.showCountryNames).toBe(true);
+    expect(doc.display.legendPosition).toBe('bottom-right');
+  });
+
+  it('creates a Norway default document with county labels', () => {
+    const doc = createDefaultMapDocument('norway');
+    expect(doc.baseMap).toBe('norway');
+    expect(doc.projection).toBe('naturalEarth1');
+    expect(doc.title).toBe('Untitled Norway Map');
+    expect(doc.subtitle).toBe('Click any county to color it');
+    expect(doc.display.showMicrostates).toBe(false);
+    expect(doc.display.showCountryNames).toBe(true);
+    expect(doc.display.legendPosition).toBe('bottom-right');
+  });
+
+  it('creates a Turkey default document with province labels', () => {
+    const doc = createDefaultMapDocument('turkey');
+    expect(doc.baseMap).toBe('turkey');
+    expect(doc.projection).toBe('naturalEarth1');
+    expect(doc.title).toBe('Untitled Turkey Map');
+    expect(doc.subtitle).toBe('Click any province to color it');
+    expect(doc.display.showMicrostates).toBe(false);
+    expect(doc.display.showCountryNames).toBe(true);
+    expect(doc.display.legendPosition).toBe('bottom-right');
+  });
+
+  it('creates a Kyrgyzstan default document with region labels', () => {
+    const doc = createDefaultMapDocument('kyrgyzstan');
+    expect(doc.baseMap).toBe('kyrgyzstan');
+    expect(doc.projection).toBe('naturalEarth1');
+    expect(doc.title).toBe('Untitled Kyrgyzstan Map');
+    expect(doc.subtitle).toBe('Click any region to color it');
+    expect(doc.display.showMicrostates).toBe(false);
+    expect(doc.display.showCountryNames).toBe(true);
+    expect(doc.display.legendPosition).toBe('bottom-right');
+  });
+
+  it('creates a North Korea default document with region labels', () => {
+    const doc = createDefaultMapDocument('north_korea');
+    expect(doc.baseMap).toBe('north_korea');
+    expect(doc.projection).toBe('naturalEarth1');
+    expect(doc.title).toBe('Untitled North Korea Map');
+    expect(doc.subtitle).toBe('Click any region to color it');
+    expect(doc.display.showMicrostates).toBe(false);
+    expect(doc.display.showCountryNames).toBe(true);
+    expect(doc.display.legendPosition).toBe('bottom-right');
+  });
+
   it('creates a Russia default document with region labels', () => {
     const doc = createDefaultMapDocument('russia');
     expect(doc.baseMap).toBe('russia');

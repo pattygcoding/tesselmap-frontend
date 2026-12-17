@@ -47,6 +47,20 @@ export function applyAiStreamEvent(
   const isSpain = editor.doc.baseMap === 'spain';
   const isFrance = editor.doc.baseMap === 'france';
   const isChile = editor.doc.baseMap === 'chile';
+  const isBahamas = editor.doc.baseMap === 'bahamas';
+  const isIndonesia = editor.doc.baseMap === 'indonesia';
+  const isBangladesh = editor.doc.baseMap === 'bangladesh';
+  const isEgypt = editor.doc.baseMap === 'egypt';
+  const isColombia = editor.doc.baseMap === 'colombia';
+  const isGermany = editor.doc.baseMap === 'germany';
+  const isUkraine = editor.doc.baseMap === 'ukraine';
+  const isPakistan = editor.doc.baseMap === 'pakistan';
+  const isSouthKorea = editor.doc.baseMap === 'south_korea';
+  const isNorthKorea = editor.doc.baseMap === 'north_korea';
+  const isKyrgyzstan = editor.doc.baseMap === 'kyrgyzstan';
+  const isTurkey = editor.doc.baseMap === 'turkey';
+  const isNorway = editor.doc.baseMap === 'norway';
+  const isSweden = editor.doc.baseMap === 'sweden';
   const isSouthAfrica = editor.doc.baseMap === 'south_africa';
   const isEurope = editor.doc.baseMap === 'europe';
   const isCountyMap = isCountyBaseMap(editor.doc.baseMap);
@@ -121,6 +135,34 @@ export function applyAiStreamEvent(
                                       ? 'ai.status.legendReadyFrance'
                                     : isChile
                                       ? 'ai.status.legendReadyChile'
+                                    : isBahamas
+                                      ? 'ai.status.legendReadyBahamas'
+                                    : isIndonesia
+                                      ? 'ai.status.legendReadyIndonesia'
+                                    : isBangladesh
+                                      ? 'ai.status.legendReadyBangladesh'
+                                    : isEgypt
+                                      ? 'ai.status.legendReadyEgypt'
+                                    : isColombia
+                                      ? 'ai.status.legendReadyColombia'
+                                    : isGermany
+                                      ? 'ai.status.legendReadyGermany'
+                                    : isUkraine
+                                      ? 'ai.status.legendReadyUkraine'
+                                    : isPakistan
+                                      ? 'ai.status.legendReadyPakistan'
+                                    : isSouthKorea
+                                      ? 'ai.status.legendReadySouthKorea'
+                                    : isNorthKorea
+                                      ? 'ai.status.legendReadyNorthKorea'
+                                    : isKyrgyzstan
+                                      ? 'ai.status.legendReadyKyrgyzstan'
+                                    : isTurkey
+                                      ? 'ai.status.legendReadyTurkey'
+                                    : isNorway
+                                      ? 'ai.status.legendReadyNorway'
+                                    : isSweden
+                                      ? 'ai.status.legendReadySweden'
                                     : isSouthAfrica
                                       ? 'ai.status.legendReadySouthAfrica'
                 : isEurope
@@ -206,6 +248,34 @@ export function applyAiStreamEvent(
                                       ? 'ai.status.populatedFrance'
                                     : isChile
                                       ? 'ai.status.populatedChile'
+                                    : isBahamas
+                                      ? 'ai.status.populatedBahamas'
+                                    : isIndonesia
+                                      ? 'ai.status.populatedIndonesia'
+                                    : isBangladesh
+                                      ? 'ai.status.populatedBangladesh'
+                                    : isEgypt
+                                      ? 'ai.status.populatedEgypt'
+                                    : isColombia
+                                      ? 'ai.status.populatedColombia'
+                                    : isGermany
+                                      ? 'ai.status.populatedGermany'
+                                    : isUkraine
+                                      ? 'ai.status.populatedUkraine'
+                                    : isPakistan
+                                      ? 'ai.status.populatedPakistan'
+                                    : isSouthKorea
+                                      ? 'ai.status.populatedSouthKorea'
+                                    : isNorthKorea
+                                      ? 'ai.status.populatedNorthKorea'
+                                    : isKyrgyzstan
+                                      ? 'ai.status.populatedKyrgyzstan'
+                                    : isTurkey
+                                      ? 'ai.status.populatedTurkey'
+                                    : isNorway
+                                      ? 'ai.status.populatedNorway'
+                                    : isSweden
+                                      ? 'ai.status.populatedSweden'
                                     : isSouthAfrica
                                       ? 'ai.status.populatedSouthAfrica'
                 : isEurope

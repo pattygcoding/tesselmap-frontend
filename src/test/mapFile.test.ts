@@ -10,7 +10,7 @@ import {
 
 describe('compact map file format', () => {
   it('omits every default for a fresh map and restores them on import', () => {
-    for (const baseMap of ['world', 'us_states', 'us_counties', 'us_canada', 'canada', 'brazil', 'argentina', 'china', 'australia', 'uk', 'mexico', 'india', 'russia', 'italy', 'japan', 'spain', 'france', 'chile', 'south_africa', 'europe', 'south_america', 'north_america', 'caribbean', 'africa', 'asia', 'middle_east', 'oceania'] as const) {
+    for (const baseMap of ['world', 'us_states', 'us_counties', 'us_canada', 'canada', 'brazil', 'argentina', 'china', 'australia', 'uk', 'mexico', 'india', 'russia', 'italy', 'japan', 'spain', 'france', 'chile', 'bahamas', 'bangladesh', 'indonesia', 'egypt', 'colombia', 'germany', 'ukraine', 'pakistan', 'north_korea', 'kyrgyzstan', 'turkey', 'norway', 'sweden', 'south_korea', 'south_africa', 'europe', 'south_america', 'north_america', 'caribbean', 'africa', 'asia', 'middle_east', 'oceania'] as const) {
       const doc = createDefaultMapDocument(baseMap);
 
       expect(serializeMapDocument(doc)).toEqual({ tm: 1, m: baseMap });
@@ -217,6 +217,20 @@ describe('compact map file format', () => {
     expect(parseMapFileJson('{"tm":1,"m":"spain"}').baseMap).toBe('spain');
     expect(parseMapFileJson('{"tm":1,"m":"france"}').baseMap).toBe('france');
     expect(parseMapFileJson('{"tm":1,"m":"chile"}').baseMap).toBe('chile');
+    expect(parseMapFileJson('{"tm":1,"m":"bahamas"}').baseMap).toBe('bahamas');
+    expect(parseMapFileJson('{"tm":1,"m":"bangladesh"}').baseMap).toBe('bangladesh');
+    expect(parseMapFileJson('{"tm":1,"m":"indonesia"}').baseMap).toBe('indonesia');
+    expect(parseMapFileJson('{"tm":1,"m":"egypt"}').baseMap).toBe('egypt');
+    expect(parseMapFileJson('{"tm":1,"m":"colombia"}').baseMap).toBe('colombia');
+    expect(parseMapFileJson('{"tm":1,"m":"germany"}').baseMap).toBe('germany');
+    expect(parseMapFileJson('{"tm":1,"m":"ukraine"}').baseMap).toBe('ukraine');
+    expect(parseMapFileJson('{"tm":1,"m":"pakistan"}').baseMap).toBe('pakistan');
+    expect(parseMapFileJson('{"tm":1,"m":"north_korea"}').baseMap).toBe('north_korea');
+    expect(parseMapFileJson('{"tm":1,"m":"kyrgyzstan"}').baseMap).toBe('kyrgyzstan');
+    expect(parseMapFileJson('{"tm":1,"m":"turkey"}').baseMap).toBe('turkey');
+    expect(parseMapFileJson('{"tm":1,"m":"norway"}').baseMap).toBe('norway');
+    expect(parseMapFileJson('{"tm":1,"m":"sweden"}').baseMap).toBe('sweden');
+    expect(parseMapFileJson('{"tm":1,"m":"south_korea"}').baseMap).toBe('south_korea');
     expect(parseMapFileJson('{"tm":1,"m":"south_africa"}').baseMap).toBe('south_africa');
     expect(parseMapFileJson('{"tm":1,"m":"middle_east"}').baseMap).toBe('middle_east');
     expect(parseMapFileJson('{"tm":1,"m":"europe"}').baseMap).toBe('europe');

@@ -24,6 +24,20 @@ export function AiLoadingOverlay() {
   const isSpain = baseMap === 'spain';
   const isFrance = baseMap === 'france';
   const isChile = baseMap === 'chile';
+  const isBahamas = baseMap === 'bahamas';
+  const isIndonesia = baseMap === 'indonesia';
+  const isBangladesh = baseMap === 'bangladesh';
+  const isEgypt = baseMap === 'egypt';
+  const isColombia = baseMap === 'colombia';
+  const isGermany = baseMap === 'germany';
+  const isUkraine = baseMap === 'ukraine';
+  const isPakistan = baseMap === 'pakistan';
+  const isSouthKorea = baseMap === 'south_korea';
+  const isNorthKorea = baseMap === 'north_korea';
+  const isKyrgyzstan = baseMap === 'kyrgyzstan';
+  const isTurkey = baseMap === 'turkey';
+  const isNorway = baseMap === 'norway';
+  const isSweden = baseMap === 'sweden';
   const isSouthAfrica = baseMap === 'south_africa';
   const isCounty = isCountyBaseMap(baseMap);
   const showUsTerritories = useMapEditorStore((state) => state.doc.display.showUsTerritories);
@@ -79,6 +93,34 @@ export function AiLoadingOverlay() {
                                 ? 'ai.loading.mapReadyFrance'
                               : isChile
                                 ? 'ai.loading.mapReadyChile'
+                              : isBahamas
+                                ? 'ai.loading.mapReadyBahamas'
+                              : isIndonesia
+                                ? 'ai.loading.mapReadyIndonesia'
+                              : isBangladesh
+                                ? 'ai.loading.mapReadyBangladesh'
+                              : isEgypt
+                                ? 'ai.loading.mapReadyEgypt'
+                              : isColombia
+                                ? 'ai.loading.mapReadyColombia'
+                              : isGermany
+                                ? 'ai.loading.mapReadyGermany'
+                              : isUkraine
+                                ? 'ai.loading.mapReadyUkraine'
+                              : isPakistan
+                                ? 'ai.loading.mapReadyPakistan'
+                              : isSouthKorea
+                                ? 'ai.loading.mapReadySouthKorea'
+                              : isNorthKorea
+                                ? 'ai.loading.mapReadyNorthKorea'
+                              : isKyrgyzstan
+                                ? 'ai.loading.mapReadyKyrgyzstan'
+                              : isTurkey
+                                ? 'ai.loading.mapReadyTurkey'
+                              : isNorway
+                                ? 'ai.loading.mapReadyNorway'
+                              : isSweden
+                                ? 'ai.loading.mapReadySweden'
                               : isSouthAfrica
                                 ? 'ai.loading.mapReadySouthAfrica'
           : 'ai.loading.mapReady';
@@ -116,6 +158,34 @@ export function AiLoadingOverlay() {
                                 ? 'ai.loading.readyDetailsFrance'
                               : isChile
                                 ? 'ai.loading.readyDetailsChile'
+                              : isBahamas
+                                ? 'ai.loading.readyDetailsBahamas'
+                              : isIndonesia
+                                ? 'ai.loading.readyDetailsIndonesia'
+                              : isBangladesh
+                                ? 'ai.loading.readyDetailsBangladesh'
+                              : isEgypt
+                                ? 'ai.loading.readyDetailsEgypt'
+                              : isColombia
+                                ? 'ai.loading.readyDetailsColombia'
+                              : isGermany
+                                ? 'ai.loading.readyDetailsGermany'
+                              : isUkraine
+                                ? 'ai.loading.readyDetailsUkraine'
+                              : isPakistan
+                                ? 'ai.loading.readyDetailsPakistan'
+                              : isSouthKorea
+                                ? 'ai.loading.readyDetailsSouthKorea'
+                              : isNorthKorea
+                                ? 'ai.loading.readyDetailsNorthKorea'
+                              : isKyrgyzstan
+                                ? 'ai.loading.readyDetailsKyrgyzstan'
+                              : isTurkey
+                                ? 'ai.loading.readyDetailsTurkey'
+                              : isNorway
+                                ? 'ai.loading.readyDetailsNorway'
+                              : isSweden
+                                ? 'ai.loading.readyDetailsSweden'
                               : isSouthAfrica
                                 ? 'ai.loading.readyDetailsSouthAfrica'
           : 'ai.loading.readyDetails';

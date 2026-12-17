@@ -40,6 +40,20 @@ import { INDIA_REGION_COUNT } from '@/geo/india';
 import { RUSSIA_REGION_COUNT } from '@/geo/russia';
 import { ITALY_REGION_COUNT } from '@/geo/italy';
 import { JAPAN_REGION_COUNT } from '@/geo/japan';
+import { BAHAMAS_REGION_COUNT } from '@/geo/bahamas';
+import { BANGLADESH_REGION_COUNT } from '@/geo/bangladesh';
+import { COLOMBIA_REGION_COUNT } from '@/geo/colombia';
+import { EGYPT_REGION_COUNT } from '@/geo/egypt';
+import { GERMANY_REGION_COUNT } from '@/geo/germany';
+import { KYRGYZSTAN_REGION_COUNT } from '@/geo/kyrgyzstan';
+import { NORWAY_REGION_COUNT } from '@/geo/norway';
+import { SWEDEN_REGION_COUNT } from '@/geo/sweden';
+import { TURKEY_REGION_COUNT } from '@/geo/turkey';
+import { NORTH_KOREA_REGION_COUNT } from '@/geo/northKorea';
+import { PAKISTAN_REGION_COUNT } from '@/geo/pakistan';
+import { SOUTH_KOREA_REGION_COUNT } from '@/geo/southKorea';
+import { UKRAINE_REGION_COUNT } from '@/geo/ukraine';
+import { INDONESIA_REGION_COUNT } from '@/geo/indonesia';
 import { CHILE_REGION_COUNT } from '@/geo/chile';
 import { FRANCE_REGION_COUNT } from '@/geo/france';
 import { SPAIN_REGION_COUNT } from '@/geo/spain';
@@ -289,6 +303,34 @@ export const useAiGenerationStore = create<AiGenerationState>((set, get) => ({
                                   ? FRANCE_REGION_COUNT
                                 : baseMap === 'chile'
                                   ? CHILE_REGION_COUNT
+                                : baseMap === 'bahamas'
+                                  ? BAHAMAS_REGION_COUNT
+                                : baseMap === 'indonesia'
+                                  ? INDONESIA_REGION_COUNT
+                                : baseMap === 'bangladesh'
+                                  ? BANGLADESH_REGION_COUNT
+                                : baseMap === 'egypt'
+                                  ? EGYPT_REGION_COUNT
+                                : baseMap === 'colombia'
+                                  ? COLOMBIA_REGION_COUNT
+                                : baseMap === 'germany'
+                                  ? GERMANY_REGION_COUNT
+                                : baseMap === 'ukraine'
+                                  ? UKRAINE_REGION_COUNT
+                                : baseMap === 'pakistan'
+                                  ? PAKISTAN_REGION_COUNT
+                                : baseMap === 'south_korea'
+                                  ? SOUTH_KOREA_REGION_COUNT
+                                : baseMap === 'north_korea'
+                                  ? NORTH_KOREA_REGION_COUNT
+                                : baseMap === 'kyrgyzstan'
+                                  ? KYRGYZSTAN_REGION_COUNT
+                                : baseMap === 'turkey'
+                                  ? TURKEY_REGION_COUNT
+                                : baseMap === 'norway'
+                                  ? NORWAY_REGION_COUNT
+                                : baseMap === 'sweden'
+                                  ? SWEDEN_REGION_COUNT
                                 : baseMap === 'south_africa'
                                   ? SOUTH_AFRICA_REGION_COUNT
             : baseMap === 'europe'

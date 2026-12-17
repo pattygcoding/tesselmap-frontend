@@ -146,6 +146,34 @@ export function EditorHeader({
                                   ? t('maps.franceName')
                                 : doc.baseMap === 'chile'
                                   ? t('maps.chileName')
+                                : doc.baseMap === 'bahamas'
+                                  ? t('maps.bahamasName')
+                                : doc.baseMap === 'indonesia'
+                                  ? t('maps.indonesiaName')
+                                : doc.baseMap === 'bangladesh'
+                                  ? t('maps.bangladeshName')
+                                : doc.baseMap === 'egypt'
+                                  ? t('maps.egyptName')
+                                : doc.baseMap === 'colombia'
+                                  ? t('maps.colombiaName')
+                                : doc.baseMap === 'germany'
+                                  ? t('maps.germanyName')
+                                : doc.baseMap === 'ukraine'
+                                  ? t('maps.ukraineName')
+                                : doc.baseMap === 'pakistan'
+                                  ? t('maps.pakistanName')
+                                : doc.baseMap === 'south_korea'
+                                  ? t('maps.southKoreaName')
+                                : doc.baseMap === 'north_korea'
+                                  ? t('maps.northKoreaName')
+                                : doc.baseMap === 'kyrgyzstan'
+                                  ? t('maps.kyrgyzstanName')
+                                : doc.baseMap === 'turkey'
+                                  ? t('maps.turkeyName')
+                                : doc.baseMap === 'norway'
+                                  ? t('maps.norwayName')
+                                : doc.baseMap === 'sweden'
+                                  ? t('maps.swedenName')
                                 : doc.baseMap === 'south_africa'
                                   ? t('maps.southAfricaName')
             : doc.baseMap === 'europe'

@@ -105,3 +105,55 @@ function rewindGeometry(geometry) {
   }
   return geometry;
 }
+
+const naturalEarth = await download(
+  NE_ADMIN1_10M,
+  'ne_10m_admin_1_states_provinces.geojson',
+);
+const source = naturalEarth.features.filter((entry) => entry.properties?.adm0_a3 === 'BHS');
+
+const byCode = new Map();
+for (const entry of source) {
+  const rawCode = entry.properties?.iso_3166_2;
+  const code = NE_CODE_OVERRIDES[rawCode] ?? rawCode;
+  if (!code || !REGIONS[code]) {
+    throw new Error(`Unmapped Bahamian district "${rawCode}" (${entry.properties?.name}).`);
+  }
+  if (byCode.has(code)) {
+    throw new Error(`Duplicate Bahamian district code ${code}.`);
+  }
+  byCode.set(code, entry);
+}
+
+const features = [];
+for (const [code, name] of Object.entries(REGIONS)) {
+  const entry = byCode.get(code);
+  if (!entry) throw new Error(`Missing geometry for ${code} (${name}).`);
+  features.push({
+    type: 'Feature',
+    id: code,
+    properties: { iso3: code, name, parentIso3: 'BHS' },
+    geometry: rewindGeometry(entry.geometry),
+  });
+}
+
+if (features.length !== 30) {
+  throw new Error(`Expected 30 Bahamian districts, built ${features.length}.`);
+}
+
+const topo = topology({ regions: { type: 'FeatureCollection', features } }, 10000);
+const output = {
+  type: 'Topology',
+  transform: topo.transform,
+  arcs: topo.arcs,
+  objects: {
+    regions: topo.objects.regions,
+  },
+};
+
+fs.writeFileSync(outputPath, JSON.stringify(output));
+const sizeKb = (fs.statSync(outputPath).size / 1024).toFixed(1);
+console.log(
+  `Wrote ${features.length} Bahamian districts to ` +
+    `${path.relative(rootDir, outputPath)} (${sizeKb} KB)`,
+);

@@ -31,6 +31,20 @@ import { INDIA_REGION_COUNT } from '@/geo/india';
 import { RUSSIA_REGION_COUNT } from '@/geo/russia';
 import { ITALY_REGION_COUNT } from '@/geo/italy';
 import { JAPAN_REGION_COUNT } from '@/geo/japan';
+import { BAHAMAS_REGION_COUNT } from '@/geo/bahamas';
+import { BANGLADESH_REGION_COUNT } from '@/geo/bangladesh';
+import { COLOMBIA_REGION_COUNT } from '@/geo/colombia';
+import { EGYPT_REGION_COUNT } from '@/geo/egypt';
+import { GERMANY_REGION_COUNT } from '@/geo/germany';
+import { KYRGYZSTAN_REGION_COUNT } from '@/geo/kyrgyzstan';
+import { NORWAY_REGION_COUNT } from '@/geo/norway';
+import { SWEDEN_REGION_COUNT } from '@/geo/sweden';
+import { TURKEY_REGION_COUNT } from '@/geo/turkey';
+import { NORTH_KOREA_REGION_COUNT } from '@/geo/northKorea';
+import { PAKISTAN_REGION_COUNT } from '@/geo/pakistan';
+import { SOUTH_KOREA_REGION_COUNT } from '@/geo/southKorea';
+import { UKRAINE_REGION_COUNT } from '@/geo/ukraine';
+import { INDONESIA_REGION_COUNT } from '@/geo/indonesia';
 import { CHILE_REGION_COUNT } from '@/geo/chile';
 import { FRANCE_REGION_COUNT } from '@/geo/france';
 import { SPAIN_REGION_COUNT } from '@/geo/spain';
@@ -115,6 +129,34 @@ export function AiPromptForm() {
                                   ? FRANCE_REGION_COUNT
                                 : baseMap === 'chile'
                                   ? CHILE_REGION_COUNT
+                                : baseMap === 'bahamas'
+                                  ? BAHAMAS_REGION_COUNT
+                                : baseMap === 'indonesia'
+                                  ? INDONESIA_REGION_COUNT
+                                : baseMap === 'bangladesh'
+                                  ? BANGLADESH_REGION_COUNT
+                                : baseMap === 'egypt'
+                                  ? EGYPT_REGION_COUNT
+                                : baseMap === 'colombia'
+                                  ? COLOMBIA_REGION_COUNT
+                                : baseMap === 'germany'
+                                  ? GERMANY_REGION_COUNT
+                                : baseMap === 'ukraine'
+                                  ? UKRAINE_REGION_COUNT
+                                : baseMap === 'pakistan'
+                                  ? PAKISTAN_REGION_COUNT
+                                : baseMap === 'south_korea'
+                                  ? SOUTH_KOREA_REGION_COUNT
+                                : baseMap === 'north_korea'
+                                  ? NORTH_KOREA_REGION_COUNT
+                                : baseMap === 'kyrgyzstan'
+                                  ? KYRGYZSTAN_REGION_COUNT
+                                : baseMap === 'turkey'
+                                  ? TURKEY_REGION_COUNT
+                                : baseMap === 'norway'
+                                  ? NORWAY_REGION_COUNT
+                                : baseMap === 'sweden'
+                                  ? SWEDEN_REGION_COUNT
                                 : baseMap === 'south_africa'
                                   ? SOUTH_AFRICA_REGION_COUNT
           : baseMap === 'europe'
@@ -339,6 +381,62 @@ export function AiPromptForm() {
             <div className="flex items-center border border-ink-700 bg-ink-900 px-2 py-1 text-[11px] text-warm-400">
               {t('ai.form.scopeChile', { count: regionCount })}
             </div>
+          ) : baseMap === 'bahamas' ? (
+            <div className="flex items-center border border-ink-700 bg-ink-900 px-2 py-1 text-[11px] text-warm-400">
+              {t('ai.form.scopeBahamas', { count: regionCount })}
+            </div>
+          ) : baseMap === 'indonesia' ? (
+            <div className="flex items-center border border-ink-700 bg-ink-900 px-2 py-1 text-[11px] text-warm-400">
+              {t('ai.form.scopeIndonesia', { count: regionCount })}
+            </div>
+          ) : baseMap === 'bangladesh' ? (
+            <div className="flex items-center border border-ink-700 bg-ink-900 px-2 py-1 text-[11px] text-warm-400">
+              {t('ai.form.scopeBangladesh', { count: regionCount })}
+            </div>
+          ) : baseMap === 'egypt' ? (
+            <div className="flex items-center border border-ink-700 bg-ink-900 px-2 py-1 text-[11px] text-warm-400">
+              {t('ai.form.scopeEgypt', { count: regionCount })}
+            </div>
+          ) : baseMap === 'colombia' ? (
+            <div className="flex items-center border border-ink-700 bg-ink-900 px-2 py-1 text-[11px] text-warm-400">
+              {t('ai.form.scopeColombia', { count: regionCount })}
+            </div>
+          ) : baseMap === 'germany' ? (
+            <div className="flex items-center border border-ink-700 bg-ink-900 px-2 py-1 text-[11px] text-warm-400">
+              {t('ai.form.scopeGermany', { count: regionCount })}
+            </div>
+          ) : baseMap === 'ukraine' ? (
+            <div className="flex items-center border border-ink-700 bg-ink-900 px-2 py-1 text-[11px] text-warm-400">
+              {t('ai.form.scopeUkraine', { count: regionCount })}
+            </div>
+          ) : baseMap === 'pakistan' ? (
+            <div className="flex items-center border border-ink-700 bg-ink-900 px-2 py-1 text-[11px] text-warm-400">
+              {t('ai.form.scopePakistan', { count: regionCount })}
+            </div>
+          ) : baseMap === 'south_korea' ? (
+            <div className="flex items-center border border-ink-700 bg-ink-900 px-2 py-1 text-[11px] text-warm-400">
+              {t('ai.form.scopeSouthKorea', { count: regionCount })}
+            </div>
+          ) : baseMap === 'north_korea' ? (
+            <div className="flex items-center border border-ink-700 bg-ink-900 px-2 py-1 text-[11px] text-warm-400">
+              {t('ai.form.scopeNorthKorea', { count: regionCount })}
+            </div>
+          ) : baseMap === 'kyrgyzstan' ? (
+            <div className="flex items-center border border-ink-700 bg-ink-900 px-2 py-1 text-[11px] text-warm-400">
+              {t('ai.form.scopeKyrgyzstan', { count: regionCount })}
+            </div>
+          ) : baseMap === 'turkey' ? (
+            <div className="flex items-center border border-ink-700 bg-ink-900 px-2 py-1 text-[11px] text-warm-400">
+              {t('ai.form.scopeTurkey', { count: regionCount })}
+            </div>
+          ) : baseMap === 'norway' ? (
+            <div className="flex items-center border border-ink-700 bg-ink-900 px-2 py-1 text-[11px] text-warm-400">
+              {t('ai.form.scopeNorway', { count: regionCount })}
+            </div>
+          ) : baseMap === 'sweden' ? (
+            <div className="flex items-center border border-ink-700 bg-ink-900 px-2 py-1 text-[11px] text-warm-400">
+              {t('ai.form.scopeSweden', { count: regionCount })}
+            </div>
           ) : baseMap === 'south_africa' ? (
             <div className="flex items-center border border-ink-700 bg-ink-900 px-2 py-1 text-[11px] text-warm-400">
               {t('ai.form.scopeSouthAfrica', { count: regionCount })}
@@ -516,6 +614,34 @@ export function AiPromptForm() {
                                               ? t('ai.form.generateFrance')
                                             : baseMap === 'chile'
                                               ? t('ai.form.generateChile')
+                                            : baseMap === 'bahamas'
+                                              ? t('ai.form.generateBahamas')
+                                            : baseMap === 'indonesia'
+                                              ? t('ai.form.generateIndonesia')
+                                            : baseMap === 'bangladesh'
+                                              ? t('ai.form.generateBangladesh')
+                                            : baseMap === 'egypt'
+                                              ? t('ai.form.generateEgypt')
+                                            : baseMap === 'colombia'
+                                              ? t('ai.form.generateColombia')
+                                            : baseMap === 'germany'
+                                              ? t('ai.form.generateGermany')
+                                            : baseMap === 'ukraine'
+                                              ? t('ai.form.generateUkraine')
+                                            : baseMap === 'pakistan'
+                                              ? t('ai.form.generatePakistan')
+                                            : baseMap === 'south_korea'
+                                              ? t('ai.form.generateSouthKorea')
+                                            : baseMap === 'north_korea'
+                                              ? t('ai.form.generateNorthKorea')
+                                            : baseMap === 'kyrgyzstan'
+                                              ? t('ai.form.generateKyrgyzstan')
+                                            : baseMap === 'turkey'
+                                              ? t('ai.form.generateTurkey')
+                                            : baseMap === 'norway'
+                                              ? t('ai.form.generateNorway')
+                                            : baseMap === 'sweden'
+                                              ? t('ai.form.generateSweden')
                                             : baseMap === 'south_africa'
                                               ? t('ai.form.generateSouthAfrica')
                         : baseMap === 'europe'
