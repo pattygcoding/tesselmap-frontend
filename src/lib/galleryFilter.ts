@@ -6,7 +6,7 @@ import {
   type GallerySectionId,
 } from './gallerySections';
 
-export type GalleryTypeFilter = 'all' | 'country' | 'regional';
+export type GalleryTypeFilter = 'all' | 'country' | 'regional' | 'historical';
 
 export interface GalleryFilterState {
   query: string;
@@ -30,6 +30,11 @@ export function isCountryGalleryCard(card: GalleryCardDefinition): boolean {
   return Boolean(card.flagCode);
 }
 
+/** Historical maps (the US history map today) form their own filter category. */
+export function isHistoricalGalleryCard(card: GalleryCardDefinition): boolean {
+  return card.historical === true;
+}
+
 /**
  * Filters the gallery cards by search text, region section, and map type while keeping the
  * MapChart section order. Search matches the displayed name, description, section title, card
@@ -50,8 +55,10 @@ export function filterGallerySections(
 
     const sectionTitle = translate(section.titleKey);
     const cards = section.cards.filter((card) => {
-      if (state.type === 'country' && !isCountryGalleryCard(card)) return false;
-      if (state.type === 'regional' && isCountryGalleryCard(card)) return false;
+      const historical = isHistoricalGalleryCard(card);
+      if (state.type === 'country' && (!isCountryGalleryCard(card) || historical)) return false;
+      if (state.type === 'regional' && (isCountryGalleryCard(card) || historical)) return false;
+      if (state.type === 'historical' && !historical) return false;
       if (!query) return true;
       const haystack = [
         translate(card.nameKey),

@@ -1,4 +1,9 @@
-import type { BaseMapId, CanonicalMapDocument, LegendCategory } from '@/lib/contract/mapContract';
+import type {
+  BaseMapId,
+  CanonicalMapDocument,
+  LegendCategory,
+  UsHistoryEraId,
+} from '@/lib/contract/mapContract';
 import { t, type MessageKey } from '@/i18n';
 import { getApiBaseUrl } from '@/lib/apiBase';
 
@@ -142,6 +147,8 @@ export async function streamAiMapGeneration(params: {
   prompt: string;
   idToken: string;
   baseMap: BaseMapId;
+  /** US history map only: which era's states the run populates. */
+  usHistoryEra?: UsHistoryEraId | null;
   scope: CoverageScope;
   includeUsStates: boolean;
   includeUsTerritories: boolean;
@@ -162,6 +169,7 @@ export async function streamAiMapGeneration(params: {
     body: JSON.stringify({
       prompt: params.prompt,
       baseMap: params.baseMap,
+      ...(params.usHistoryEra ? { usHistoryEra: params.usHistoryEra } : {}),
       scope: params.scope,
       includeUsStates: params.includeUsStates,
       includeUsTerritories: params.includeUsTerritories,

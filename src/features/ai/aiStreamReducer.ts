@@ -32,7 +32,9 @@ export function applyAiStreamEvent(
   const mode = get().displayMode;
   const editor = useMapEditorStore.getState();
   const isUsStates = editor.doc.baseMap === 'us_states';
+  const isUsHistory = editor.doc.baseMap === 'us_history';
   const isUsTerritories = isUsStates && editor.doc.display.showUsTerritories;
+  const isUsHistoryTerritories = isUsHistory && editor.doc.display.showUsTerritories;
   const isCanada = editor.doc.baseMap === 'canada';
   const isBrazil = editor.doc.baseMap === 'brazil';
   const isArgentina = editor.doc.baseMap === 'argentina';
@@ -61,6 +63,9 @@ export function applyAiStreamEvent(
   const isTurkey = editor.doc.baseMap === 'turkey';
   const isNorway = editor.doc.baseMap === 'norway';
   const isSweden = editor.doc.baseMap === 'sweden';
+  const isNetherlands = editor.doc.baseMap === 'netherlands';
+  const isNewZealand = editor.doc.baseMap === 'new_zealand';
+  const isPoland = editor.doc.baseMap === 'poland';
   const isSouthAfrica = editor.doc.baseMap === 'south_africa';
   const isEurope = editor.doc.baseMap === 'europe';
   const isCountyMap = isCountyBaseMap(editor.doc.baseMap);
@@ -103,6 +108,10 @@ export function applyAiStreamEvent(
         statusMessage: t(
           isCountyMap
             ? 'ai.status.legendReadyCounties'
+            : isUsHistory
+              ? isUsHistoryTerritories
+                ? 'ai.status.legendReadyUsTerritories'
+                : 'ai.status.legendReadyUsHistory'
             : isUsStates
               ? isUsTerritories
                 ? 'ai.status.legendReadyUsTerritories'
@@ -163,6 +172,12 @@ export function applyAiStreamEvent(
                                       ? 'ai.status.legendReadyNorway'
                                     : isSweden
                                       ? 'ai.status.legendReadySweden'
+                                    : isNetherlands
+                                      ? 'ai.status.legendReadyNetherlands'
+                                    : isNewZealand
+                                      ? 'ai.status.legendReadyNewZealand'
+                                    : isPoland
+                                      ? 'ai.status.legendReadyPoland'
                                     : isSouthAfrica
                                       ? 'ai.status.legendReadySouthAfrica'
                 : isEurope
@@ -216,6 +231,10 @@ export function applyAiStreamEvent(
         statusMessage: t(
           isCountyMap
             ? 'ai.status.populatedCounties'
+            : isUsHistory
+              ? isUsHistoryTerritories
+                ? 'ai.status.populatedUsTerritories'
+                : 'ai.status.populatedUsHistory'
             : isUsStates
               ? isUsTerritories
                 ? 'ai.status.populatedUsTerritories'
@@ -276,6 +295,12 @@ export function applyAiStreamEvent(
                                       ? 'ai.status.populatedNorway'
                                     : isSweden
                                       ? 'ai.status.populatedSweden'
+                                    : isNetherlands
+                                      ? 'ai.status.populatedNetherlands'
+                                    : isNewZealand
+                                      ? 'ai.status.populatedNewZealand'
+                                    : isPoland
+                                      ? 'ai.status.populatedPoland'
                                     : isSouthAfrica
                                       ? 'ai.status.populatedSouthAfrica'
                 : isEurope

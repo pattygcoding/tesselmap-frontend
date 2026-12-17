@@ -23,7 +23,9 @@ export type GalleryCardId =
   | 'france'
   | 'germany'
   | 'italy'
+  | 'netherlands'
   | 'norway'
+  | 'poland'
   | 'russia'
   | 'spain'
   | 'sweden'
@@ -35,11 +37,13 @@ export type GalleryCardId =
   | 'caribbean'
   | 'mexico'
   | 'us_states'
+  | 'us_history'
   | 'us_canada'
   | 'us_counties'
   | 'us_territories'
   | 'oceania'
   | 'australia'
+  | 'new_zealand'
   | 'south_america'
   | 'argentina'
   | 'brazil'
@@ -53,6 +57,8 @@ export interface GalleryCardDefinition {
   nameKey: MessageKey;
   /** ISO 3166-1 alpha-2 flag for single-country maps; omit for regional/global maps. */
   flagCode?: string;
+  /** Part of the gallery's Historical maps filter category. */
+  historical?: boolean;
   descriptionKey: MessageKey;
   actionKey: MessageKey;
   previewAriaKey: MessageKey;
@@ -280,6 +286,15 @@ export const GALLERY_SECTIONS: readonly GallerySectionDefinition[] = [
         previewAriaKey: 'maps.previewItalyAria',
       },
       {
+        id: 'netherlands',
+        previewBaseMap: 'netherlands',
+        flagCode: 'nl',
+        nameKey: 'maps.netherlandsName',
+        descriptionKey: 'maps.netherlandsDescription',
+        actionKey: 'maps.openNetherlands',
+        previewAriaKey: 'maps.previewNetherlandsAria',
+      },
+      {
         id: 'norway',
         previewBaseMap: 'norway',
         flagCode: 'no',
@@ -287,6 +302,15 @@ export const GALLERY_SECTIONS: readonly GallerySectionDefinition[] = [
         descriptionKey: 'maps.norwayDescription',
         actionKey: 'maps.openNorway',
         previewAriaKey: 'maps.previewNorwayAria',
+      },
+      {
+        id: 'poland',
+        previewBaseMap: 'poland',
+        flagCode: 'pl',
+        nameKey: 'maps.polandName',
+        descriptionKey: 'maps.polandDescription',
+        actionKey: 'maps.openPoland',
+        previewAriaKey: 'maps.previewPolandAria',
       },
       {
         id: 'russia',
@@ -392,6 +416,16 @@ export const GALLERY_SECTIONS: readonly GallerySectionDefinition[] = [
         previewAriaKey: 'maps.previewUsAria',
       },
       {
+        id: 'us_history',
+        previewBaseMap: 'us_history',
+        flagCode: 'us',
+        historical: true,
+        nameKey: 'maps.usHistoryName',
+        descriptionKey: 'maps.usHistoryDescription',
+        actionKey: 'maps.openUsHistory',
+        previewAriaKey: 'maps.previewUsHistoryAria',
+      },
+      {
         id: 'us_canada',
         previewBaseMap: 'us_canada',
         nameKey: 'maps.usCanadaName',
@@ -439,6 +473,15 @@ export const GALLERY_SECTIONS: readonly GallerySectionDefinition[] = [
         descriptionKey: 'maps.australiaDescription',
         actionKey: 'maps.openAustralia',
         previewAriaKey: 'maps.previewAustraliaAria',
+      },
+      {
+        id: 'new_zealand',
+        previewBaseMap: 'new_zealand',
+        flagCode: 'nz',
+        nameKey: 'maps.newZealandName',
+        descriptionKey: 'maps.newZealandDescription',
+        actionKey: 'maps.openNewZealand',
+        previewAriaKey: 'maps.previewNewZealandAria',
       },
     ],
   },

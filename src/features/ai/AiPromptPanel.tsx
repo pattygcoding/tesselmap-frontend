@@ -5,6 +5,7 @@ import { useMapEditorStore } from '@/features/editor/store/useMapEditorStore';
 import { AiPromptForm } from './AiPromptForm';
 import { AiCountryChecklist } from './AiCountryChecklist';
 import { isCountyBaseMap } from '@/geo/usCounties';
+import { DEFAULT_US_HISTORY_ERA, usHistoryTerritoriesForEra } from '@/geo/usHistory';
 import { t } from '@/i18n';
 
 interface AiPromptPanelProps {
@@ -25,6 +26,8 @@ export function AiPromptPanel({ onSelectCountry }: AiPromptPanelProps) {
   const refreshBackendStatus = useAiGenerationStore((s) => s.refreshBackendStatus);
   const baseMap = useMapEditorStore((s) => s.doc.baseMap);
   const showUsTerritories = useMapEditorStore((s) => s.doc.display.showUsTerritories);
+  const usHistoryEra = useMapEditorStore((s) => s.doc.usHistoryEra ?? DEFAULT_US_HISTORY_ERA);
+  const hasHistoryTerritories = usHistoryTerritoriesForEra(usHistoryEra).length > 0;
 
   useEffect(() => {
     void refreshBackendStatus();
@@ -89,8 +92,11 @@ export function AiPromptPanel({ onSelectCountry }: AiPromptPanelProps) {
         items={checklist}
         completed={completed}
         total={total}
-        isUsStates={baseMap === 'us_states'}
-        hasUsTerritories={baseMap === 'us_states' && showUsTerritories}
+        isUsStates={baseMap === 'us_states' || baseMap === 'us_history'}
+        hasUsTerritories={
+          (baseMap === 'us_states' && showUsTerritories) ||
+          (baseMap === 'us_history' && showUsTerritories && hasHistoryTerritories)
+        }
         isEurope={baseMap === 'europe'}
         isCounty={isCountyBaseMap(baseMap)}
         onSelectCountry={onSelectCountry}

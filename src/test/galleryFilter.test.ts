@@ -6,8 +6,8 @@ const ALL = filterGallerySections({ query: '', section: 'all', type: 'all' }, t)
 
 describe('map gallery filters', () => {
   it('lists every gallery card grouped by section by default', () => {
-    expect(ALL.totalCount).toBe(42);
-    expect(ALL.visibleCount).toBe(42);
+    expect(ALL.totalCount).toBe(46);
+    expect(ALL.visibleCount).toBe(46);
     expect(ALL.sections.map((entry) => entry.section.id)).toEqual([
       'world',
       'africa',
@@ -48,7 +48,7 @@ describe('map gallery filters', () => {
       'turkey',
     ]);
     expect(asia.visibleCount).toBe(12);
-    expect(asia.totalCount).toBe(42);
+    expect(asia.totalCount).toBe(46);
   });
 
   it('lists the North America section with the Bahamas first among the country maps', () => {
@@ -64,11 +64,12 @@ describe('map gallery filters', () => {
       'caribbean',
       'mexico',
       'us_states',
+      'us_history',
       'us_canada',
       'us_counties',
       'us_territories',
     ]);
-    expect(northAmerica.visibleCount).toBe(9);
+    expect(northAmerica.visibleCount).toBe(10);
   });
 
   it('lists the South America section in alphabetical country order', () => {
@@ -95,28 +96,40 @@ describe('map gallery filters', () => {
       'france',
       'germany',
       'italy',
+      'netherlands',
       'norway',
+      'poland',
       'russia',
       'spain',
       'sweden',
       'uk',
       'ukraine',
     ]);
-    expect(europe.visibleCount).toBe(10);
+    expect(europe.visibleCount).toBe(12);
   });
 
-  it('filters by map type: country maps vs regional and world maps', () => {
+  it('filters by map type: country, regional, and historical maps', () => {
     const countries = filterGallerySections({ query: '', section: 'all', type: 'country' }, t);
     const regional = filterGallerySections({ query: '', section: 'all', type: 'regional' }, t);
-    expect(countries.visibleCount).toBe(32);
+    const historical = filterGallerySections({ query: '', section: 'all', type: 'historical' }, t);
+    expect(countries.visibleCount).toBe(35);
     expect(regional.visibleCount).toBe(10);
-    expect(countries.visibleCount + regional.visibleCount).toBe(ALL.totalCount);
+    expect(historical.visibleCount).toBe(1);
+    expect(countries.visibleCount + regional.visibleCount + historical.visibleCount).toBe(
+      ALL.totalCount,
+    );
     expect(countries.sections.flatMap((entry) => entry.cards).every((card) => card.flagCode)).toBe(
       true,
     );
     expect(
       regional.sections.flatMap((entry) => entry.cards).every((card) => !card.flagCode),
     ).toBe(true);
+    // The Historical maps category holds the US history map, in its North America section.
+    expect(historical.sections.map((entry) => entry.section.id)).toEqual(['north_america']);
+    expect(historical.sections[0].cards.map((card) => card.id)).toEqual(['us_history']);
+    expect(historical.sections[0].cards.every((card) => card.historical === true)).toBe(true);
+    // The history map keeps its US flag but is no longer counted as a country map.
+    expect(historical.sections[0].cards[0].flagCode).toBe('us');
   });
 
   it('searches names and descriptions case-insensitively and reports no matches', () => {
@@ -129,7 +142,7 @@ describe('map gallery filters', () => {
     const none = filterGallerySections({ query: 'atlantis', section: 'all', type: 'all' }, t);
     expect(none.sections).toEqual([]);
     expect(none.visibleCount).toBe(0);
-    expect(none.totalCount).toBe(42);
+    expect(none.totalCount).toBe(46);
   });
 
   it('combines search, region, and type filters', () => {

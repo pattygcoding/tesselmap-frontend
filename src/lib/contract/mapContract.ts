@@ -1,6 +1,7 @@
 export type BaseMapId =
   | 'world'
   | 'us_states'
+  | 'us_history'
   | 'us_counties'
   | 'us_canada'
   | 'canada'
@@ -30,7 +31,10 @@ export type BaseMapId =
   | 'south_korea'
   | 'turkey'
   | 'norway'
+  | 'netherlands'
   | 'sweden'
+  | 'new_zealand'
+  | 'poland'
   | 'south_africa'
   | 'europe'
   | 'south_america'
@@ -98,6 +102,25 @@ export type BaseMapId =
 
 export type ProjectionId = 'naturalEarth1' | 'equalEarth' | 'mercator' | 'albersUsa';
 
+/**
+ * Eras of the US history map. Each era shows the states admitted to the Union by the end
+ * of its year span (the thirteen original states count from 1776).
+ */
+export type UsHistoryEraId =
+  | '1776-1783'
+  | '1783-1803'
+  | '1803-1818'
+  | '1818-1845'
+  | '1845-1848'
+  | '1848-1853'
+  | '1853-1861'
+  | '1861-1865'
+  | '1865-1867'
+  | '1867-1889'
+  | '1889-1912'
+  | '1912-1959'
+  | '1959-present';
+
 export type LegendPosition =
   | 'bottom-left'
   | 'bottom-right'
@@ -136,7 +159,11 @@ export interface MapDisplaySettings {
   showUkNations: boolean;
   /** Draw Australia's 6 states and 2 mainland territories instead of the country shape. */
   showAustraliaStates: boolean;
-  /** Draw the five inhabited US territories as inset boxes below the 50 states. */
+  /**
+   * Draw the map type's US territory regions: the five inhabited territories as inset
+   * boxes on the US states map, or the territories that existed in the selected era on the
+   * US history map.
+   */
   showUsTerritories: boolean;
   legendPosition: LegendPosition;
 }
@@ -167,6 +194,8 @@ export interface CanonicalMapDocument {
   legend: LegendCategory[];
   regions: Record<string, RegionAssignment>;
   aiMetadata?: AiMapMetadata | null;
+  /** US history map only: the era whose states are drawn and populated. */
+  usHistoryEra?: UsHistoryEraId | null;
 }
 
 export interface MicrostateSpec {

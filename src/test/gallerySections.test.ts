@@ -47,7 +47,9 @@ const EXPECTED_CARDS: GalleryCardId[] = [
   'france',
   'germany',
   'italy',
+  'netherlands',
   'norway',
+  'poland',
   'russia',
   'spain',
   'sweden',
@@ -59,11 +61,13 @@ const EXPECTED_CARDS: GalleryCardId[] = [
   'caribbean',
   'mexico',
   'us_states',
+  'us_history',
   'us_canada',
   'us_counties',
   'us_territories',
   'oceania',
   'australia',
+  'new_zealand',
   'south_america',
   'argentina',
   'brazil',
@@ -87,6 +91,7 @@ describe('map gallery sections', () => {
       GALLERY_SECTIONS.find((section) => section.cards.some((card) => card.id === id))?.id ??
       null;
     expect(sectionOf('us_counties')).toBe('north_america');
+    expect(sectionOf('us_history')).toBe('north_america');
     expect(sectionOf('us_territories')).toBe('north_america');
     expect(sectionOf('middle_east')).toBe('asia');
     expect(sectionOf('indonesia')).toBe('asia');
@@ -95,6 +100,8 @@ describe('map gallery sections', () => {
     expect(sectionOf('turkey')).toBe('asia');
     expect(sectionOf('norway')).toBe('europe');
     expect(sectionOf('sweden')).toBe('europe');
+    expect(sectionOf('netherlands')).toBe('europe');
+    expect(sectionOf('poland')).toBe('europe');
     expect(sectionOf('north_korea')).toBe('asia');
     expect(sectionOf('south_korea')).toBe('asia');
     expect(sectionOf('bangladesh')).toBe('asia');
@@ -109,6 +116,7 @@ describe('map gallery sections', () => {
     expect(sectionOf('chile')).toBe('south_america');
     expect(sectionOf('bahamas')).toBe('north_america');
     expect(sectionOf('australia')).toBe('oceania');
+    expect(sectionOf('new_zealand')).toBe('oceania');
     expect(sectionOf('brazil')).toBe('south_america');
     expect(sectionOf('world')).toBe('world');
   });

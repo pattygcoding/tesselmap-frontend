@@ -101,6 +101,7 @@ function EditorWorkspace({
   const showUkNations = useMapEditorStore((s) => s.doc.display.showUkNations);
   const showAustraliaStates = useMapEditorStore((s) => s.doc.display.showAustraliaStates);
   const showUsTerritories = useMapEditorStore((s) => s.doc.display.showUsTerritories);
+  const usHistoryEra = useMapEditorStore((s) => s.doc.usHistoryEra ?? null);
   const undo = useMapEditorStore((s) => s.undo);
   const redo = useMapEditorStore((s) => s.redo);
   const aiGenerating = useAiGenerationStore((s) => s.isGenerating);
@@ -115,6 +116,7 @@ function EditorWorkspace({
     },
     mapType,
     showUsTerritories,
+    usHistoryEra,
   );
 
   useEffect(() => {

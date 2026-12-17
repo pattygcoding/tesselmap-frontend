@@ -47,6 +47,9 @@ import { EGYPT_REGION_COUNT } from '@/geo/egypt';
 import { GERMANY_REGION_COUNT } from '@/geo/germany';
 import { KYRGYZSTAN_REGION_COUNT } from '@/geo/kyrgyzstan';
 import { NORWAY_REGION_COUNT } from '@/geo/norway';
+import { NETHERLANDS_REGION_COUNT } from '@/geo/netherlands';
+import { NEW_ZEALAND_REGION_COUNT } from '@/geo/newZealand';
+import { POLAND_REGION_COUNT } from '@/geo/poland';
 import { SWEDEN_REGION_COUNT } from '@/geo/sweden';
 import { TURKEY_REGION_COUNT } from '@/geo/turkey';
 import { NORTH_KOREA_REGION_COUNT } from '@/geo/northKorea';
@@ -59,6 +62,7 @@ import { FRANCE_REGION_COUNT } from '@/geo/france';
 import { SPAIN_REGION_COUNT } from '@/geo/spain';
 import { SOUTH_AFRICA_REGION_COUNT } from '@/geo/southAfrica';
 import { usRegionCount } from '@/geo/usTerritories';
+import { DEFAULT_US_HISTORY_ERA, usHistoryRegionCount } from '@/geo/usHistory';
 import { countyRegionCount, isCountyBaseMap } from '@/geo/usCounties';
 import { t } from '@/i18n';
 
@@ -271,6 +275,11 @@ export const useAiGenerationStore = create<AiGenerationState>((set, get) => ({
     const europeUkSplit = editorDoc.display.showUkNations;
     const regionTotal = isCountyBaseMap(baseMap)
       ? countyRegionCount(baseMap)
+      : baseMap === 'us_history'
+        ? usHistoryRegionCount(
+            editorDoc.usHistoryEra ?? DEFAULT_US_HISTORY_ERA,
+            editorDoc.display.showUsTerritories,
+          )
       : baseMap === 'us_states'
         ? usRegionCount(editorDoc.display.showUsTerritories)
         : baseMap === 'us_canada'
@@ -331,6 +340,12 @@ export const useAiGenerationStore = create<AiGenerationState>((set, get) => ({
                                   ? NORWAY_REGION_COUNT
                                 : baseMap === 'sweden'
                                   ? SWEDEN_REGION_COUNT
+                                : baseMap === 'netherlands'
+                                  ? NETHERLANDS_REGION_COUNT
+                                : baseMap === 'new_zealand'
+                                  ? NEW_ZEALAND_REGION_COUNT
+                                : baseMap === 'poland'
+                                  ? POLAND_REGION_COUNT
                                 : baseMap === 'south_africa'
                                   ? SOUTH_AFRICA_REGION_COUNT
             : baseMap === 'europe'
@@ -398,10 +413,16 @@ export const useAiGenerationStore = create<AiGenerationState>((set, get) => ({
         prompt: promptText,
         idToken,
         baseMap,
+        usHistoryEra:
+          baseMap === 'us_history'
+            ? (editorDoc.usHistoryEra ?? DEFAULT_US_HISTORY_ERA)
+            : null,
         scope: baseMap === 'world' ? state.scope : 'countries',
         includeUsStates: baseMap === 'world' ? state.includeUsStates : false,
         includeUsTerritories:
-          baseMap === 'us_states' ? editorDoc.display.showUsTerritories : false,
+          baseMap === 'us_states' || baseMap === 'us_history'
+            ? editorDoc.display.showUsTerritories
+            : false,
         includeCanadaProvinces: baseMap === 'world' ? state.includeCanadaProvinces : false,
         includeUkNations:
           baseMap === 'world'

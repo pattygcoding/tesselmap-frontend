@@ -38,6 +38,9 @@ import { EGYPT_REGION_COUNT } from '@/geo/egypt';
 import { GERMANY_REGION_COUNT } from '@/geo/germany';
 import { KYRGYZSTAN_REGION_COUNT } from '@/geo/kyrgyzstan';
 import { NORWAY_REGION_COUNT } from '@/geo/norway';
+import { NETHERLANDS_REGION_COUNT } from '@/geo/netherlands';
+import { NEW_ZEALAND_REGION_COUNT } from '@/geo/newZealand';
+import { POLAND_REGION_COUNT } from '@/geo/poland';
 import { SWEDEN_REGION_COUNT } from '@/geo/sweden';
 import { TURKEY_REGION_COUNT } from '@/geo/turkey';
 import { NORTH_KOREA_REGION_COUNT } from '@/geo/northKorea';
@@ -51,12 +54,19 @@ import { SPAIN_REGION_COUNT } from '@/geo/spain';
 import { SOUTH_AFRICA_REGION_COUNT } from '@/geo/southAfrica';
 import { US_TERRITORY_COUNT, usRegionCount } from '@/geo/usTerritories';
 import {
+  DEFAULT_US_HISTORY_ERA,
+  US_HISTORY_ERAS,
+  usHistoryRegionCount,
+  usHistoryTerritoriesForEra,
+} from '@/geo/usHistory';
+import {
   countyRegionCount,
   countyRegionCopy,
   countyStateName,
   isCountyBaseMap,
 } from '@/geo/usCounties';
 import { t, type MessageKey } from '@/i18n';
+import type { UsHistoryEraId } from '@/lib/contract/mapContract';
 
 export function AiPromptForm() {
   const s = useAiGenerationStore();
@@ -71,6 +81,11 @@ export function AiPromptForm() {
   const isCountyLevel = isCountyBaseMap(baseMap);
   const europeUkSplit = useMapEditorStore((state) => state.doc.display.showUkNations);
   const usTerritories = useMapEditorStore((state) => state.doc.display.showUsTerritories);
+  const usHistoryEra = useMapEditorStore(
+    (state) => state.doc.usHistoryEra ?? DEFAULT_US_HISTORY_ERA,
+  );
+  const setUsHistoryEra = useMapEditorStore((state) => state.setUsHistoryEra);
+  const historyTerritoryCount = usHistoryTerritoriesForEra(usHistoryEra).length;
   const updateDisplay = useMapEditorStore((state) => state.updateDisplay);
 
   useEffect(() => {
@@ -97,6 +112,8 @@ export function AiPromptForm() {
 
   const regionCount = isCountyLevel
     ? countyRegionCount(baseMap)
+    : baseMap === 'us_history'
+      ? usHistoryRegionCount(usHistoryEra, usTerritories)
     : baseMap === 'us_states'
       ? usRegionCount(usTerritories)
       : baseMap === 'us_canada'
@@ -157,6 +174,12 @@ export function AiPromptForm() {
                                   ? NORWAY_REGION_COUNT
                                 : baseMap === 'sweden'
                                   ? SWEDEN_REGION_COUNT
+                                : baseMap === 'netherlands'
+                                  ? NETHERLANDS_REGION_COUNT
+                                : baseMap === 'new_zealand'
+                                  ? NEW_ZEALAND_REGION_COUNT
+                                : baseMap === 'poland'
+                                  ? POLAND_REGION_COUNT
                                 : baseMap === 'south_africa'
                                   ? SOUTH_AFRICA_REGION_COUNT
           : baseMap === 'europe'
@@ -312,6 +335,23 @@ export function AiPromptForm() {
             <div className="flex items-center border border-ink-700 bg-ink-900 px-2 py-1 text-[11px] text-warm-400">
               {t(countyRegionCopy(baseMap).scopeKey, { count: regionCount })}
             </div>
+          ) : baseMap === 'us_history' ? (
+            <label className="flex min-w-0 flex-1 items-center gap-2 border border-ink-700 bg-ink-900 px-2 py-1 text-[11px] text-warm-400">
+              <span className="shrink-0">{t('ai.form.usHistoryEra')}</span>
+              <select
+                value={usHistoryEra}
+                disabled={s.isGenerating}
+                onChange={(e) => setUsHistoryEra(e.target.value as UsHistoryEraId)}
+                aria-label={t('ai.form.usHistoryEra')}
+                className="field min-w-0 flex-1 px-2 py-1 text-[11px]"
+              >
+                {US_HISTORY_ERAS.map((era) => (
+                  <option key={era.id} value={era.id}>
+                    {t(era.labelKey)}
+                  </option>
+                ))}
+              </select>
+            </label>
           ) : baseMap === 'us_states' ? (
             <div className="flex items-center border border-ink-700 bg-ink-900 px-2 py-1 text-[11px] text-warm-400">
               {usTerritories
@@ -437,6 +477,18 @@ export function AiPromptForm() {
             <div className="flex items-center border border-ink-700 bg-ink-900 px-2 py-1 text-[11px] text-warm-400">
               {t('ai.form.scopeSweden', { count: regionCount })}
             </div>
+          ) : baseMap === 'netherlands' ? (
+            <div className="flex items-center border border-ink-700 bg-ink-900 px-2 py-1 text-[11px] text-warm-400">
+              {t('ai.form.scopeNetherlands', { count: regionCount })}
+            </div>
+          ) : baseMap === 'new_zealand' ? (
+            <div className="flex items-center border border-ink-700 bg-ink-900 px-2 py-1 text-[11px] text-warm-400">
+              {t('ai.form.scopeNewZealand', { count: regionCount })}
+            </div>
+          ) : baseMap === 'poland' ? (
+            <div className="flex items-center border border-ink-700 bg-ink-900 px-2 py-1 text-[11px] text-warm-400">
+              {t('ai.form.scopePoland', { count: regionCount })}
+            </div>
           ) : baseMap === 'south_africa' ? (
             <div className="flex items-center border border-ink-700 bg-ink-900 px-2 py-1 text-[11px] text-warm-400">
               {t('ai.form.scopeSouthAfrica', { count: regionCount })}
@@ -516,6 +568,25 @@ export function AiPromptForm() {
           </fieldset>
         )}
 
+        {baseMap === 'us_history' && (
+          <fieldset className="border border-ink-700 bg-ink-900 p-2">
+            <legend className="flex items-center gap-1 px-1 text-[10px] font-bold tracking-[0.14em] text-warm-400 uppercase">
+              <Flag className="h-3 w-3 text-mean-300" aria-hidden="true" />
+              {t('ai.form.territoriesHeading')}
+            </legend>
+            <label className="flex cursor-pointer items-center gap-1.5 py-1 text-[11px] text-paper-muted">
+              <input
+                type="checkbox"
+                checked={usTerritories}
+                disabled={s.isGenerating || historyTerritoryCount === 0}
+                onChange={(e) => updateDisplay({ showUsTerritories: e.target.checked })}
+                className="h-4 w-4 accent-mean-500"
+              />
+              <span title={t('ai.form.historyTerritoriesHint')}>{t('ai.form.territories')}</span>
+            </label>
+          </fieldset>
+        )}
+
         {(baseMap === 'world' || baseMap === 'europe') && (
           <fieldset className="border border-ink-700 bg-ink-900 p-2">
             <legend className="flex items-center gap-1 px-1 text-[10px] font-bold tracking-[0.14em] text-warm-400 uppercase">
@@ -582,6 +653,8 @@ export function AiPromptForm() {
                   ? baseMap === 'us_counties'
                     ? t('ai.form.generateAllCounties')
                     : t('ai.form.generateCounties', { state: countyStateName(baseMap) })
+                  : baseMap === 'us_history'
+                    ? t('ai.form.generateUsHistory')
                   : baseMap === 'us_states'
                     ? t('ai.form.generateUsStates')
                     : baseMap === 'us_canada'
@@ -642,6 +715,12 @@ export function AiPromptForm() {
                                               ? t('ai.form.generateNorway')
                                             : baseMap === 'sweden'
                                               ? t('ai.form.generateSweden')
+                                            : baseMap === 'netherlands'
+                                              ? t('ai.form.generateNetherlands')
+                                            : baseMap === 'new_zealand'
+                                              ? t('ai.form.generateNewZealand')
+                                            : baseMap === 'poland'
+                                              ? t('ai.form.generatePoland')
                                             : baseMap === 'south_africa'
                                               ? t('ai.form.generateSouthAfrica')
                         : baseMap === 'europe'

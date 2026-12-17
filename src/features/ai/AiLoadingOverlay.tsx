@@ -10,6 +10,7 @@ export function AiLoadingOverlay() {
   const s = useAiGenerationStore();
   const baseMap = useMapEditorStore((state) => state.doc.baseMap);
   const isUsStates = baseMap === 'us_states';
+  const isUsHistory = baseMap === 'us_history';
   const isCanada = baseMap === 'canada';
   const isBrazil = baseMap === 'brazil';
   const isArgentina = baseMap === 'argentina';
@@ -38,6 +39,9 @@ export function AiLoadingOverlay() {
   const isTurkey = baseMap === 'turkey';
   const isNorway = baseMap === 'norway';
   const isSweden = baseMap === 'sweden';
+  const isNetherlands = baseMap === 'netherlands';
+  const isNewZealand = baseMap === 'new_zealand';
+  const isPoland = baseMap === 'poland';
   const isSouthAfrica = baseMap === 'south_africa';
   const isCounty = isCountyBaseMap(baseMap);
   const showUsTerritories = useMapEditorStore((state) => state.doc.display.showUsTerritories);
@@ -61,6 +65,10 @@ export function AiLoadingOverlay() {
     // and a world or Europe map by countries. The US map with territories on covers both.
     const readyKey: MessageKey = isCounty
       ? 'ai.loading.mapReadyCounties'
+      : isUsHistory
+        ? showUsTerritories
+          ? 'ai.loading.mapReadyUsTerritories'
+          : 'ai.loading.mapReadyUsHistory'
       : isUsStates
         ? showUsTerritories
           ? 'ai.loading.mapReadyUsTerritories'
@@ -121,11 +129,21 @@ export function AiLoadingOverlay() {
                                 ? 'ai.loading.mapReadyNorway'
                               : isSweden
                                 ? 'ai.loading.mapReadySweden'
+                              : isNetherlands
+                                ? 'ai.loading.mapReadyNetherlands'
+                              : isNewZealand
+                                ? 'ai.loading.mapReadyNewZealand'
+                              : isPoland
+                                ? 'ai.loading.mapReadyPoland'
                               : isSouthAfrica
                                 ? 'ai.loading.mapReadySouthAfrica'
           : 'ai.loading.mapReady';
     const detailsKey: MessageKey = isCounty
       ? 'ai.loading.readyDetailsCounties'
+      : isUsHistory
+        ? showUsTerritories
+          ? 'ai.loading.readyDetailsUsTerritories'
+          : 'ai.loading.readyDetailsUsHistory'
       : isUsStates
         ? showUsTerritories
           ? 'ai.loading.readyDetailsUsTerritories'
@@ -186,6 +204,12 @@ export function AiLoadingOverlay() {
                                 ? 'ai.loading.readyDetailsNorway'
                               : isSweden
                                 ? 'ai.loading.readyDetailsSweden'
+                              : isNetherlands
+                                ? 'ai.loading.readyDetailsNetherlands'
+                              : isNewZealand
+                                ? 'ai.loading.readyDetailsNewZealand'
+                              : isPoland
+                                ? 'ai.loading.readyDetailsPoland'
                               : isSouthAfrica
                                 ? 'ai.loading.readyDetailsSouthAfrica'
           : 'ai.loading.readyDetails';

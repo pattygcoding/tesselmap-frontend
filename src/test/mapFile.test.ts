@@ -10,7 +10,7 @@ import {
 
 describe('compact map file format', () => {
   it('omits every default for a fresh map and restores them on import', () => {
-    for (const baseMap of ['world', 'us_states', 'us_counties', 'us_canada', 'canada', 'brazil', 'argentina', 'china', 'australia', 'uk', 'mexico', 'india', 'russia', 'italy', 'japan', 'spain', 'france', 'chile', 'bahamas', 'bangladesh', 'indonesia', 'egypt', 'colombia', 'germany', 'ukraine', 'pakistan', 'north_korea', 'kyrgyzstan', 'turkey', 'norway', 'sweden', 'south_korea', 'south_africa', 'europe', 'south_america', 'north_america', 'caribbean', 'africa', 'asia', 'middle_east', 'oceania'] as const) {
+    for (const baseMap of ['world', 'us_states', 'us_history', 'us_counties', 'us_canada', 'canada', 'brazil', 'argentina', 'china', 'australia', 'uk', 'mexico', 'india', 'russia', 'italy', 'japan', 'spain', 'france', 'chile', 'bahamas', 'bangladesh', 'indonesia', 'egypt', 'colombia', 'germany', 'ukraine', 'pakistan', 'north_korea', 'kyrgyzstan', 'turkey', 'norway', 'sweden', 'netherlands', 'new_zealand', 'poland', 'south_korea', 'south_africa', 'europe', 'south_america', 'north_america', 'caribbean', 'africa', 'asia', 'middle_east', 'oceania'] as const) {
       const doc = createDefaultMapDocument(baseMap);
 
       expect(serializeMapDocument(doc)).toEqual({ tm: 1, m: baseMap });
@@ -33,6 +33,48 @@ describe('compact map file format', () => {
         'cat_3',
       ]);
     }
+  });
+
+  it('round-trips the US history era and drops the default era', () => {
+    const base = createDefaultMapDocument('us_history');
+    expect(base.usHistoryEra).toBe('1959-present');
+    expect(base.projection).toBe('albersUsa');
+    expect(serializeMapDocument(base)).toEqual({ tm: 1, m: 'us_history' });
+
+    const doc: CanonicalMapDocument = { ...base, usHistoryEra: '1803-1818' };
+    const compact = serializeMapDocument(doc);
+    expect(compact).toEqual({ tm: 1, m: 'us_history', e: '1803-1818' });
+    const imported = parseMapFileJson(JSON.stringify(compact), 'us_history');
+    expect(imported.usHistoryEra).toBe('1803-1818');
+    expect(imported.projection).toBe('albersUsa');
+
+    // Territory region codes (TER-XX) survive the compact format's region filter.
+    const withTerritory: CanonicalMapDocument = {
+      ...base,
+      usHistoryEra: '1861-1865',
+      regions: {
+        VA: { categoryId: base.legend[0].id, note: null },
+        'TER-OK': { categoryId: base.legend[1].id, note: 'Indian Territory' },
+      },
+    };
+    const territoryRoundTrip = parseMapFileJson(
+      mapDocumentToJson(withTerritory),
+      'us_history',
+    );
+    expect(territoryRoundTrip.regions['TER-OK']).toMatchObject({
+      categoryId: 'cat_2',
+      note: 'Indian Territory',
+    });
+    expect(territoryRoundTrip.regions['VA']).toMatchObject({ categoryId: 'cat_1' });
+
+    // A compact file without `e` opens on the default era; unknown eras are rejected.
+    expect(parseMapFileJson('{"tm":1,"m":"us_history"}').usHistoryEra).toBe('1959-present');
+    expect(() => parseMapFileJson('{"tm":1,"m":"us_history","e":"1600-1700"}')).toThrow();
+    // The full document form carries the era too, and other maps never get one.
+    expect(
+      parseMapFileJson(JSON.stringify({ ...doc, schemaVersion: 1 }), 'us_history').usHistoryEra,
+    ).toBe('1803-1818');
+    expect(parseMapFileJson('{"tm":1,"m":"us_states"}').usHistoryEra ?? null).toBeNull();
   });
 
   it('round-trips labels, titles, colors, projection, and region notes', () => {
@@ -230,6 +272,9 @@ describe('compact map file format', () => {
     expect(parseMapFileJson('{"tm":1,"m":"turkey"}').baseMap).toBe('turkey');
     expect(parseMapFileJson('{"tm":1,"m":"norway"}').baseMap).toBe('norway');
     expect(parseMapFileJson('{"tm":1,"m":"sweden"}').baseMap).toBe('sweden');
+    expect(parseMapFileJson('{"tm":1,"m":"netherlands"}').baseMap).toBe('netherlands');
+    expect(parseMapFileJson('{"tm":1,"m":"new_zealand"}').baseMap).toBe('new_zealand');
+    expect(parseMapFileJson('{"tm":1,"m":"poland"}').baseMap).toBe('poland');
     expect(parseMapFileJson('{"tm":1,"m":"south_korea"}').baseMap).toBe('south_korea');
     expect(parseMapFileJson('{"tm":1,"m":"south_africa"}').baseMap).toBe('south_africa');
     expect(parseMapFileJson('{"tm":1,"m":"middle_east"}').baseMap).toBe('middle_east');

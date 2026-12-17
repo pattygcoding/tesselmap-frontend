@@ -28,6 +28,9 @@ import { COLOMBIA_REGION_COUNT } from '@/geo/colombia';
 import { EGYPT_REGION_COUNT } from '@/geo/egypt';
 import { GERMANY_REGION_COUNT } from '@/geo/germany';
 import { KYRGYZSTAN_REGION_COUNT } from '@/geo/kyrgyzstan';
+import { NETHERLANDS_REGION_COUNT } from '@/geo/netherlands';
+import { NEW_ZEALAND_REGION_COUNT } from '@/geo/newZealand';
+import { POLAND_REGION_COUNT } from '@/geo/poland';
 import { NORWAY_REGION_COUNT } from '@/geo/norway';
 import { SWEDEN_REGION_COUNT } from '@/geo/sweden';
 import { TURKEY_REGION_COUNT } from '@/geo/turkey';
@@ -39,6 +42,7 @@ import { INDONESIA_REGION_COUNT } from '@/geo/indonesia';
 import { MIDDLE_EAST_REGION_COUNT } from '@/geo/middleEast';
 import { SOUTH_AFRICA_REGION_COUNT } from '@/geo/southAfrica';
 import { usRegionCount } from '@/geo/usTerritories';
+import { US_HISTORY_ERAS, usHistoryStateCount } from '@/geo/usHistory';
 import { t } from '@/i18n';
 
 describe('AI region budget', () => {
@@ -65,6 +69,13 @@ describe('AI region budget', () => {
     expect(usRegionCount(false)).toBe(50);
     expect(usRegionCount(true)).toBe(55);
     expect(isOverAiRegionLimit(usRegionCount(true))).toBe(false);
+    // The US history map never exceeds the 50 states, whatever era is selected.
+    expect(US_HISTORY_ERAS).toHaveLength(13);
+    expect(usHistoryStateCount('1776-1783')).toBe(13);
+    expect(usHistoryStateCount('1959-present')).toBe(50);
+    for (const era of US_HISTORY_ERAS) {
+      expect(isOverAiRegionLimit(usHistoryStateCount(era.id)), era.id).toBe(false);
+    }
     // The Europe map has a fixed regional list; only the UK split changes it (+3).
     expect(EUROPE_REGION_COUNT).toBe(57);
     expect(europeRegionCount(false)).toBe(57);
@@ -158,6 +169,15 @@ describe('AI region budget', () => {
     // The Sweden map has a fixed 21-county list.
     expect(SWEDEN_REGION_COUNT).toBe(21);
     expect(isOverAiRegionLimit(SWEDEN_REGION_COUNT)).toBe(false);
+    // The Netherlands map has a fixed 12-province list.
+    expect(NETHERLANDS_REGION_COUNT).toBe(12);
+    expect(isOverAiRegionLimit(NETHERLANDS_REGION_COUNT)).toBe(false);
+    // The New Zealand map has a fixed 16-region list.
+    expect(NEW_ZEALAND_REGION_COUNT).toBe(16);
+    expect(isOverAiRegionLimit(NEW_ZEALAND_REGION_COUNT)).toBe(false);
+    // The Poland map has a fixed 16-voivodeship list.
+    expect(POLAND_REGION_COUNT).toBe(16);
+    expect(isOverAiRegionLimit(POLAND_REGION_COUNT)).toBe(false);
     // The Middle East map has a fixed 17-country list.
     expect(MIDDLE_EAST_REGION_COUNT).toBe(17);
     expect(isOverAiRegionLimit(MIDDLE_EAST_REGION_COUNT)).toBe(false);

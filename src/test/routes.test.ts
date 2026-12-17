@@ -5,6 +5,7 @@ describe('app routes', () => {
   const EDITOR_CASES: ReadonlyArray<[string, AppRoute]> = [
     ['map/world', 'world-editor'],
     ['map/us-states', 'us-states-editor'],
+    ['map/us-history', 'us-history-editor'],
     ['map/us-counties/all', 'us-counties-all-editor'],
     ['map/us-canada', 'us-canada-editor'],
     ['map/canada', 'canada-editor'],
@@ -35,6 +36,9 @@ describe('app routes', () => {
     ['map/turkey', 'turkey-editor'],
     ['map/norway', 'norway-editor'],
     ['map/sweden', 'sweden-editor'],
+    ['map/netherlands', 'netherlands-editor'],
+    ['map/new-zealand', 'new-zealand-editor'],
+    ['map/poland', 'poland-editor'],
     ['map/south-africa', 'south-africa-editor'],
     ['map/europe', 'europe-editor'],
     ['map/south-america', 'south-america-editor'],

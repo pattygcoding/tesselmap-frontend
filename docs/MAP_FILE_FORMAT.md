@@ -41,6 +41,7 @@ Source of truth: [`src/lib/mapFile.ts`](../src/lib/mapFile.ts).
 | `tm` | Yes | Format version magic. Currently `1`. |
 | `m` | Yes | Map type: `world`, `us_states`, or `europe`. |
 | `p` | No | Projection, only when it differs from the map type default. |
+| `e` | No | US history map only: the era id (`1776-1783`, `1783-1803`, `1803-1818`, `1818-1845`, `1845-1848`, `1848-1853`, `1853-1861`, `1861-1865`, `1865-1867`, `1867-1889`, `1889-1912`, `1912-1959`, `1959-present`); omitted for the default `1959-present`, rejected for an unknown era. |
 | `t` | No | Title, only when it differs from the default title. An explicit `""` is preserved. |
 | `s` | No | Subtitle; omitted means the default, `null` means no subtitle. |
 | `c` | No | Caveat; omitted means none. |

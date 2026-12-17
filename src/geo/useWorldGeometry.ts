@@ -11,7 +11,7 @@ import {
 import { feature } from 'topojson-client';
 import type { GeometryCollection, Topology } from 'topojson-specification';
 import type { Feature, FeatureCollection, Geometry, Polygon } from 'geojson';
-import type { BaseMapId, ProjectionId } from '@/lib/contract/mapContract';
+import type { BaseMapId, ProjectionId, UsHistoryEraId } from '@/lib/contract/mapContract';
 import {
   PARENT_ISO3_BY_SUBDIVISION,
   enabledSubdivisionParents,
@@ -66,6 +66,7 @@ import {
   type ProjectedUsTerritory,
 } from './usTerritories';
 import { countyMapForBaseMap, isTerritoryBaseMap } from './usCounties';
+import { DEFAULT_US_HISTORY_ERA, isUsHistoryTerritoryId } from './usHistory';
 import { buildUsCanadaFeatureCollection } from './usCanada';
 import { CANADA_MAP_FRAME, buildCanadaFeatureCollection } from './canada';
 import { BRAZIL_MAP_FRAME } from './brazil';
@@ -87,7 +88,10 @@ import { COLOMBIA_MAP_FRAME } from './colombia';
 import { EGYPT_MAP_FRAME } from './egypt';
 import { GERMANY_MAP_FRAME } from './germany';
 import { KYRGYZSTAN_MAP_FRAME } from './kyrgyzstan';
+import { NETHERLANDS_MAP_FRAME } from './netherlands';
+import { NEW_ZEALAND_MAP_FRAME } from './newZealand';
 import { NORWAY_MAP_FRAME } from './norway';
+import { POLAND_MAP_FRAME } from './poland';
 import { NORTH_KOREA_MAP_FRAME } from './northKorea';
 import { SWEDEN_MAP_FRAME } from './sweden';
 import { TURKEY_MAP_FRAME } from './turkey';
@@ -174,6 +178,14 @@ type WorldTopology = Topology<{
 type UsStatesTopology = Topology<{
   states: GeometryCollection<SubdivisionFeatureProperties>;
 }>;
+
+/** US history topology: the 50 base states plus one geometry collection per era. */
+type UsHistoryTopology = Topology & {
+  objects: {
+    states: GeometryCollection<SubdivisionFeatureProperties>;
+    eras: Record<string, GeometryCollection<SubdivisionFeatureProperties>>;
+  };
+};
 
 type SubdivisionsTopology = Topology<{
   subdivisions: GeometryCollection<SubdivisionFeatureProperties>;
@@ -279,6 +291,18 @@ type SwedenCountiesTopology = Topology<{
   regions: GeometryCollection<SubdivisionFeatureProperties>;
 }>;
 
+type NetherlandsProvincesTopology = Topology<{
+  regions: GeometryCollection<SubdivisionFeatureProperties>;
+}>;
+
+type NewZealandRegionsTopology = Topology<{
+  regions: GeometryCollection<SubdivisionFeatureProperties>;
+}>;
+
+type PolandVoivodeshipsTopology = Topology<{
+  regions: GeometryCollection<SubdivisionFeatureProperties>;
+}>;
+
 type SouthAfricaRegionsTopology = Topology<{
   regions: GeometryCollection<SubdivisionFeatureProperties>;
 }>;
@@ -297,6 +321,8 @@ let cachedStatesFeatureCollection: FeatureCollection<Geometry, SubdivisionFeatur
   null;
 let statesInflightPromise: Promise<FeatureCollection<Geometry, SubdivisionFeatureProperties>> | null =
   null;
+let cachedUsHistoryTopology: UsHistoryTopology | null = null;
+let usHistoryInflightPromise: Promise<UsHistoryTopology> | null = null;
 let cachedSubdivisionsFeatureCollection: FeatureCollection<
   Geometry,
   SubdivisionFeatureProperties
@@ -479,6 +505,27 @@ let cachedSwedenCountiesFeatureCollection: FeatureCollection<
 let swedenCountiesInflightPromise: Promise<
   FeatureCollection<Geometry, SubdivisionFeatureProperties>
 > | null = null;
+let cachedNetherlandsProvincesFeatureCollection: FeatureCollection<
+  Geometry,
+  SubdivisionFeatureProperties
+> | null = null;
+let netherlandsProvincesInflightPromise: Promise<
+  FeatureCollection<Geometry, SubdivisionFeatureProperties>
+> | null = null;
+let cachedNewZealandRegionsFeatureCollection: FeatureCollection<
+  Geometry,
+  SubdivisionFeatureProperties
+> | null = null;
+let newZealandRegionsInflightPromise: Promise<
+  FeatureCollection<Geometry, SubdivisionFeatureProperties>
+> | null = null;
+let cachedPolandVoivodeshipsFeatureCollection: FeatureCollection<
+  Geometry,
+  SubdivisionFeatureProperties
+> | null = null;
+let polandVoivodeshipsInflightPromise: Promise<
+  FeatureCollection<Geometry, SubdivisionFeatureProperties>
+> | null = null;
 let cachedSouthAfricaRegionsFeatureCollection: FeatureCollection<
   Geometry,
   SubdivisionFeatureProperties
@@ -549,6 +596,31 @@ async function loadUsStatesFeatureCollection() {
       });
   }
   return statesInflightPromise;
+}
+
+/**
+ * Loads the US history topology: the 50 base states plus one geometry collection per era,
+ * built by scripts/build-us-history-topo.mjs from the same public-domain us-states source.
+ */
+async function loadUsHistoryTopology(): Promise<UsHistoryTopology> {
+  if (cachedUsHistoryTopology) return cachedUsHistoryTopology;
+  if (!usHistoryInflightPromise) {
+    const topoUrl = `${import.meta.env.BASE_URL}topo/us-history-10m-usps.json`;
+    usHistoryInflightPromise = fetch(topoUrl)
+      .then((res) => {
+        if (!res.ok) throw new Error(t('editor.geometry.statesFailed', { status: res.status }));
+        return res.json() as Promise<UsHistoryTopology>;
+      })
+      .then((topo) => {
+        cachedUsHistoryTopology = topo;
+        return topo;
+      })
+      .catch((err) => {
+        usHistoryInflightPromise = null;
+        throw err;
+      });
+  }
+  return usHistoryInflightPromise;
 }
 
 async function loadSubdivisionsFeatureCollection() {
@@ -1229,6 +1301,84 @@ async function loadSwedenCountiesFeatureCollection() {
   return swedenCountiesInflightPromise;
 }
 
+async function loadNetherlandsProvincesFeatureCollection() {
+  if (cachedNetherlandsProvincesFeatureCollection) return cachedNetherlandsProvincesFeatureCollection;
+  if (!netherlandsProvincesInflightPromise) {
+    const topoUrl = `${import.meta.env.BASE_URL}topo/netherlands-provinces-10m-iso3166.json`;
+    netherlandsProvincesInflightPromise = fetch(topoUrl)
+      .then((res) => {
+        if (!res.ok)
+          throw new Error(t('editor.geometry.netherlandsProvincesFailed', { status: res.status }));
+        return res.json() as Promise<NetherlandsProvincesTopology>;
+      })
+      .then((topo) => {
+        const fc = feature(topo, topo.objects.regions) as unknown as FeatureCollection<
+          Geometry,
+          SubdivisionFeatureProperties
+        >;
+        cachedNetherlandsProvincesFeatureCollection = fc;
+        return fc;
+      })
+      .catch((err) => {
+        netherlandsProvincesInflightPromise = null;
+        throw err;
+      });
+  }
+  return netherlandsProvincesInflightPromise;
+}
+
+async function loadNewZealandRegionsFeatureCollection() {
+  if (cachedNewZealandRegionsFeatureCollection) return cachedNewZealandRegionsFeatureCollection;
+  if (!newZealandRegionsInflightPromise) {
+    const topoUrl = `${import.meta.env.BASE_URL}topo/new-zealand-regions-10m-iso3166.json`;
+    newZealandRegionsInflightPromise = fetch(topoUrl)
+      .then((res) => {
+        if (!res.ok)
+          throw new Error(t('editor.geometry.newZealandRegionsFailed', { status: res.status }));
+        return res.json() as Promise<NewZealandRegionsTopology>;
+      })
+      .then((topo) => {
+        const fc = feature(topo, topo.objects.regions) as unknown as FeatureCollection<
+          Geometry,
+          SubdivisionFeatureProperties
+        >;
+        cachedNewZealandRegionsFeatureCollection = fc;
+        return fc;
+      })
+      .catch((err) => {
+        newZealandRegionsInflightPromise = null;
+        throw err;
+      });
+  }
+  return newZealandRegionsInflightPromise;
+}
+
+async function loadPolandVoivodeshipsFeatureCollection() {
+  if (cachedPolandVoivodeshipsFeatureCollection) return cachedPolandVoivodeshipsFeatureCollection;
+  if (!polandVoivodeshipsInflightPromise) {
+    const topoUrl = `${import.meta.env.BASE_URL}topo/poland-voivodeships-10m-iso3166.json`;
+    polandVoivodeshipsInflightPromise = fetch(topoUrl)
+      .then((res) => {
+        if (!res.ok)
+          throw new Error(t('editor.geometry.polandVoivodeshipsFailed', { status: res.status }));
+        return res.json() as Promise<PolandVoivodeshipsTopology>;
+      })
+      .then((topo) => {
+        const fc = feature(topo, topo.objects.regions) as unknown as FeatureCollection<
+          Geometry,
+          SubdivisionFeatureProperties
+        >;
+        cachedPolandVoivodeshipsFeatureCollection = fc;
+        return fc;
+      })
+      .catch((err) => {
+        polandVoivodeshipsInflightPromise = null;
+        throw err;
+      });
+  }
+  return polandVoivodeshipsInflightPromise;
+}
+
 async function loadSouthAfricaRegionsFeatureCollection() {
   if (cachedSouthAfricaRegionsFeatureCollection) return cachedSouthAfricaRegionsFeatureCollection;
   if (!southAfricaRegionsInflightPromise) {
@@ -1754,6 +1904,30 @@ export const SWEDEN_PROJECT_OPTIONS: ProjectGeometryOptions = {
   clipToViewport: true,
 };
 
+/** The European Netherlands fits all 12 provinces; no microstate pins. */
+export const NETHERLANDS_PROJECT_OPTIONS: ProjectGeometryOptions = {
+  worldProjection: false,
+  includeMicrostates: false,
+  fitFrame: NETHERLANDS_MAP_FRAME,
+  clipToViewport: true,
+};
+
+/** New Zealand fits all 16 North/South Island regions; Chatham and outlying islands are outside the frame. */
+export const NEW_ZEALAND_PROJECT_OPTIONS: ProjectGeometryOptions = {
+  worldProjection: false,
+  includeMicrostates: false,
+  fitFrame: NEW_ZEALAND_MAP_FRAME,
+  clipToViewport: true,
+};
+
+/** Poland fits all 16 voivodeships; no microstate pins. */
+export const POLAND_PROJECT_OPTIONS: ProjectGeometryOptions = {
+  worldProjection: false,
+  includeMicrostates: false,
+  fitFrame: POLAND_MAP_FRAME,
+  clipToViewport: true,
+};
+
 /** South Africa fits the mainland; the Prince Edward Islands are clipped. */
 export const SOUTH_AFRICA_PROJECT_OPTIONS: ProjectGeometryOptions = {
   worldProjection: false,
@@ -1991,8 +2165,10 @@ export function useWorldGeometry(
   flags: SubdivisionFlags,
   baseMap: BaseMapId = 'world',
   showUsTerritories = false,
+  usHistoryEra: UsHistoryEraId | null = null,
 ) {
   const isUsStates = baseMap === 'us_states';
+  const isUsHistory = baseMap === 'us_history';
   const isUsCanada = baseMap === 'us_canada';
   const isCanada = baseMap === 'canada';
   const isBrazil = baseMap === 'brazil';
@@ -2022,6 +2198,9 @@ export function useWorldGeometry(
   const isTurkey = baseMap === 'turkey';
   const isNorway = baseMap === 'norway';
   const isSweden = baseMap === 'sweden';
+  const isNetherlands = baseMap === 'netherlands';
+  const isNewZealand = baseMap === 'new_zealand';
+  const isPoland = baseMap === 'poland';
   const isSouthAfrica = baseMap === 'south_africa';
   const isEurope = baseMap === 'europe';
   const isSouthAmerica = baseMap === 'south_america';
@@ -2044,6 +2223,7 @@ export function useWorldGeometry(
   // it too when the five territories are shown. Local maps only need their own topology.
   const needsWorld =
     (!isUsStates &&
+      !isUsHistory &&
       !isUsCanada &&
       !isCanada &&
       !isBrazil &&
@@ -2073,6 +2253,9 @@ export function useWorldGeometry(
       !isTurkey &&
       !isNorway &&
       !isSweden &&
+      !isNetherlands &&
+      !isNewZealand &&
+      !isPoland &&
       !isSouthAfrica &&
       !isLocalMap &&
       !isAllCounties) ||
@@ -2092,6 +2275,9 @@ export function useWorldGeometry(
   const [statesFc, setStatesFc] = useState<
     FeatureCollection<Geometry, SubdivisionFeatureProperties> | null
   >(cachedStatesFeatureCollection);
+  const [usHistoryTopo, setUsHistoryTopo] = useState<UsHistoryTopology | null>(
+    cachedUsHistoryTopology,
+  );
   const [subdivisionsFc, setSubdivisionsFc] = useState<
     FeatureCollection<Geometry, SubdivisionFeatureProperties> | null
   >(cachedSubdivisionsFeatureCollection);
@@ -2170,6 +2356,15 @@ export function useWorldGeometry(
   const [swedenCountiesFc, setSwedenCountiesFc] = useState<
     FeatureCollection<Geometry, SubdivisionFeatureProperties> | null
   >(cachedSwedenCountiesFeatureCollection);
+  const [netherlandsProvincesFc, setNetherlandsProvincesFc] = useState<
+    FeatureCollection<Geometry, SubdivisionFeatureProperties> | null
+  >(cachedNetherlandsProvincesFeatureCollection);
+  const [newZealandRegionsFc, setNewZealandRegionsFc] = useState<
+    FeatureCollection<Geometry, SubdivisionFeatureProperties> | null
+  >(cachedNewZealandRegionsFeatureCollection);
+  const [polandVoivodeshipsFc, setPolandVoivodeshipsFc] = useState<
+    FeatureCollection<Geometry, SubdivisionFeatureProperties> | null
+  >(cachedPolandVoivodeshipsFeatureCollection);
   const [southAfricaRegionsFc, setSouthAfricaRegionsFc] = useState<
     FeatureCollection<Geometry, SubdivisionFeatureProperties> | null
   >(cachedSouthAfricaRegionsFeatureCollection);
@@ -2181,6 +2376,7 @@ export function useWorldGeometry(
   >(cachedTerritoriesFeatureCollection);
   const [error, setError] = useState<string | null>(null);
   const [statesError, setStatesError] = useState<string | null>(null);
+  const [usHistoryError, setUsHistoryError] = useState<string | null>(null);
   const [subdivisionsError, setSubdivisionsError] = useState<string | null>(null);
   const [brazilStatesError, setBrazilStatesError] = useState<string | null>(null);
   const [argentinaProvincesError, setArgentinaProvincesError] = useState<string | null>(null);
@@ -2207,10 +2403,14 @@ export function useWorldGeometry(
   const [turkeyProvincesError, setTurkeyProvincesError] = useState<string | null>(null);
   const [norwayCountiesError, setNorwayCountiesError] = useState<string | null>(null);
   const [swedenCountiesError, setSwedenCountiesError] = useState<string | null>(null);
+  const [netherlandsProvincesError, setNetherlandsProvincesError] = useState<string | null>(null);
+  const [newZealandRegionsError, setNewZealandRegionsError] = useState<string | null>(null);
+  const [polandVoivodeshipsError, setPolandVoivodeshipsError] = useState<string | null>(null);
   const [southAfricaRegionsError, setSouthAfricaRegionsError] = useState<string | null>(null);
   const [countiesError, setCountiesError] = useState<string | null>(null);
   const [territoriesError, setTerritoriesError] = useState<string | null>(null);
   const [statesUnavailable, setStatesUnavailable] = useState(false);
+  const [usHistoryUnavailable, setUsHistoryUnavailable] = useState(false);
   const [subdivisionsUnavailable, setSubdivisionsUnavailable] = useState(false);
   const [brazilStatesUnavailable, setBrazilStatesUnavailable] = useState(false);
   const [argentinaProvincesUnavailable, setArgentinaProvincesUnavailable] = useState(false);
@@ -2237,6 +2437,9 @@ export function useWorldGeometry(
   const [turkeyProvincesUnavailable, setTurkeyProvincesUnavailable] = useState(false);
   const [norwayCountiesUnavailable, setNorwayCountiesUnavailable] = useState(false);
   const [swedenCountiesUnavailable, setSwedenCountiesUnavailable] = useState(false);
+  const [netherlandsProvincesUnavailable, setNetherlandsProvincesUnavailable] = useState(false);
+  const [newZealandRegionsUnavailable, setNewZealandRegionsUnavailable] = useState(false);
+  const [polandVoivodeshipsUnavailable, setPolandVoivodeshipsUnavailable] = useState(false);
   const [southAfricaRegionsUnavailable, setSouthAfricaRegionsUnavailable] = useState(false);
   const [countiesUnavailable, setCountiesUnavailable] = useState(false);
   const [territoriesUnavailable, setTerritoriesUnavailable] = useState(false);
@@ -2279,6 +2482,29 @@ export function useWorldGeometry(
       active = false;
     };
   }, [needsUsStates, statesFc, statesUnavailable, isUsStates, isUsCanada]);
+
+  // The US history map loads its own topology: the 50 states plus one geometry collection
+  // per era, with historic borders already dissolved (see scripts/build-us-history-topo.mjs).
+  useEffect(() => {
+    let active = true;
+    if (!isUsHistory || usHistoryTopo || usHistoryUnavailable) return;
+    loadUsHistoryTopology()
+      .then((loaded) => {
+        if (active) setUsHistoryTopo(loaded);
+      })
+      .catch((err: unknown) => {
+        // The history map has nothing else to draw, so a failed fetch is a hard error.
+        if (active) {
+          setUsHistoryUnavailable(true);
+          setUsHistoryError(
+            err instanceof Error ? err.message : t('editor.geometry.loadFailed'),
+          );
+        }
+      });
+    return () => {
+      active = false;
+    };
+  }, [isUsHistory, usHistoryTopo, usHistoryUnavailable]);
 
   useEffect(() => {
     let active = true;
@@ -2831,6 +3057,69 @@ export function useWorldGeometry(
 
   useEffect(() => {
     let active = true;
+    if (!isNetherlands || netherlandsProvincesFc || netherlandsProvincesUnavailable) return;
+    loadNetherlandsProvincesFeatureCollection()
+      .then((loaded) => {
+        if (active) setNetherlandsProvincesFc(loaded);
+      })
+      .catch((err: unknown) => {
+        // The Netherlands map has nothing else to draw, so a failed fetch is a hard error.
+        if (active) {
+          setNetherlandsProvincesUnavailable(true);
+          setNetherlandsProvincesError(
+            err instanceof Error ? err.message : t('editor.geometry.loadFailed'),
+          );
+        }
+      });
+    return () => {
+      active = false;
+    };
+  }, [isNetherlands, netherlandsProvincesFc, netherlandsProvincesUnavailable]);
+
+  useEffect(() => {
+    let active = true;
+    if (!isNewZealand || newZealandRegionsFc || newZealandRegionsUnavailable) return;
+    loadNewZealandRegionsFeatureCollection()
+      .then((loaded) => {
+        if (active) setNewZealandRegionsFc(loaded);
+      })
+      .catch((err: unknown) => {
+        // The New Zealand map has nothing else to draw, so a failed fetch is a hard error.
+        if (active) {
+          setNewZealandRegionsUnavailable(true);
+          setNewZealandRegionsError(
+            err instanceof Error ? err.message : t('editor.geometry.loadFailed'),
+          );
+        }
+      });
+    return () => {
+      active = false;
+    };
+  }, [isNewZealand, newZealandRegionsFc, newZealandRegionsUnavailable]);
+
+  useEffect(() => {
+    let active = true;
+    if (!isPoland || polandVoivodeshipsFc || polandVoivodeshipsUnavailable) return;
+    loadPolandVoivodeshipsFeatureCollection()
+      .then((loaded) => {
+        if (active) setPolandVoivodeshipsFc(loaded);
+      })
+      .catch((err: unknown) => {
+        // The Poland map has nothing else to draw, so a failed fetch is a hard error.
+        if (active) {
+          setPolandVoivodeshipsUnavailable(true);
+          setPolandVoivodeshipsError(
+            err instanceof Error ? err.message : t('editor.geometry.loadFailed'),
+          );
+        }
+      });
+    return () => {
+      active = false;
+    };
+  }, [isPoland, polandVoivodeshipsFc, polandVoivodeshipsUnavailable]);
+
+  useEffect(() => {
+    let active = true;
     if (!isSouthAfrica || southAfricaRegionsFc || southAfricaRegionsUnavailable) return;
     loadSouthAfricaRegionsFeatureCollection()
       .then((loaded) => {
@@ -3013,6 +3302,30 @@ export function useWorldGeometry(
     }
     if (isUsStates) {
       return statesFc ? projectUsMapGeometry(statesFc, fc, showUsTerritories) : null;
+    }
+    if (isUsHistory) {
+      if (!usHistoryTopo) return null;
+      // Each era collection carries its own state set and historic borders, and the
+      // projection fits the era's states so early maps are centered on the colonies.
+      const eraObject =
+        usHistoryTopo.objects.eras[usHistoryEra ?? DEFAULT_US_HISTORY_ERA] ??
+        usHistoryTopo.objects.eras[DEFAULT_US_HISTORY_ERA];
+      const eraFc = feature(usHistoryTopo, eraObject) as unknown as FeatureCollection<
+        Geometry,
+        SubdivisionFeatureProperties
+      >;
+      // The era collection carries its states plus the era's territories (TER-XX); the
+      // territories option decides whether those regions are drawn.
+      const shownFc = showUsTerritories
+        ? eraFc
+        : {
+            ...eraFc,
+            features: eraFc.features.filter(
+              (entry) =>
+                !isUsHistoryTerritoryId(String(entry.id ?? entry.properties?.iso3 ?? '')),
+            ),
+          };
+      return projectUsMapGeometry(shownFc, null, false);
     }
     if (isUsCanada) {
       return usCanadaFc
@@ -3391,6 +3704,45 @@ export function useWorldGeometry(
           )
         : null;
     }
+    if (isNetherlands) {
+      return netherlandsProvincesFc
+        ? projectWorldGeometry(
+            netherlandsProvincesFc,
+            projectionId,
+            null,
+            MAP_VIEWBOX_WIDTH,
+            MAP_VIEWBOX_HEIGHT,
+            MAP_PADDING,
+            NETHERLANDS_PROJECT_OPTIONS,
+          )
+        : null;
+    }
+    if (isNewZealand) {
+      return newZealandRegionsFc
+        ? projectWorldGeometry(
+            newZealandRegionsFc,
+            projectionId,
+            null,
+            MAP_VIEWBOX_WIDTH,
+            MAP_VIEWBOX_HEIGHT,
+            MAP_PADDING,
+            NEW_ZEALAND_PROJECT_OPTIONS,
+          )
+        : null;
+    }
+    if (isPoland) {
+      return polandVoivodeshipsFc
+        ? projectWorldGeometry(
+            polandVoivodeshipsFc,
+            projectionId,
+            null,
+            MAP_VIEWBOX_WIDTH,
+            MAP_VIEWBOX_HEIGHT,
+            MAP_PADDING,
+            POLAND_PROJECT_OPTIONS,
+          )
+        : null;
+    }
     if (isSouthAfrica) {
       return southAfricaRegionsFc
         ? projectWorldGeometry(
@@ -3514,6 +3866,9 @@ export function useWorldGeometry(
     isLocalMap,
     isTerritoryMap,
     isUsStates,
+    isUsHistory,
+    usHistoryEra,
+    usHistoryTopo,
     isUsCanada,
     isCanada,
     isBrazil,
@@ -3543,6 +3898,9 @@ export function useWorldGeometry(
     isTurkey,
     isNorway,
     isSweden,
+    isNetherlands,
+    isNewZealand,
+    isPoland,
     isSouthAfrica,
     isEurope,
     isSouthAmerica,
@@ -3591,6 +3949,9 @@ export function useWorldGeometry(
     turkeyProvincesFc,
     norwayCountiesFc,
     swedenCountiesFc,
+    netherlandsProvincesFc,
+    newZealandRegionsFc,
+    polandVoivodeshipsFc,
     southAfricaRegionsFc,
     statesFc,
     fc,
@@ -3606,6 +3967,8 @@ export function useWorldGeometry(
       : !localFeatures && !countiesUnavailable
     : isUsStates
       ? (!statesFc && !statesUnavailable) || (showUsTerritories && !fc && !error)
+      : isUsHistory
+        ? !usHistoryTopo && !usHistoryUnavailable
       : isUsCanada
         ? (!statesFc && !statesUnavailable) ||
           (!subdivisionsFc && !subdivisionsUnavailable)
@@ -3665,6 +4028,12 @@ export function useWorldGeometry(
                     ? !norwayCountiesFc && !norwayCountiesUnavailable
                   : isSweden
                     ? !swedenCountiesFc && !swedenCountiesUnavailable
+                  : isNetherlands
+                    ? !netherlandsProvincesFc && !netherlandsProvincesUnavailable
+                  : isNewZealand
+                    ? !newZealandRegionsFc && !newZealandRegionsUnavailable
+                  : isPoland
+                    ? !polandVoivodeshipsFc && !polandVoivodeshipsUnavailable
                   : isSouthAfrica
                     ? !southAfricaRegionsFc && !southAfricaRegionsUnavailable
                   : !geometry ||
@@ -3672,7 +4041,8 @@ export function useWorldGeometry(
           (needsSubdivisions && !subdivisionsFc && !subdivisionsUnavailable);
   return {
     geometry,
-    featureCollection: isUsStates || isUsCanada || isLocalMap || isAllCounties ? null : fc,
+    featureCollection:
+      isUsStates || isUsHistory || isUsCanada || isLocalMap || isAllCounties ? null : fc,
     loading,
     error: isAllCounties
       ? countiesError
@@ -3682,6 +4052,8 @@ export function useWorldGeometry(
         : countiesError
       : isUsStates
         ? statesError
+        : isUsHistory
+          ? usHistoryError
         : isUsCanada
           ? (statesError ?? subdivisionsError ?? error)
           : isCanada
@@ -3740,6 +4112,12 @@ export function useWorldGeometry(
                             ? norwayCountiesError
                           : isSweden
                             ? swedenCountiesError
+                          : isNetherlands
+                            ? netherlandsProvincesError
+                          : isNewZealand
+                            ? newZealandRegionsError
+                          : isPoland
+                            ? polandVoivodeshipsError
                           : isSouthAfrica
                             ? southAfricaRegionsError
                     : error,

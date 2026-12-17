@@ -43,6 +43,37 @@ describe('map type default documents', () => {
     expect(doc.legend).toHaveLength(3);
   });
 
+  it('creates a US history default document on the present-day era', () => {
+    const doc = createDefaultMapDocument('us_history');
+
+    expect(doc.baseMap).toBe('us_history');
+    expect(doc.usHistoryEra).toBe('1959-present');
+    expect(doc.projection).toBe('albersUsa');
+    expect(doc.title).toBe('Untitled US History Map');
+    expect(doc.subtitle).toBe('Click any state or territory to color it');
+    expect(doc.display.showMicrostates).toBe(false);
+    expect(doc.display.showCountryNames).toBe(true);
+    // The history map shows the era's territories by default; the US states map keeps the
+    // five inhabited territories as an opt-in.
+    expect(doc.display.showUsTerritories).toBe(true);
+    expect(createDefaultMapDocument('us_states').display.showUsTerritories).toBe(false);
+    expect(doc.display.legendPosition).toBe('bottom-right');
+    expect(doc.legend).toHaveLength(3);
+
+    // A blank canvas during an AI run keeps the selected era.
+    const blank = createBlankMapDocument({
+      ...doc,
+      usHistoryEra: '1776-1783',
+    });
+    expect(blank.usHistoryEra).toBe('1776-1783');
+    // Switching era is one undo step and leaves the other maps alone.
+    useMapEditorStore.getState().loadMapDocument('us_history');
+    useMapEditorStore.getState().setUsHistoryEra('1861-1865');
+    expect(useMapEditorStore.getState().doc.usHistoryEra).toBe('1861-1865');
+    useMapEditorStore.getState().undo();
+    expect(useMapEditorStore.getState().doc.usHistoryEra).toBe('1959-present');
+  });
+
   it('creates a Europe default document with fitted projection and microstate pins', () => {
     const doc = createDefaultMapDocument('europe');
 
@@ -459,6 +490,39 @@ describe('map type default documents', () => {
     expect(doc.projection).toBe('naturalEarth1');
     expect(doc.title).toBe('Untitled South Korea Map');
     expect(doc.subtitle).toBe('Click any region to color it');
+    expect(doc.display.showMicrostates).toBe(false);
+    expect(doc.display.showCountryNames).toBe(true);
+    expect(doc.display.legendPosition).toBe('bottom-right');
+  });
+
+  it('creates a Poland default document with voivodeship labels', () => {
+    const doc = createDefaultMapDocument('poland');
+    expect(doc.baseMap).toBe('poland');
+    expect(doc.projection).toBe('naturalEarth1');
+    expect(doc.title).toBe('Untitled Poland Map');
+    expect(doc.subtitle).toBe('Click any voivodeship to color it');
+    expect(doc.display.showMicrostates).toBe(false);
+    expect(doc.display.showCountryNames).toBe(true);
+    expect(doc.display.legendPosition).toBe('bottom-right');
+  });
+
+  it('creates a New Zealand default document with region labels', () => {
+    const doc = createDefaultMapDocument('new_zealand');
+    expect(doc.baseMap).toBe('new_zealand');
+    expect(doc.projection).toBe('naturalEarth1');
+    expect(doc.title).toBe('Untitled New Zealand Map');
+    expect(doc.subtitle).toBe('Click any region to color it');
+    expect(doc.display.showMicrostates).toBe(false);
+    expect(doc.display.showCountryNames).toBe(true);
+    expect(doc.display.legendPosition).toBe('bottom-right');
+  });
+
+  it('creates a Netherlands default document with province labels', () => {
+    const doc = createDefaultMapDocument('netherlands');
+    expect(doc.baseMap).toBe('netherlands');
+    expect(doc.projection).toBe('naturalEarth1');
+    expect(doc.title).toBe('Untitled Netherlands Map');
+    expect(doc.subtitle).toBe('Click any province to color it');
     expect(doc.display.showMicrostates).toBe(false);
     expect(doc.display.showCountryNames).toBe(true);
     expect(doc.display.legendPosition).toBe('bottom-right');

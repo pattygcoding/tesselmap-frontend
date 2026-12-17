@@ -116,7 +116,9 @@ export function EditorHeader({
     const fallback =
       doc.baseMap === 'us_states'
         ? t('maps.usName')
-        : doc.baseMap === 'us_canada'
+        : doc.baseMap === 'us_history'
+          ? t('maps.usHistoryName')
+          : doc.baseMap === 'us_canada'
           ? t('maps.usCanadaName')
           : doc.baseMap === 'canada'
             ? t('maps.canadaName')
@@ -174,6 +176,12 @@ export function EditorHeader({
                                   ? t('maps.norwayName')
                                 : doc.baseMap === 'sweden'
                                   ? t('maps.swedenName')
+                                : doc.baseMap === 'netherlands'
+                                  ? t('maps.netherlandsName')
+                                : doc.baseMap === 'new_zealand'
+                                  ? t('maps.newZealandName')
+                                : doc.baseMap === 'poland'
+                                  ? t('maps.polandName')
                                 : doc.baseMap === 'south_africa'
                                   ? t('maps.southAfricaName')
             : doc.baseMap === 'europe'

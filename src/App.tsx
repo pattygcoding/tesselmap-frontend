@@ -92,6 +92,7 @@ function renderRoute(route: AppRoute, navigate: (route: AppRoute) => void) {
       onOpenHome={() => navigate('landing')}
       onOpenWorldMap={() => navigate('world-editor')}
       onOpenUsStatesMap={() => navigate('us-states-editor')}
+      onOpenUsHistoryMap={() => navigate('us-history-editor')}
       onOpenUsCanadaMap={() => navigate('us-canada-editor')}
       onOpenCanadaMap={() => navigate('canada-editor')}
       onOpenBahamasMap={() => navigate('bahamas-editor')}
@@ -128,6 +129,9 @@ function renderRoute(route: AppRoute, navigate: (route: AppRoute) => void) {
       onOpenTurkeyMap={() => navigate('turkey-editor')}
       onOpenNorwayMap={() => navigate('norway-editor')}
       onOpenSwedenMap={() => navigate('sweden-editor')}
+      onOpenNetherlandsMap={() => navigate('netherlands-editor')}
+      onOpenNewZealandMap={() => navigate('new-zealand-editor')}
+      onOpenPolandMap={() => navigate('poland-editor')}
       onOpenSouthKoreaMap={() => navigate('south-korea-editor')}
       onOpenOceaniaMap={() => navigate('oceania-editor')}
       onOpenCounties={() => navigate('counties-gallery')}

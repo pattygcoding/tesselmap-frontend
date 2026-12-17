@@ -8,6 +8,7 @@ export type AppRoute =
   | 'territories-gallery'
   | 'world-editor'
   | 'us-states-editor'
+  | 'us-history-editor'
   | 'us-canada-editor'
   | 'canada-editor'
   | 'brazil-editor'
@@ -36,7 +37,10 @@ export type AppRoute =
   | 'south-korea-editor'
   | 'turkey-editor'
   | 'norway-editor'
+  | 'netherlands-editor'
   | 'sweden-editor'
+  | 'new-zealand-editor'
+  | 'poland-editor'
   | 'south-africa-editor'
   | 'europe-editor'
   | 'south-america-editor'
@@ -107,6 +111,7 @@ export type AppRoute =
 export const EDITOR_ROUTE_BY_BASE_MAP: Readonly<Record<BaseMapId, AppRoute>> = {
   world: 'world-editor',
   us_states: 'us-states-editor',
+  us_history: 'us-history-editor',
   us_counties: 'us-counties-all-editor',
   us_canada: 'us-canada-editor',
   canada: 'canada-editor',
@@ -136,7 +141,10 @@ export const EDITOR_ROUTE_BY_BASE_MAP: Readonly<Record<BaseMapId, AppRoute>> = {
   south_korea: 'south-korea-editor',
   turkey: 'turkey-editor',
   norway: 'norway-editor',
+  netherlands: 'netherlands-editor',
   sweden: 'sweden-editor',
+  new_zealand: 'new-zealand-editor',
+  poland: 'poland-editor',
   south_africa: 'south-africa-editor',
   europe: 'europe-editor',
   south_america: 'south-america-editor',
@@ -219,6 +227,7 @@ const PATH_BY_ROUTE: Readonly<Record<AppRoute, string>> = {
   'territories-gallery': 'map/us-territories',
   'world-editor': 'map/world',
   'us-states-editor': 'map/us-states',
+  'us-history-editor': 'map/us-history',
   'us-counties-all-editor': 'map/us-counties/all',
   'us-canada-editor': 'map/us-canada',
   'canada-editor': 'map/canada',
@@ -248,7 +257,10 @@ const PATH_BY_ROUTE: Readonly<Record<AppRoute, string>> = {
   'south-korea-editor': 'map/south-korea',
   'turkey-editor': 'map/turkey',
   'norway-editor': 'map/norway',
+  'netherlands-editor': 'map/netherlands',
   'sweden-editor': 'map/sweden',
+  'new-zealand-editor': 'map/new-zealand',
+  'poland-editor': 'map/poland',
   'south-africa-editor': 'map/south-africa',
   'europe-editor': 'map/europe',
   'south-america-editor': 'map/south-america',

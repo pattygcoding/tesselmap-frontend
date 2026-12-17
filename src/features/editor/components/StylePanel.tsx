@@ -10,6 +10,7 @@ import { MIDDLE_EAST_MICROSTATE_IDS } from '@/geo/middleEast';
 import { OCEANIA_MICROSTATE_IDS } from '@/geo/oceania';
 import { MICROSTATES } from '@/geo/microstates';
 import { US_TERRITORY_COUNT } from '@/geo/usTerritories';
+import { DEFAULT_US_HISTORY_ERA, usHistoryTerritoriesForEra } from '@/geo/usHistory';
 import { isCountyBaseMap, isTerritoryBaseMap, countyRegionCopy } from '@/geo/usCounties';
 import { useMapEditorStore } from '@/features/editor/store/useMapEditorStore';
 import { ColorGradientPicker } from './ColorGradientPicker';
@@ -83,7 +84,12 @@ export function StylePanel() {
   const baseMap = doc.baseMap;
   const isCounty = isCountyBaseMap(baseMap);
   const isTerritory = isTerritoryBaseMap(baseMap);
-  const hasFixedUsProjection = baseMap === 'us_states' || isCounty;
+  const hasFixedUsProjection = baseMap === 'us_states' || baseMap === 'us_history' || isCounty;
+  const isUsHistoryMap = baseMap === 'us_history';
+  // The territories option counts the US states map's five insets, or the era's territories.
+  const territoryCount = isUsHistoryMap
+    ? usHistoryTerritoriesForEra(doc.usHistoryEra ?? DEFAULT_US_HISTORY_ERA).length
+    : US_TERRITORY_COUNT;
   const [openColorKey, setOpenColorKey] = useState<DisplayColorKey | null>(null);
   const setTitle = useMapEditorStore((s) => s.setTitle);
   const setSubtitle = useMapEditorStore((s) => s.setSubtitle);
@@ -164,7 +170,15 @@ export function StylePanel() {
                                           ? 0
                                         : baseMap === 'sweden'
                                           ? 0
+                                        : baseMap === 'netherlands'
+                                          ? 0
+                                        : baseMap === 'new_zealand'
+                                          ? 0
+                                        : baseMap === 'poland'
+                                          ? 0
                                         : baseMap === 'south_africa'
+                                          ? 0
+                                        : baseMap === 'us_history'
                                           ? 0
                                     : baseMap === 'south_america'
                                       ? 0
@@ -252,12 +266,18 @@ export function StylePanel() {
         {TOGGLES.filter(
           ({ key }) =>
             key !== 'showMicrostates' ||
-            (!isCounty && baseMap !== 'us_states' && microstatePinCount > 0),
+            (!isCounty &&
+              baseMap !== 'us_states' &&
+              baseMap !== 'us_history' &&
+              microstatePinCount > 0),
         ).map(({ key, labelKey }) => (
           <label key={key} className="flex cursor-pointer items-center justify-between gap-2 py-0.5">
             <span className="text-paper-muted">
               {key === 'showCountryNames' &&
-              (baseMap === 'us_states' || baseMap === 'brazil' || baseMap === 'mexico')
+              (baseMap === 'us_states' ||
+                baseMap === 'us_history' ||
+                baseMap === 'brazil' ||
+                baseMap === 'mexico')
                 ? t('editor.style.toggleShowStateNames')
                 : key === 'showCountryNames' && baseMap === 'us_canada'
                   ? t('editor.style.toggleShowUsCanadaNames')
@@ -313,6 +333,12 @@ export function StylePanel() {
                                       ? t('editor.style.toggleShowNorwayNames')
                                     : key === 'showCountryNames' && baseMap === 'sweden'
                                       ? t('editor.style.toggleShowSwedenNames')
+                                    : key === 'showCountryNames' && baseMap === 'netherlands'
+                                      ? t('editor.style.toggleShowNetherlandsNames')
+                                    : key === 'showCountryNames' && baseMap === 'new_zealand'
+                                      ? t('editor.style.toggleShowNewZealandNames')
+                                    : key === 'showCountryNames' && baseMap === 'poland'
+                                      ? t('editor.style.toggleShowPolandNames')
                                     : key === 'showCountryNames' && baseMap === 'south_africa'
                                       ? t('editor.style.toggleShowSouthAfricaNames')
                           : key === 'showCountryNames' && isCounty
@@ -332,21 +358,24 @@ export function StylePanel() {
         ))}
       </section>
 
-      {baseMap === 'us_states' && (
+      {(baseMap === 'us_states' || isUsHistoryMap) && (
         <section className="space-y-1.5">
           <h2 className="micro-label border-b border-ink-700 pb-1.5">
             {t('editor.style.territoriesHeading')}
           </h2>
           <p className="text-[10px] leading-snug text-warm-400">
-            {t('editor.style.territoriesHint')}
+            {isUsHistoryMap
+              ? t('editor.style.historyTerritoriesHint')
+              : t('editor.style.territoriesHint')}
           </p>
           <label className="flex cursor-pointer items-center justify-between gap-2 py-0.5">
             <span className="text-paper-muted">
-              {t('editor.style.toggleShowUsTerritories', { count: US_TERRITORY_COUNT })}
+              {t('editor.style.toggleShowUsTerritories', { count: territoryCount })}
             </span>
             <input
               type="checkbox"
               checked={doc.display.showUsTerritories}
+              disabled={isUsHistoryMap && territoryCount === 0}
               onChange={(e) => updateDisplay({ showUsTerritories: e.target.checked })}
               className="h-4 w-4 accent-mean-500"
             />

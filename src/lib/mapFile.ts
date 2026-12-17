@@ -5,7 +5,12 @@ import type {
   MapDisplaySettings,
   ProjectionId,
   RegionAssignment,
+  UsHistoryEraId,
 } from './contract/mapContract';
+import {
+  DEFAULT_US_HISTORY_ERA,
+  isUsHistoryEraId,
+} from '@/geo/usHistory';
 import {
   createDefaultMapDocument,
   normalizeHex,
@@ -68,6 +73,8 @@ export interface CompactMapFile {
   tm: typeof MAP_FILE_VERSION;
   m: BaseMapId;
   p?: ProjectionId;
+  /** US history map only: the selected era (omitted when it is the default era). */
+  e?: UsHistoryEraId;
   t?: string;
   s?: string | null;
   c?: string | null;
@@ -84,6 +91,7 @@ export function isBaseMap(value: unknown): value is BaseMapId {
   return (
     value === 'world' ||
     value === 'us_states' ||
+    value === 'us_history' ||
     value === 'us_canada' ||
     value === 'canada' ||
     value === 'brazil' ||
@@ -112,7 +120,10 @@ export function isBaseMap(value: unknown): value is BaseMapId {
     value === 'south_korea' ||
     value === 'turkey' ||
     value === 'norway' ||
+    value === 'netherlands' ||
     value === 'sweden' ||
+    value === 'new_zealand' ||
+    value === 'poland' ||
     value === 'south_africa' ||
     value === 'europe' ||
     value === 'south_america' ||
@@ -128,6 +139,7 @@ export function isBaseMap(value: unknown): value is BaseMapId {
 
 export function baseMapLabel(baseMap: BaseMapId): string {
   if (baseMap === 'us_states') return t('maps.usName');
+  if (baseMap === 'us_history') return t('maps.usHistoryName');
   if (baseMap === 'us_counties') return t('maps.counties.allName');
   if (baseMap === 'us_canada') return t('maps.usCanadaName');
   if (baseMap === 'canada') return t('maps.canadaName');
@@ -158,6 +170,9 @@ export function baseMapLabel(baseMap: BaseMapId): string {
   if (baseMap === 'turkey') return t('maps.turkeyName');
   if (baseMap === 'norway') return t('maps.norwayName');
   if (baseMap === 'sweden') return t('maps.swedenName');
+  if (baseMap === 'netherlands') return t('maps.netherlandsName');
+  if (baseMap === 'new_zealand') return t('maps.newZealandName');
+  if (baseMap === 'poland') return t('maps.polandName');
   if (baseMap === 'south_africa') return t('maps.southAfricaName');
   if (baseMap === 'europe') return t('maps.europeName');
   if (baseMap === 'south_america') return t('maps.southAmericaName');
@@ -199,7 +214,9 @@ function normalizeProjection(
   fallback: ProjectionId,
 ): ProjectionId {
   if (isTerritoryBaseMap(baseMap)) return 'mercator';
-  if (baseMap === 'us_states' || isCountyBaseMap(baseMap)) return 'albersUsa';
+  if (baseMap === 'us_states' || baseMap === 'us_history' || isCountyBaseMap(baseMap)) {
+    return 'albersUsa';
+  }
   return value === 'naturalEarth1' || value === 'equalEarth' || value === 'mercator'
     ? value
     : fallback;
@@ -281,6 +298,10 @@ export function serializeMapDocument(doc: CanonicalMapDocument): CompactMapFile 
   const file: CompactMapFile = { tm: MAP_FILE_VERSION, m: doc.baseMap };
 
   if (doc.projection !== defaults.projection) file.p = doc.projection;
+  if (doc.baseMap === 'us_history') {
+    const era = doc.usHistoryEra ?? DEFAULT_US_HISTORY_ERA;
+    if (era !== DEFAULT_US_HISTORY_ERA) file.e = era;
+  }
   if (doc.title !== defaults.title) file.t = doc.title;
   if (doc.subtitle !== defaults.subtitle) file.s = doc.subtitle;
   if (doc.caveat !== defaults.caveat) file.c = doc.caveat;
@@ -342,6 +363,12 @@ function expandCompactFile(
     if (raw.c === null) caveat = null;
     else if (typeof raw.c === 'string') caveat = toText(raw.c, 500) || null;
     else throw invalidData();
+  }
+
+  let usHistoryEra: UsHistoryEraId | null = baseMap === 'us_history' ? (base.usHistoryEra ?? null) : null;
+  if (baseMap === 'us_history' && 'e' in raw) {
+    if (!isUsHistoryEraId(raw.e)) throw invalidData();
+    usHistoryEra = raw.e;
   }
 
   let display = { ...base.display };
@@ -430,6 +457,7 @@ function expandCompactFile(
   return {
     schemaVersion: 1,
     baseMap,
+    usHistoryEra,
     projection: normalizeProjection(baseMap, raw.p, base.projection),
     title,
     subtitle,
@@ -505,9 +533,17 @@ function expandFullDocument(
     }
   }
 
+  const usHistoryEra: UsHistoryEraId | null =
+    baseMap === 'us_history'
+      ? isUsHistoryEraId(raw.usHistoryEra)
+        ? raw.usHistoryEra
+        : (base.usHistoryEra ?? null)
+      : null;
+
   return {
     schemaVersion: 1,
     baseMap,
+    usHistoryEra,
     projection: normalizeProjection(baseMap, raw.projection, base.projection),
     title,
     subtitle,

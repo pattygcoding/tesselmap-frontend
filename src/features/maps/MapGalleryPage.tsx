@@ -32,6 +32,7 @@ const TYPE_FILTERS: ReadonlyArray<{ id: GalleryTypeFilter; labelKey: MessageKey 
   { id: 'all', labelKey: 'maps.filterAllTypes' },
   { id: 'country', labelKey: 'maps.filterCountry' },
   { id: 'regional', labelKey: 'maps.filterRegional' },
+  { id: 'historical', labelKey: 'maps.filterHistorical' },
 ];
 
 const REGION_FILTERS: ReadonlyArray<{ id: GallerySectionId | 'all'; labelKey: MessageKey }> = [
@@ -43,6 +44,7 @@ interface MapGalleryPageProps {
   onOpenHome: () => void;
   onOpenWorldMap: () => void;
   onOpenUsStatesMap: () => void;
+  onOpenUsHistoryMap: () => void;
   onOpenUsCanadaMap: () => void;
   onOpenCanadaMap: () => void;
   onOpenBahamasMap: () => void;
@@ -79,6 +81,9 @@ interface MapGalleryPageProps {
   onOpenTurkeyMap: () => void;
   onOpenNorwayMap: () => void;
   onOpenSwedenMap: () => void;
+  onOpenNetherlandsMap: () => void;
+  onOpenNewZealandMap: () => void;
+  onOpenPolandMap: () => void;
   onOpenSouthKoreaMap: () => void;
   onOpenOceaniaMap: () => void;
   onOpenCounties: () => void;
@@ -91,6 +96,7 @@ export function MapGalleryPage({
   onOpenHome,
   onOpenWorldMap,
   onOpenUsStatesMap,
+  onOpenUsHistoryMap,
   onOpenUsCanadaMap,
   onOpenCanadaMap,
   onOpenBahamasMap,
@@ -127,6 +133,9 @@ export function MapGalleryPage({
   onOpenTurkeyMap,
   onOpenNorwayMap,
   onOpenSwedenMap,
+  onOpenNetherlandsMap,
+  onOpenNewZealandMap,
+  onOpenPolandMap,
   onOpenSouthKoreaMap,
   onOpenOceaniaMap,
   onOpenCounties,
@@ -170,6 +179,9 @@ export function MapGalleryPage({
     turkey: onOpenTurkeyMap,
     norway: onOpenNorwayMap,
     sweden: onOpenSwedenMap,
+    netherlands: onOpenNetherlandsMap,
+    new_zealand: onOpenNewZealandMap,
+    poland: onOpenPolandMap,
     south_korea: onOpenSouthKoreaMap,
     europe: onOpenEuropeMap,
     france: onOpenFranceMap,
@@ -185,6 +197,7 @@ export function MapGalleryPage({
     caribbean: onOpenCaribbeanMap,
     mexico: onOpenMexicoMap,
     us_states: onOpenUsStatesMap,
+    us_history: onOpenUsHistoryMap,
     us_canada: onOpenUsCanadaMap,
     us_counties: onOpenCounties,
     us_territories: onOpenTerritories,

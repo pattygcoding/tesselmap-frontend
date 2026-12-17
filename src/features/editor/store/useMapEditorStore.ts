@@ -6,6 +6,7 @@ import type {
   LegendPosition,
   MapDisplaySettings,
   ProjectionId,
+  UsHistoryEraId,
 } from '@/lib/contract/mapContract';
 import type { SubdivisionFlags } from '@/lib/subdivisions';
 import {
@@ -61,6 +62,8 @@ export interface MapEditorState {
   setSubtitle: (subtitle: string) => void;
   setCaveat: (caveat: string) => void;
   setProjection: (projection: ProjectionId) => void;
+  /** US history map only: switch which era's states the map draws and generates. */
+  setUsHistoryEra: (era: UsHistoryEraId) => void;
   updateDisplay: (patch: Partial<MapDisplaySettings>) => void;
   setLegendPosition: (position: LegendPosition) => void;
   undo: () => void;
@@ -265,6 +268,7 @@ export const useMapEditorStore = create<MapEditorState>((set, get) => {
     setCaveat: (caveat) =>
       commitDoc({ ...get().doc, caveat: caveat ? caveat.slice(0, 500) : null }, {}, false),
     setProjection: (projection) => commitDoc({ ...get().doc, projection }),
+    setUsHistoryEra: (usHistoryEra) => commitDoc({ ...get().doc, usHistoryEra }),
     updateDisplay: (patch) =>
       commitDoc({ ...get().doc, display: { ...get().doc.display, ...patch } }, {}, false),
     setLegendPosition: (legendPosition) => get().updateDisplay({ legendPosition }),
@@ -431,9 +435,13 @@ export const useMapEditorStore = create<MapEditorState>((set, get) => {
       const state = get();
       const mergedDoc: CanonicalMapDocument = {
         ...finalDoc,
+        // The era is frontend state; the backend never echoes it back in the document.
+        usHistoryEra: state.doc.usHistoryEra ?? null,
         projection: isTerritoryBaseMap(finalDoc.baseMap)
           ? 'mercator'
-          : finalDoc.baseMap === 'us_states' || isCountyBaseMap(finalDoc.baseMap)
+          : finalDoc.baseMap === 'us_states' ||
+              finalDoc.baseMap === 'us_history' ||
+              isCountyBaseMap(finalDoc.baseMap)
             ? 'albersUsa'
             : state.doc.projection,
         display: {

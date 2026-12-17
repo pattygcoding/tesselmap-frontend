@@ -1,4 +1,5 @@
 import type { BaseMapId, CanonicalMapDocument } from '@/lib/contract/mapContract';
+import { DEFAULT_US_HISTORY_ERA } from '@/geo/usHistory';
 import {
   SUBDIVISION_KEYS,
   type SubdivisionFlags,
@@ -39,6 +40,7 @@ export function normalizeHex(hex: string, fallback = '#00853E'): string {
 
 export function createDefaultMapDocument(baseMap: BaseMapId = 'world'): CanonicalMapDocument {
   const isUsStates = baseMap === 'us_states';
+  const isUsHistory = baseMap === 'us_history';
   const isUsCanada = baseMap === 'us_canada';
   const isCanada = baseMap === 'canada';
   const isBrazil = baseMap === 'brazil';
@@ -68,6 +70,9 @@ export function createDefaultMapDocument(baseMap: BaseMapId = 'world'): Canonica
   const isTurkey = baseMap === 'turkey';
   const isNorway = baseMap === 'norway';
   const isSweden = baseMap === 'sweden';
+  const isNetherlands = baseMap === 'netherlands';
+  const isNewZealand = baseMap === 'new_zealand';
+  const isPoland = baseMap === 'poland';
   const isSouthAfrica = baseMap === 'south_africa';
   const isEurope = baseMap === 'europe';
   const isSouthAmerica = baseMap === 'south_america';
@@ -87,7 +92,9 @@ export function createDefaultMapDocument(baseMap: BaseMapId = 'world'): Canonica
     : countyCopy
     ? t(countyCopy.titleKey, { state: countyStateName(baseMap) })
     : t(
-        isUsStates
+        isUsHistory
+          ? 'editor.defaults.usHistoryTitle'
+          : isUsStates
           ? 'editor.defaults.usTitle'
           : isUsCanada
             ? 'editor.defaults.usCanadaTitle'
@@ -147,6 +154,12 @@ export function createDefaultMapDocument(baseMap: BaseMapId = 'world'): Canonica
                                     ? 'editor.defaults.norwayTitle'
                                   : isSweden
                                     ? 'editor.defaults.swedenTitle'
+                                  : isNetherlands
+                                    ? 'editor.defaults.netherlandsTitle'
+                                  : isNewZealand
+                                    ? 'editor.defaults.newZealandTitle'
+                                  : isPoland
+                                    ? 'editor.defaults.polandTitle'
                                   : isSouthAfrica
                                     ? 'editor.defaults.southAfricaTitle'
                   : isEurope
@@ -172,7 +185,9 @@ export function createDefaultMapDocument(baseMap: BaseMapId = 'world'): Canonica
     : countyCopy
     ? t(countyCopy.subtitleKey)
     : t(
-        isUsStates
+        isUsHistory
+          ? 'editor.defaults.usHistorySubtitle'
+          : isUsStates
           ? 'editor.defaults.usSubtitle'
           : isUsCanada
             ? 'editor.defaults.usCanadaSubtitle'
@@ -232,6 +247,12 @@ export function createDefaultMapDocument(baseMap: BaseMapId = 'world'): Canonica
                                   ? 'editor.defaults.norwaySubtitle'
                                 : isSweden
                                   ? 'editor.defaults.swedenSubtitle'
+                                : isNetherlands
+                                  ? 'editor.defaults.netherlandsSubtitle'
+                                : isNewZealand
+                                  ? 'editor.defaults.newZealandSubtitle'
+                                : isPoland
+                                  ? 'editor.defaults.polandSubtitle'
                                 : isSouthAfrica
                                   ? 'editor.defaults.southAfricaSubtitle'
                 : isEurope
@@ -255,9 +276,10 @@ export function createDefaultMapDocument(baseMap: BaseMapId = 'world'): Canonica
   return {
     schemaVersion: 1,
     baseMap,
+    usHistoryEra: isUsHistory ? DEFAULT_US_HISTORY_ERA : null,
     projection: isTerritoryBaseMap(baseMap)
       ? 'mercator'
-      : isUsStates || isCounty || isAllCounties
+      : isUsStates || isUsHistory || isCounty || isAllCounties
         ? 'albersUsa'
         : 'naturalEarth1',
     title,
@@ -274,6 +296,7 @@ export function createDefaultMapDocument(baseMap: BaseMapId = 'world'): Canonica
       showCaveat: true,
       showMicrostates:
         !isUsStates &&
+        !isUsHistory &&
         !isCounty &&
         !isAllCounties &&
         !isSouthAmerica &&
@@ -306,9 +329,13 @@ export function createDefaultMapDocument(baseMap: BaseMapId = 'world'): Canonica
         !isTurkey &&
         !isNorway &&
         !isSweden &&
+        !isNetherlands &&
+        !isNewZealand &&
+        !isPoland &&
         !isSouthAfrica,
       showCountryNames:
         isUsStates ||
+        isUsHistory ||
         isCounty ||
         isAllCounties ||
         isUsCanada ||
@@ -340,15 +367,21 @@ export function createDefaultMapDocument(baseMap: BaseMapId = 'world'): Canonica
         isTurkey ||
         isNorway ||
         isSweden ||
+        isNetherlands ||
+        isNewZealand ||
+        isPoland ||
         isSouthAfrica ||
         isMiddleEast,
       showUsStates: false,
       showCanadaProvinces: false,
       showUkNations: false,
       showAustraliaStates: false,
-      showUsTerritories: false,
+      // The US history map includes the five inhabited territories as insets by default;
+      // the US states map keeps them as an opt-in so its 50-state view stays clean.
+      showUsTerritories: isUsHistory,
       legendPosition:
         isUsStates ||
+        isUsHistory ||
         isCounty ||
         isAllCounties ||
         isUsCanada ||
@@ -380,6 +413,9 @@ export function createDefaultMapDocument(baseMap: BaseMapId = 'world'): Canonica
         isTurkey ||
         isNorway ||
         isSweden ||
+        isNetherlands ||
+        isNewZealand ||
+        isPoland ||
         isSouthAfrica ||
         isMiddleEast
           ? 'bottom-right'
@@ -421,6 +457,7 @@ export function createBlankMapDocument(
   return {
     schemaVersion: 1,
     baseMap,
+    usHistoryEra: base?.usHistoryEra ?? fallback.usHistoryEra ?? null,
     projection: base?.projection ?? fallback.projection,
     title: '',
     subtitle: null,
